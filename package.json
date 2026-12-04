@@ -15,10 +15,10 @@
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
     "stylelint": "17.16.0",
-    "stylelint-config-recess-order": "7.10.1",
+    "stylelint-config-recess-order": "7.10.2",
     "stylelint-config-standard": "40.0.0",
     "typescript": "6.0.3",
-    "wrangler": "^4.165.0"
+    "wrangler": "^4.169.0"
   },
   "allowScripts": {
     "esbuild@0.28.1": true,
