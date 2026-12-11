@@ -43,7 +43,7 @@ dart run flutter_launcher_icons
 Before committing SVG or PNG assets, we typically run them through lightweight
 manual optimization tools to reduce file size:
 
-- SVG files: https://svgomg.net/
+- SVG files: https://jakearchibald.github.io/svgomg/
 - PNG images: https://squoosh.app/
 
 This is not required to regenerate icons correctly, but helps keep the
