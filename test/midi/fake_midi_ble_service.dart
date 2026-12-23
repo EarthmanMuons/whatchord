@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:whatchord_app/features/midi/models/bluetooth_access.dart';
@@ -49,6 +50,9 @@ class FakeMidiBleService implements MidiBleService {
   /// When set, [connect] parks on this gate before completing, letting tests
   /// interleave a disconnect with an in-flight connect.
   Completer<void>? connectGate;
+
+  /// Delays native teardown until the gate completes.
+  Completer<void>? disconnectGate;
 
   /// When set, [connect] throws this instead of connecting.
   Object? connectError;
@@ -132,6 +136,8 @@ class FakeMidiBleService implements MidiBleService {
   @override
   Future<void> disconnect(String deviceId) async {
     disconnectCalls += 1;
+    final gate = disconnectGate;
+    if (gate != null) await gate.future;
     connectedIds.remove(deviceId);
   }
 

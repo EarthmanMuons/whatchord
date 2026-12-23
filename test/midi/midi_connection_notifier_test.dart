@@ -6,14 +6,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:whatchord_app/core/providers/shared_preferences_provider.dart';
+import 'package:whatchord_app/features/midi/models/bluetooth_access.dart';
 import 'package:whatchord_app/features/midi/models/bluetooth_state.dart';
 import 'package:whatchord_app/features/midi/models/midi_connection.dart';
 import 'package:whatchord_app/features/midi/models/midi_device.dart';
+import 'package:whatchord_app/features/midi/models/midi_exception.dart';
 import 'package:whatchord_app/features/midi/providers/bluetooth_permission_service_provider.dart';
 import 'package:whatchord_app/features/midi/providers/midi_ble_service_provider.dart';
 import 'package:whatchord_app/features/midi/providers/midi_connection_notifier.dart';
 import 'package:whatchord_app/features/midi/providers/midi_device_manager.dart';
 import 'package:whatchord_app/features/midi/providers/midi_preferences_notifier.dart';
+import 'package:whatchord_app/features/midi/services/bluetooth_permission_service.dart';
 
 import 'fake_midi_ble_service.dart';
 
@@ -23,6 +26,17 @@ const _deviceA = MidiDevice(
   transport: MidiTransportType.ble,
   isConnected: false,
 );
+
+/// Permission service whose answer can change between requests.
+class _Permissions implements BluetoothPermissionService {
+  const _Permissions(this._access);
+
+  final BluetoothAccessState Function() _access;
+
+  @override
+  Future<BluetoothAccessResult> ensureBluetoothAccess() async =>
+      BluetoothAccessResult(_access());
+}
 
 /// Wires a container around the fake transport inside a FakeAsync zone.
 ///
@@ -39,8 +53,8 @@ class _Harness {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         midiBleServiceProvider.overrideWithValue(ble),
-        bluetoothPermissionServiceProvider.overrideWithValue(
-          FakeBluetoothPermissionService(),
+        bluetoothPermissionServiceProvider.overrideWith(
+          (ref) => _Permissions(() => bluetoothAccess),
         ),
       ],
     );
@@ -49,6 +63,7 @@ class _Harness {
   }
 
   final FakeMidiBleService ble;
+  BluetoothAccessState bluetoothAccess = BluetoothAccessState.ready;
   late final ProviderContainer container;
   late final ProviderSubscription<MidiConnectionState> _subscription;
 
@@ -93,6 +108,251 @@ void main() {
     silenceDebugPrint();
     SharedPreferences.setMockInitialValues(const {});
     prefs = await SharedPreferences.getInstance();
+  });
+
+  const deviceB = MidiDevice(
+    id: 'bbb',
+    name: 'Stage Piano',
+    transport: MidiTransportType.ble,
+    isConnected: false,
+  );
+
+  for (final delay in [Duration.zero, const Duration(seconds: 5)]) {
+    test('manual selection supersedes reconnect after $delay', () {
+      fakeAsync((async) {
+        final h = _Harness(async, prefs);
+        h.seedLastConnected(async, _deviceA);
+        h.ble.discoverable = const [deviceB];
+        unawaited(
+          h.notifier.tryAutoReconnect(reason: MidiReconnectTrigger.startup),
+        );
+        async.flushMicrotasks();
+        async.elapse(delay);
+
+        unawaited(h.notifier.connect(deviceB));
+        async.flushMicrotasks();
+        expect(h.state.device?.id, deviceB.id);
+        expect(h.state.isConnected, isTrue);
+
+        h.ble.discoverable = const [_deviceA, deviceB];
+        async.elapse(const Duration(minutes: 2));
+        expect(h.state.device?.id, deviceB.id);
+        expect(h.ble.connectedIds, {deviceB.id});
+        expect(h.ble.connectCalls, 1);
+        h.dispose(async);
+      });
+    });
+  }
+
+  for (final fail in [false, true]) {
+    test(
+      'superseded native connect cannot replace the selection, fail=$fail',
+      () {
+        fakeAsync((async) {
+          final h = _Harness(async, prefs);
+          final gate = Completer<void>();
+          h.ble.connectGate = gate;
+          unawaited(h.notifier.connect(_deviceA));
+          async.flushMicrotasks();
+
+          h.ble.connectGate = null;
+          h.ble.discoverable = const [deviceB];
+          unawaited(h.notifier.connect(deviceB));
+          async.flushMicrotasks();
+          expect(h.state.device?.id, deviceB.id);
+          expect(h.state.isConnected, isTrue);
+          expect(h.ble.disconnectCalls, 1);
+
+          if (fail) {
+            h.ble.connectError = const MidiException('Old attempt failed');
+          }
+          gate.complete();
+          async.flushMicrotasks();
+          expect(h.state.device?.id, deviceB.id);
+          expect(h.state.isConnected, isTrue);
+          expect(h.ble.connectedIds, {deviceB.id});
+          h.dispose(async);
+        });
+      },
+    );
+  }
+
+  for (final oldConnectFinishesFirst in [false, true]) {
+    test('same-device retry waits for native teardown, '
+        'old connect finishes first=$oldConnectFinishesFirst', () {
+      fakeAsync((async) {
+        final h = _Harness(async, prefs);
+        final connectGate = Completer<void>();
+        final disconnectGate = Completer<void>();
+        h.ble.connectGate = connectGate;
+        h.ble.disconnectGate = disconnectGate;
+        unawaited(h.notifier.connect(_deviceA));
+        async.flushMicrotasks();
+
+        unawaited(h.notifier.disconnect());
+        expect(h.state.phase, MidiConnectionPhase.idle);
+        expect(h.ble.disconnectCalls, 1);
+        h.ble.connectGate = null;
+        unawaited(h.notifier.connect(_deviceA));
+        async.flushMicrotasks();
+        expect(h.state.phase, MidiConnectionPhase.connecting);
+        expect(h.ble.connectCalls, 1, reason: 'native teardown still owns A');
+
+        if (oldConnectFinishesFirst) {
+          connectGate.complete();
+          async.flushMicrotasks();
+        }
+        disconnectGate.complete();
+        async.flushMicrotasks();
+        expect(h.ble.connectCalls, 2);
+        expect(h.state.isConnected, isTrue);
+
+        if (!oldConnectFinishesFirst) {
+          connectGate.complete();
+          async.flushMicrotasks();
+        }
+        expect(h.ble.connectedIds, {_deviceA.id});
+        expect(h.ble.disconnectCalls, 1);
+        h.dispose(async);
+      });
+    });
+  }
+
+  test(
+    'same-device retry waits for stale-connect cleanup already in progress',
+    () {
+      fakeAsync((async) {
+        final h = _Harness(async, prefs);
+        final connectGate = Completer<void>();
+        h.ble.connectGate = connectGate;
+        unawaited(h.notifier.connect(_deviceA));
+        async.flushMicrotasks();
+        unawaited(h.notifier.disconnect());
+        async.flushMicrotasks();
+
+        final disconnectGate = Completer<void>();
+        h.ble.disconnectGate = disconnectGate;
+        connectGate.complete();
+        async.flushMicrotasks();
+        expect(h.ble.disconnectCalls, 2);
+
+        h.ble.connectGate = null;
+        unawaited(h.notifier.connect(_deviceA));
+        async.flushMicrotasks();
+        expect(h.ble.connectCalls, 1);
+        disconnectGate.complete();
+        async.flushMicrotasks();
+        expect(h.state.isConnected, isTrue);
+        expect(h.ble.connectedIds, {_deviceA.id});
+        h.dispose(async);
+      });
+    },
+  );
+
+  test('disconnect permits an immediate retry of the same device', () {
+    fakeAsync((async) {
+      final h = _Harness(async, prefs);
+      final gate = Completer<void>();
+      h.ble.connectGate = gate;
+      unawaited(h.notifier.connect(_deviceA));
+      async.flushMicrotasks();
+      unawaited(h.notifier.disconnect());
+      expect(h.state.phase, MidiConnectionPhase.idle);
+      async.flushMicrotasks();
+
+      h.ble.connectGate = null;
+      h.ble.discoverable = const [_deviceA];
+      unawaited(h.notifier.connect(_deviceA));
+      async.flushMicrotasks();
+      gate.complete();
+      async.flushMicrotasks();
+      expect(h.state.isConnected, isTrue);
+      expect(h.ble.connectedIds, {_deviceA.id});
+      h.dispose(async);
+    });
+  });
+
+  test('user cancel suppresses resume and Bluetooth recovery', () {
+    fakeAsync((async) {
+      final h = _Harness(async, prefs);
+      h.seedLastConnected(async, _deviceA);
+      unawaited(
+        h.notifier.tryAutoReconnect(reason: MidiReconnectTrigger.startup),
+      );
+      async.flushMicrotasks();
+      unawaited(h.notifier.cancel());
+      async.flushMicrotasks();
+      h.ble.discoverable = const [_deviceA];
+      h.ble.emitBluetoothState(BluetoothState.poweredOff);
+      async.flushMicrotasks();
+      h.ble.emitBluetoothState(BluetoothState.poweredOn);
+      unawaited(
+        h.notifier.tryAutoReconnect(reason: MidiReconnectTrigger.resume),
+      );
+      async.flushMicrotasks();
+      async.elapse(const Duration(seconds: 10));
+      expect(h.ble.connectCalls, 0);
+      h.dispose(async);
+    });
+  });
+
+  test('a denied connect does not block a later reconnect', () {
+    fakeAsync((async) {
+      final h = _Harness(async, prefs);
+      h.seedLastConnected(async, _deviceA);
+      h.ble.discoverable = const [_deviceA];
+      h.bluetoothAccess = BluetoothAccessState.denied;
+      unawaited(h.notifier.connect(_deviceA).catchError((_) {}));
+      async.flushMicrotasks();
+      expect(h.state.phase, MidiConnectionPhase.bluetoothUnavailable);
+
+      h.bluetoothAccess = BluetoothAccessState.ready;
+      unawaited(h.notifier.reconnect());
+      async.elapse(const Duration(seconds: 1));
+      expect(h.state.phase, MidiConnectionPhase.connected);
+      h.dispose(async);
+    });
+  });
+
+  test('reconnect works immediately after a cancel', () {
+    fakeAsync((async) {
+      final h = _Harness(async, prefs);
+      h.seedLastConnected(async, _deviceA);
+      unawaited(
+        h.notifier.tryAutoReconnect(reason: MidiReconnectTrigger.startup),
+      );
+      async.elapse(const Duration(seconds: 1));
+      unawaited(h.notifier.cancel());
+      async.flushMicrotasks();
+
+      h.ble.discoverable = const [_deviceA];
+      unawaited(h.notifier.reconnect());
+      async.elapse(const Duration(seconds: 1));
+      expect(h.state.phase, MidiConnectionPhase.connected);
+      h.dispose(async);
+    });
+  });
+
+  test('a link lost after disconnecting and connecting again reconnects', () {
+    fakeAsync((async) {
+      final h = _Harness(async, prefs);
+      h.connectNow(async, _deviceA);
+      unawaited(h.notifier.disconnect());
+      async.flushMicrotasks();
+      h.connectNow(async, _deviceA);
+
+      final connectCalls = h.ble.connectCalls;
+      h.ble.connectedIds.clear();
+      unawaited(
+        h.container
+            .read(midiDeviceManagerProvider.notifier)
+            .reconcileConnectedDevice(),
+      );
+      async.elapse(const Duration(seconds: 1));
+      expect(h.ble.connectCalls, connectCalls + 1);
+      expect(h.state.phase, MidiConnectionPhase.connected);
+      h.dispose(async);
+    });
   });
 
   test('startup reconnect retries with exponential backoff until the device '

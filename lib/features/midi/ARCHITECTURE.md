@@ -88,14 +88,18 @@ UI should consume `midiConnectionStatusProvider` for presentation strings.
 `MidiConnectionNotifier` enforces a strict reconnect contract:
 
 - `_attemptInFlight` allows only one reconnect run at a time.
-- `cancel()` sets `_cancelRequested = true` and cancels active backoff delay.
-- `cancel()` does not clear `_attemptInFlight`; the active reconnect run clears
-  it in `tryAutoReconnect` `finally` after all async work unwinds.
-- `_reconnectWithBackoff()` checks cancellation/background at loop boundaries
-  and after long awaits (`findReconnectTarget`, reconnect attempt, publish wait,
-  backoff sleep).
+- Every attempt (`tryAutoReconnect` or `connect`) captures a generation from
+  `_attemptGeneration`. A newer attempt, `cancel()`, or `disconnect()` bumps it,
+  which releases the in-flight guard at once and leaves the older run stale.
+- A stale run re-checks its generation after every await and exits without
+  publishing state, clearing the newer attempt's guard, or touching its link.
+- An explicit `connect()` supersedes automatic work. User cancel and disconnect
+  suppress automatic reconnect until the user connects or reconnects.
+- `MidiDeviceManager` tracks native teardown per device. A new connection to a
+  device waits for that device's pending teardown first.
 
-This prevents overlapping reconnect runs and stale retry UI after cancel.
+This prevents overlapping reconnect runs and stale retry UI after cancel, and
+keeps a late result from replacing a newer selection.
 
 ## Defensive Mechanisms And Why They Exist
 

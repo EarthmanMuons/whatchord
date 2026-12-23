@@ -151,6 +151,11 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
   // at entry and re-checks it before publishing a connected device, so a
   // disconnect that races a mid-flight connect cannot be silently undone.
   int _connectGeneration = 0;
+  MidiDevice? _connectingDevice;
+
+  // Native disconnects still in progress, by device id. A new connection to
+  // the same device waits for its entry to clear.
+  final Map<String, Future<void>> _pendingTeardowns = {};
 
   // Lazy Bluetooth central prime.
   bool _centralStarted = false;
@@ -278,11 +283,14 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
     // Capture the generation for this attempt. A newer connect supersedes older
     // in-flight ones, and any disconnect invalidates them.
     final generation = ++_connectGeneration;
+    _connectingDevice = device;
     try {
       if (_debugLog) debugPrint('[MGR] connect id=${device.id}');
       if (device.transport == MidiTransportType.ble) {
         await _ensureBluetoothCentralReady();
       }
+
+      if (generation != _connectGeneration) return;
 
       // Switching devices: drop the current connection first, or its link
       // stays open at the plugin level and keeps delivering MIDI alongside
@@ -296,7 +304,17 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
             transport: previous.transport,
           );
         } catch (_) {}
+        if (generation != _connectGeneration) return;
         _setConnectedDevice(null);
+      }
+
+      while (true) {
+        final teardown = _pendingTeardowns[device.id];
+        if (teardown == null) break;
+        try {
+          await teardown;
+        } catch (_) {}
+        if (generation != _connectGeneration) return;
       }
 
       // Since flutter_midi_command 1.0.6, connect blocks through pairing and
@@ -312,9 +330,13 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
         if (_debugLog) {
           debugPrint('[MGR] connect superseded id=${device.id}; aborting');
         }
-        // Best-effort teardown of the superseded link.
+        // Native device IDs cannot distinguish attempts. A newer attempt
+        // connecting or connected to this ID owns its physical link.
         try {
-          await _disconnectBestEffort(device.id, transport: device.transport);
+          if (_connectingDevice?.id != device.id &&
+              state.connectedDevice?.id != device.id) {
+            await _disconnectBestEffort(device.id, transport: device.transport);
+          }
         } catch (_) {}
         return;
       }
@@ -328,6 +350,8 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
       throw MidiException(e.message, e);
     } catch (e) {
       throw MidiException('Failed to connect to device', e);
+    } finally {
+      if (generation == _connectGeneration) _connectingDevice = null;
     }
   }
 
@@ -336,34 +360,45 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
     // it self-aborts instead of re-publishing a connection after the drop.
     _connectGeneration++;
 
-    final current = state.connectedDevice;
-    if (current == null) return;
-
-    try {
-      if (_debugLog) debugPrint('[MGR] disconnect id=${current.id}');
-      // Best-effort; do not force a prime only to disconnect. If the central
-      // was never started, this is a no-op.
-      await _disconnectBestEffort(current.id, transport: current.transport);
-    } catch (e) {
-      if (!kReleaseMode) {
-        debugPrint('Warning: Error disconnecting MIDI device: $e');
-      }
-    } finally {
-      _setConnectedDevice(null);
-    }
+    final devices = {
+      for (final device in [?state.connectedDevice, ?_connectingDevice])
+        device.id: device,
+    };
+    _connectingDevice = null;
+    _setConnectedDevice(null);
+    await Future.wait(
+      devices.values.map((device) async {
+        if (_debugLog) debugPrint('[MGR] disconnect id=${device.id}');
+        try {
+          await _disconnectBestEffort(device.id, transport: device.transport);
+        } catch (e) {
+          if (!kReleaseMode) {
+            debugPrint('Warning: Error disconnecting MIDI device: $e');
+          }
+        }
+      }),
+    );
   }
 
   Future<void> _disconnectBestEffort(
     String deviceId, {
     required MidiTransportType transport,
-  }) async {
+  }) {
     if (transport == MidiTransportType.ble && !_centralStarted) {
-      return; // preserve "don’t prime to disconnect"
+      return Future.value(); // preserve "don't prime to disconnect"
     }
-    await _ble.disconnect(deviceId);
+    final pending = _pendingTeardowns[deviceId];
+    if (pending != null) return pending;
+
+    final teardown = _ble.disconnect(deviceId).whenComplete(() {
+      unawaited(_pendingTeardowns.remove(deviceId));
+    });
+    _pendingTeardowns[deviceId] = teardown;
+    return teardown;
   }
 
   Future<bool> reconnect(String deviceId) async {
+    final generation = _connectGeneration;
     try {
       final connected = state.connectedDevice;
       final requiresBluetooth = connected?.id == deviceId
@@ -371,11 +406,14 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
           : true;
       if (requiresBluetooth) {
         await _ensureBluetoothCentralReady();
+        if (generation != _connectGeneration) return false;
         await _ensureScanning();
       }
       await _refreshDeviceList(bypassThrottle: true);
 
+      if (generation != _connectGeneration) return false;
       final device = await _waitForDevice(deviceId);
+      if (generation != _connectGeneration) return false;
       if (device == null) return false;
 
       await connect(device);
