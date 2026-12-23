@@ -42,6 +42,7 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   longer cuts off the same note held on another.
 - Only the connected MIDI device can play notes. Input from any other device is
   ignored.
+- Starting sound on iOS no longer risks briefly freezing the screen.
 
 ## [2026.10.6] - 2026-10-06
 
