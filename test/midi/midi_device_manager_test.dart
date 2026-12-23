@@ -146,6 +146,28 @@ void main() {
     expect(managerState().connectedDevice, isNull);
   });
 
+  test('a check of the previous device cannot clear its replacement', () async {
+    ble.discoverable = const [deviceA, deviceB];
+    await manager().connect(deviceA);
+
+    final gate = ble.isConnectedGate = Completer<void>();
+    final reconcile = manager().reconcileConnectedDevice(reason: 'test');
+    await pumpEventQueue();
+    await manager().connect(deviceB);
+
+    final seen = <String?>[];
+    final subscription = container.listen(
+      midiDeviceManagerProvider.select((s) => s.connectedDevice?.id),
+      (_, next) => seen.add(next),
+    );
+    gate.complete();
+    await reconcile;
+    await pumpEventQueue();
+    subscription.close();
+    expect(seen, isEmpty);
+    expect(managerState().connectedDevice?.id, deviceB.id);
+  });
+
   test('reconcileConnectedDevice clears a stale connection and keeps a live '
       'one', () async {
     ble.discoverable = const [deviceA];

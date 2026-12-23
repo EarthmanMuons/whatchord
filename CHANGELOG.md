@@ -25,6 +25,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   different device.
 - USB MIDI devices stay connected, and can reconnect, while Bluetooth is off or
   not permitted.
+- Switching MIDI devices during a background connection check no longer drops
+  the newly selected device.
 
 ## [2026.10.6] - 2026-10-06
 
