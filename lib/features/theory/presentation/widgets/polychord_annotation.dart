@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:whatchord/whatchord.dart';
 
 /// Accessible secondary presentation for a selected upper/lower decomposition.
