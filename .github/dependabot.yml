@@ -27,6 +27,11 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # Majors must land together because of their peer dependencies. Listed
+      # first because a dependency joins the first group it matches.
+      stylelint:
+        patterns:
+          - "stylelint*"
       site-minor-and-patch:
         patterns:
           - "*"
