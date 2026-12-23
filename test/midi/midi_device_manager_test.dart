@@ -146,6 +146,20 @@ void main() {
     expect(managerState().connectedDevice, isNull);
   });
 
+  test('a connection check that goes unanswered keeps the device', () async {
+    ble.discoverable = const [deviceA];
+    await manager().connect(deviceA);
+
+    ble.isConnectedError = TimeoutException('no answer');
+    ble.discoverable = const [];
+    for (var i = 0; i < 3; i++) {
+      await manager().refreshDevices(ensureScanning: false);
+      await pumpEventQueue();
+    }
+    await manager().reconcileConnectedDevice(reason: 'test');
+    expect(managerState().connectedDevice?.id, deviceA.id);
+  });
+
   test('a check of the previous device cannot clear its replacement', () async {
     ble.discoverable = const [deviceA, deviceB];
     await manager().connect(deviceA);
