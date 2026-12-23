@@ -57,6 +57,9 @@ class FakeMidiBleService implements MidiBleService {
   /// When set, [isConnected] parks on this gate before answering.
   Completer<void>? isConnectedGate;
 
+  /// When set, [isConnected] throws this instead of answering.
+  Object? isConnectedError;
+
   /// When set, priming the Bluetooth central throws this.
   Object? centralError;
 
@@ -154,6 +157,8 @@ class FakeMidiBleService implements MidiBleService {
   Future<bool> isConnected(String deviceId) async {
     final gate = isConnectedGate;
     if (gate != null) await gate.future;
+    final error = isConnectedError;
+    if (error != null) throw error;
     return connectedIds.contains(deviceId);
   }
 }

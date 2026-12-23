@@ -27,6 +27,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   not permitted.
 - Switching MIDI devices during a background connection check no longer drops
   the newly selected device.
+- A MIDI device is no longer dropped when the system is slow to answer a
+  connection check.
 
 ## [2026.10.6] - 2026-10-06
 

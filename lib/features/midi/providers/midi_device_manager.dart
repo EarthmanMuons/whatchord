@@ -684,7 +684,12 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
     state = state.copyWith(devices: devices);
     _signalDevicesChanged();
 
-    unawaited(_syncConnectedDeviceState(devices));
+    unawaited(
+      _syncConnectedDeviceState(devices).catchError((Object e) {
+        // No answer is not a disconnect; the next snapshot asks again.
+        if (!kReleaseMode) debugPrint('Connection check failed: $e');
+      }),
+    );
   }
 
   void _signalDevicesChanged() {
