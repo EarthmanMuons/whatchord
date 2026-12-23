@@ -134,14 +134,7 @@ class LastConnectedDeviceCard extends ConsumerWidget {
 
       if (shouldForget != true) return;
 
-      await ref
-          .read(midiConnectionStateProvider.notifier)
-          .cancel(reason: MidiCancelReason.forgetDevice);
-      await ref.read(midiConnectionStateProvider.notifier).disconnect();
-
-      await ref
-          .read(midiPreferencesProvider.notifier)
-          .clearLastConnectedDevice();
+      await ref.read(midiConnectionStateProvider.notifier).forget();
 
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
