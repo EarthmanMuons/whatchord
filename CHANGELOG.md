@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 - Canceling a MIDI connection attempt now also pauses automatic reconnection
   until you connect or tap Reconnect.
+- Bluetooth MIDI devices are now asked to pair only when they require it, and
+  devices that are switched off drop out of the device list while scanning.
 
 ### Fixed
 
