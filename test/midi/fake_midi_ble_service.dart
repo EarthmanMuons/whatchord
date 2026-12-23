@@ -54,6 +54,9 @@ class FakeMidiBleService implements MidiBleService {
   /// Delays native teardown until the gate completes.
   Completer<void>? disconnectGate;
 
+  /// When set, priming the Bluetooth central throws this.
+  Object? centralError;
+
   /// When set, [connect] throws this instead of connecting.
   Object? connectError;
 
@@ -97,7 +100,10 @@ class FakeMidiBleService implements MidiBleService {
   @override
   Future<void> ensureCentralReady({
     Duration timeout = const Duration(seconds: 2),
-  }) async {}
+  }) async {
+    final error = centralError;
+    if (error != null) throw error;
+  }
 
   @override
   Future<void> startScanning({

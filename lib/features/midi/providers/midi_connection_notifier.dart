@@ -209,6 +209,8 @@ class MidiConnectionNotifier extends Notifier<MidiConnectionState> {
         final wasReady = prevBt != null ? _bluetoothReady(prevBt) : false;
 
         if (!readyNow) {
+          if (_isUsingWiredDevice) return;
+
           final isInReconnectUi =
               state.phase == MidiConnectionPhase.connecting ||
               state.phase == MidiConnectionPhase.retrying ||
@@ -678,6 +680,14 @@ class MidiConnectionNotifier extends Notifier<MidiConnectionState> {
     }
   }
 
+  /// Whether the live or pending connection does not depend on Bluetooth, so
+  /// Bluetooth trouble must not disturb it.
+  bool get _isUsingWiredDevice {
+    if (!state.isConnected && !state.isAttemptingConnection) return false;
+    final device = state.device;
+    return device != null && device.transport != MidiTransportType.ble;
+  }
+
   bool _bluetoothReady(BluetoothState s) {
     return switch (s) {
       BluetoothState.poweredOn => true,
@@ -734,9 +744,7 @@ class MidiConnectionNotifier extends Notifier<MidiConnectionState> {
       if (!ok) {
         // Keep local/native transport devices visible even when BLE scan is unavailable.
         await _midi.refreshDevices(ensureScanning: false);
-        throw MidiException(
-          'Bluetooth unavailable for wireless scan (${state.unavailability})',
-        );
+        throw const MidiException('Bluetooth is unavailable for scanning.');
       }
       await _midi.restartScanning();
     } else {
@@ -868,6 +876,7 @@ class MidiConnectionNotifier extends Notifier<MidiConnectionState> {
     final access = await _midi.ensureBluetoothAccess();
     if (generation != null && _reconnectAborted(generation)) return false;
     if (access.isReady) return true;
+    if (_isUsingWiredDevice) return false;
 
     final reason = switch (access.state) {
       BluetoothAccessState.permanentlyDenied =>
