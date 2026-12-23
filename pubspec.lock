@@ -391,11 +391,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v3.4.1"
-      resolved-ref: "3169e19053a1e36c1606de1b6d94eff985a363ad"
+      ref: "v4.0.0"
+      resolved-ref: b6ca90285a18ba14e1e4b92fe0003836ab50266e
       url: "https://github.com/EarthmanMuons/flutter_pcm_sound.git"
     source: git
-    version: "3.4.1"
+    version: "4.0.0"
   flutter_riverpod:
     dependency: "direct main"
     description:
