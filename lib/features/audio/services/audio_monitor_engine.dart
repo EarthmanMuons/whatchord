@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'package:flutter_pcm_sound/flutter_pcm_sound.dart';
+
 import '../audio_debug.dart';
 import 'audio_monitor_config.dart';
 import 'pcm_output.dart';
@@ -11,9 +13,22 @@ import 'soundfont_synth_isolate.dart';
 class AudioMonitorEngine {
   static const bool _debugLog = audioDebug;
 
-  AudioMonitorEngine({required this.soundFontAssetPath});
+  AudioMonitorEngine({
+    required this.soundFontAssetPath,
+    required this._onFailure,
+    this._spawnSynth = SoundFontSynthIsolateClient.spawn,
+  });
 
   final String soundFontAssetPath;
+
+  /// Called when playback cannot continue until the engine is restarted.
+  final void Function(Object error) _onFailure;
+
+  final Future<SoundFontSynthIsolateClient> Function({
+    required Uint8List soundFontData,
+    required int sampleRate,
+  })
+  _spawnSynth;
 
   late final PcmOutput _pcm = PcmOutput(
     sampleRate: audioMonitorSampleRate,
@@ -26,6 +41,7 @@ class AudioMonitorEngine {
   bool _running = false;
   bool _feedInFlight = false;
   bool _feedQueued = false;
+  bool _resumeOnNextNote = false;
   double _volume = 1.0;
 
   bool get isRunning => _running;
@@ -34,15 +50,18 @@ class AudioMonitorEngine {
     if (_running) return;
 
     final soundFont = await rootBundle.load(soundFontAssetPath);
-    final synth = await SoundFontSynthIsolateClient.spawn(
+    final synth = await _spawnSynth(
       soundFontData: soundFont.buffer.asUint8List(),
       sampleRate: audioMonitorSampleRate,
     );
 
+    _synth = synth;
     await synth.setVolume(_volume);
 
-    await _pcm.initialize(onFeed: _onFeedRequested);
-    _synth = synth;
+    await _pcm.initialize(
+      onFeed: _onFeedRequested,
+      onInterruption: _onInterruption,
+    );
     _running = true;
     _pcm.start();
   }
@@ -53,6 +72,7 @@ class AudioMonitorEngine {
     _running = false;
     _feedInFlight = false;
     _feedQueued = false;
+    _resumeOnNextNote = false;
 
     await _synth?.noteOffAll();
     await _synth?.dispose();
@@ -72,6 +92,10 @@ class AudioMonitorEngine {
       debugPrint('[AUDIO_ENG] noteOn note=$midiNote vel=$velocity');
     }
     await _synth?.noteOn(midiNote, velocity: velocity);
+    if (_resumeOnNextNote) {
+      _resumeOnNextNote = false;
+      _pcm.start();
+    }
   }
 
   Future<void> noteOff(int midiNote) async {
@@ -97,6 +121,14 @@ class AudioMonitorEngine {
     _feedInFlight = true;
     try {
       await _fillUntilBuffered(remainingFrames);
+    } on Object catch (error) {
+      _feedQueued = false;
+      if (!_running) return;
+      if (error is PlatformException && error.code == 'Suspended') {
+        _resumeOnNextNote = true;
+      } else {
+        _onFailure(error);
+      }
     } finally {
       _feedInFlight = false;
 
@@ -104,6 +136,21 @@ class AudioMonitorEngine {
         _feedQueued = false;
         unawaited(_onFeedRequested(0));
       }
+    }
+  }
+
+  void _onInterruption(PcmInterruption interruption) {
+    if (!_running) return;
+    switch (interruption) {
+      case PcmInterruption.began:
+        // iOS may never report the end, so a new note always tries again.
+        _resumeOnNextNote = true;
+        unawaited(allNotesOff());
+      case PcmInterruption.ended:
+        break;
+      case PcmInterruption.endedShouldResume:
+        _resumeOnNextNote = false;
+        _pcm.start();
     }
   }
 

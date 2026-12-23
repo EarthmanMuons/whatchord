@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 ### Fixed
 
+- Sound now comes back by itself after the audio output fails, and after a call
+  or alarm interrupts it.
 - Bluetooth MIDI devices paired in the system settings now reconnect after being
   turned off and on again, without restarting the app.
 - MIDI devices reconnect automatically after an unexpected drop even if you

@@ -23,6 +23,7 @@ class FakeAudioMonitorEngine implements AudioMonitorEngine {
   final List<String> log = [];
   bool running = false;
   double volume = -1;
+  late void Function(Object error) fail;
 
   @override
   String get soundFontAssetPath => 'fake';
@@ -113,7 +114,12 @@ void main() {
           const FakeBluetoothPermissionService(),
         ),
         midiOutputSenderProvider.overrideWithValue(FakeMidiOutputSender()),
-        audioMonitorEngineFactoryProvider.overrideWithValue(() => engine),
+        audioMonitorEngineFactoryProvider.overrideWithValue(({
+          required onFailure,
+        }) {
+          engine.fail = onFailure;
+          return engine;
+        }),
         if (!liveMidi)
           soundingNoteNumbersProvider.overrideWith(
             (ref) => ref.watch(_notesProvider),
@@ -279,6 +285,32 @@ void main() {
       reason: 'held notes wait for fresh events after resume',
     );
   });
+
+  test(
+    'a failed engine restarts once without re-attacking held notes',
+    () async {
+      await setUpContainer(initialNotes: {60});
+      engine.log.clear();
+
+      engine.fail(StateError('the output died'));
+      await pumpEventQueue();
+
+      expect(engine.log, ['stop', 'start']);
+      expect(
+        container.read(audioMonitorNotifier).status,
+        AudioMonitorStatus.running,
+      );
+
+      engine.fail(StateError('the output died again'));
+      await pumpEventQueue();
+
+      expect(engine.log, ['stop', 'start', 'stop']);
+      expect(
+        container.read(audioMonitorNotifier).status,
+        AudioMonitorStatus.error,
+      );
+    },
+  );
 
   test('muting stops the engine', () async {
     await setUpContainer();
