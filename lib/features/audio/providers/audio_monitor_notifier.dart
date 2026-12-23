@@ -25,9 +25,14 @@ final audioMonitorNotifier =
 /// Builds the synth engine on demand; overridable so tests can observe the
 /// notifier's note bookkeeping through a fake engine.
 final audioMonitorEngineFactoryProvider =
-    Provider<AudioMonitorEngine Function()>((ref) {
-      return () => AudioMonitorEngine(
+    Provider<
+      AudioMonitorEngine Function({
+        required void Function(Object error) onFailure,
+      })
+    >((ref) {
+      return ({required onFailure}) => AudioMonitorEngine(
         soundFontAssetPath: audioMonitorSoundFontAssetPath,
+        onFailure: onFailure,
       );
     });
 
@@ -39,7 +44,11 @@ class AudioMonitorNotifier extends Notifier<AudioMonitorState> {
   static const bool _debugLog = audioDebug;
   static const Duration _volumePreviewDuration = Duration(milliseconds: 350);
 
+  /// An engine that fails again this soon after a restart is left stopped.
+  static const Duration _minRestartInterval = Duration(seconds: 10);
+
   AudioMonitorEngine? _engine;
+  final Stopwatch _sinceRestart = Stopwatch();
   MidiOutputSender? _midiSender;
   final Set<int> _midiNotesOn = <int>{};
   bool _disposed = false;
@@ -241,7 +250,7 @@ class AudioMonitorNotifier extends Notifier<AudioMonitorState> {
       clearError: true,
     );
 
-    final engine = _engine ??= ref.read(audioMonitorEngineFactoryProvider)();
+    final engine = _engine ??= _createEngine();
 
     try {
       var startedNow = false;
@@ -266,6 +275,29 @@ class AudioMonitorNotifier extends Notifier<AudioMonitorState> {
         errorMessage: e.toString(),
       );
     }
+  }
+
+  AudioMonitorEngine _createEngine() => ref.read(
+    audioMonitorEngineFactoryProvider,
+  )(onFailure: (error) => _enqueueAudioOperation(() => _restartAfter(error)));
+
+  Future<void> _restartAfter(Object error) async {
+    if (_engine?.isRunning != true) return;
+    await _stopEngine();
+
+    if (_sinceRestart.isRunning &&
+        _sinceRestart.elapsed < _minRestartInterval) {
+      state = AudioMonitorState(
+        status: AudioMonitorStatus.error,
+        errorMessage: error.toString(),
+      );
+      return;
+    }
+    _sinceRestart
+      ..reset()
+      ..start();
+    _allowBootstrapOnNextStart = false;
+    await _reconcile();
   }
 
   Future<void> _syncSoundingNotes() async {
@@ -516,7 +548,7 @@ class AudioMonitorNotifier extends Notifier<AudioMonitorState> {
   }
 
   Future<AudioMonitorEngine?> _ensureEngineStarted() async {
-    final engine = _engine ??= ref.read(audioMonitorEngineFactoryProvider)();
+    final engine = _engine ??= _createEngine();
 
     try {
       if (!engine.isRunning) {

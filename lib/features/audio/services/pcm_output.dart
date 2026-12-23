@@ -21,13 +21,12 @@ class PcmOutput {
   static const bool _debugLog = audioDebug;
 
   bool _initialized = false;
-  Future<void> Function(int remainingFrames)? _onFeed;
 
   Future<void> initialize({
     required Future<void> Function(int remainingFrames) onFeed,
+    required void Function(PcmInterruption interruption) onInterruption,
   }) async {
     if (_initialized) return;
-    _onFeed = onFeed;
     if (_debugLog) {
       debugPrint(
         '[AUDIO_PCM] initialize sr=$sampleRate ch=$channelCount threshold=$feedThresholdFrames',
@@ -37,6 +36,7 @@ class PcmOutput {
     FlutterPcmSound.setFeedCallback((remainingFrames) {
       unawaited(onFeed(remainingFrames));
     });
+    FlutterPcmSound.setInterruptionCallback(onInterruption);
     await FlutterPcmSound.setLogLevel(LogLevel.none);
     await FlutterPcmSound.setup(
       sampleRate: sampleRate,
@@ -51,13 +51,7 @@ class PcmOutput {
 
   void start() {
     if (!_initialized) return;
-    final invoked = FlutterPcmSound.start();
-    if (!invoked) {
-      final onFeed = _onFeed;
-      if (onFeed != null) {
-        unawaited(onFeed(0));
-      }
-    }
+    FlutterPcmSound.start();
   }
 
   Future<void> feed(Int16List monoFrames) async {
@@ -70,8 +64,8 @@ class PcmOutput {
   Future<void> release() async {
     if (!_initialized) return;
     FlutterPcmSound.setFeedCallback(null);
+    FlutterPcmSound.setInterruptionCallback(null);
     await FlutterPcmSound.release();
-    _onFeed = null;
     _initialized = false;
   }
 }
