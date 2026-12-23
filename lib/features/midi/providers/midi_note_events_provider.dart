@@ -13,7 +13,7 @@ final midiNoteEventsProvider = Provider.autoDispose<Stream<InputNoteEvent>>((
   ref,
 ) {
   final input = ref.watch(midiInputProvider.notifier);
-  return input.events.expand((event) {
+  return input.watchEvents().expand((event) {
     final note = _noteEvent(event);
     if (note == null) return const [];
     if (_audioDebug) {

@@ -16,7 +16,7 @@ final midiTemporalEventsProvider =
       final input = ref.watch(midiInputProvider.notifier);
 
       controller.add(input.snapshot());
-      final subscription = input.events.listen(controller.add);
+      final subscription = input.watchEvents().listen(controller.add);
 
       ref.onDispose(() async {
         await subscription.cancel();
