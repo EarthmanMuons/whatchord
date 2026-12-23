@@ -46,8 +46,6 @@ class AudioMonitorNotifier extends Notifier<AudioMonitorState> {
   bool _backgrounded = false;
   bool _allowBootstrapOnNextStart = true;
   bool _needsBootstrapNoteOnSync = true;
-  final Set<int> _eventDrivenPendingOn = <int>{};
-  final Set<int> _eventDrivenPendingOff = <int>{};
   Set<int> _lastSoundingNotes = const <int>{};
   Set<int> _notesInEngine = const <int>{};
   final CancelableTimerSequence _previewSequence = CancelableTimerSequence();
@@ -301,18 +299,10 @@ class AudioMonitorNotifier extends Notifier<AudioMonitorState> {
     }
 
     for (final midiNote in toTurnOff) {
-      if (_eventDrivenPendingOff.remove(midiNote)) {
-        continue;
-      }
       await engine.noteOff(midiNote);
     }
     if (_needsBootstrapNoteOnSync) {
       for (final midiNote in toTurnOn) {
-        // Skip duplicate attack when a note-on event already handled this note.
-        if (_eventDrivenPendingOn.remove(midiNote)) {
-          continue;
-        }
-        _eventDrivenPendingOff.remove(midiNote);
         await engine.noteOn(midiNote);
       }
       _needsBootstrapNoteOnSync = false;
@@ -562,8 +552,6 @@ class AudioMonitorNotifier extends Notifier<AudioMonitorState> {
     final velocity = audioMonitorUseFixedVelocity
         ? audioMonitorFixedVelocity
         : event.velocity.clamp(1, 127);
-    _eventDrivenPendingOn.add(midiNote);
-    _eventDrivenPendingOff.remove(midiNote);
     final alreadySounding = _notesInEngine.contains(midiNote);
 
     // Only retrigger when the note is already sounding (e.g., restrikes
@@ -592,7 +580,6 @@ class AudioMonitorNotifier extends Notifier<AudioMonitorState> {
     // If sustain is holding it, sounding-note sync will keep it alive.
     if (shouldStopImmediately) {
       await engine.noteOff(midiNote);
-      _eventDrivenPendingOff.add(midiNote);
       _notesInEngine = Set<int>.unmodifiable(
         {..._notesInEngine}..remove(midiNote),
       );
@@ -607,14 +594,10 @@ class AudioMonitorNotifier extends Notifier<AudioMonitorState> {
   void _resetTrackingForStop() {
     _notesInEngine = const <int>{};
     _needsBootstrapNoteOnSync = true;
-    _eventDrivenPendingOn.clear();
-    _eventDrivenPendingOff.clear();
   }
 
   void _resetTrackingForSilentState() {
     _notesInEngine = const <int>{};
-    _eventDrivenPendingOn.clear();
-    _eventDrivenPendingOff.clear();
   }
 }
 
