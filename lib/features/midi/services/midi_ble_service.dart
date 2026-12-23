@@ -177,6 +177,16 @@ class MidiBleService {
     _midi.disconnectDevice(native);
   }
 
+  /// Clears what the plugin remembers about a link that dropped by itself.
+  ///
+  /// The plugin records whether it reached a Bluetooth device directly or
+  /// through the system's MIDI stack, and forgets that only on an explicit
+  /// disconnect. A bonded device can come back the other way, and the stale
+  /// record then hides it or sends the connection to a dead endpoint.
+  void releaseLostLink(String deviceId) => _midi.disconnectDevice(
+    fmc.MidiDevice(deviceId, '', fmc.MidiDeviceType.ble, false),
+  );
+
   /// Whether the plugin reports a live link to [deviceId].
   ///
   /// Throws [TimeoutException] when the plugin does not answer, which is not

@@ -144,6 +144,7 @@ void main() {
     await manager().refreshDevices(ensureScanning: false);
     await pumpEventQueue();
     expect(managerState().connectedDevice, isNull);
+    expect(ble.releasedLinks, ['aaa']);
   });
 
   test('a connection check that goes unanswered keeps the device', () async {
@@ -189,10 +190,12 @@ void main() {
 
     await manager().reconcileConnectedDevice(reason: 'test');
     expect(managerState().connectedDevice, isNotNull, reason: 'still live');
+    expect(ble.releasedLinks, isEmpty);
 
     ble.connectedIds.clear();
     await manager().reconcileConnectedDevice(reason: 'test');
     expect(managerState().connectedDevice, isNull, reason: 'stale cleared');
+    expect(ble.releasedLinks, ['aaa']);
   });
 
   group('findReconnectTarget', () {
