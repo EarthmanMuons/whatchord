@@ -12,10 +12,10 @@ version: 2026.10.6+30
 
 environment:
   # pinned version used for automated testing and releases
-  flutter: 3.47.6
+  flutter: 3.50.4
   # matching dart version for the above flutter release
   # https://docs.flutter.dev/install/archive#stable-channel
-  sdk: ^3.13.5
+  sdk: ^3.14.4
 
 dependencies:
   flutter:
