@@ -23,6 +23,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   granting Bluetooth access, now works on the first try.
 - Forgetting a saved MIDI device no longer interrupts a connection to a
   different device.
+- USB MIDI devices stay connected, and can reconnect, while Bluetooth is off or
+  not permitted.
 
 ## [2026.10.6] - 2026-10-06
 

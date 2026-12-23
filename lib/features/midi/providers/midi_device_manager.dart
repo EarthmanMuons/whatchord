@@ -400,11 +400,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
   Future<bool> reconnect(String deviceId) async {
     final generation = _connectGeneration;
     try {
-      final connected = state.connectedDevice;
-      final requiresBluetooth = connected?.id == deviceId
-          ? connected?.transport == MidiTransportType.ble
-          : true;
-      if (requiresBluetooth) {
+      if (_requiresBluetooth(deviceId)) {
         await _ensureBluetoothCentralReady();
         if (generation != _connectGeneration) return false;
         await _ensureScanning();
@@ -515,10 +511,11 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
       return;
     }
 
+    final usesBluetooth = current.transport == MidiTransportType.ble;
     try {
       // When a connection is believed live, prime the central on foreground
       // to validate it.
-      await _ensureBluetoothCentralReady();
+      if (usesBluetooth) await _ensureBluetoothCentralReady();
     } catch (e) {
       // If Bluetooth is off/unauthorized, the Bluetooth state listener clears
       // the connection anyway. If priming fails, do not blindly clear here.
@@ -528,7 +525,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
       return;
     }
 
-    if (scanIfNeeded && !state.isScanning) {
+    if (usesBluetooth && scanIfNeeded && !state.isScanning) {
       await _pulseScan(reason: reason);
     }
 
@@ -566,7 +563,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
   /// Best-effort "is still connected" check used by higher-level workflows.
   Future<bool> isStillConnected(String deviceId) async {
     try {
-      await _ensureBluetoothCentralReady();
+      if (_requiresBluetooth(deviceId)) await _ensureBluetoothCentralReady();
       return await _withTimeout(
         _ble.isConnected(deviceId),
         timeout: _bleQueryTimeout,
@@ -933,10 +930,13 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
       // If BT is off/unauthorized, any prior central prime is not trustworthy.
       _centralStarted = false;
 
-      // Abandon any in-flight BLE connect; the adapter is gone.
-      _connectGeneration++;
-
-      _setConnectedDevice(null);
+      // Only BLE links die with the adapter; a wired device keeps playing.
+      if (_connectingDevice?.transport == MidiTransportType.ble) {
+        _connectGeneration++;
+      }
+      if (state.connectedDevice?.transport == MidiTransportType.ble) {
+        _setConnectedDevice(null);
+      }
       unawaited(stopScanning());
     }
 
@@ -977,6 +977,16 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
   }
 
   // ---- Utilities ---------------------------------------------------------
+
+  /// Whether reaching [deviceId] needs the Bluetooth central. A device nothing
+  /// has listed yet is assumed to, since only a scan could surface it.
+  bool _requiresBluetooth(String deviceId) {
+    final connected = state.connectedDevice;
+    final known = connected?.id == deviceId
+        ? connected
+        : _findDeviceInList(state.devices, deviceId);
+    return known == null || known.transport == MidiTransportType.ble;
+  }
 
   MidiDevice? _findDeviceInList(List<MidiDevice> devices, String id) {
     for (final d in devices) {

@@ -560,6 +560,78 @@ void main() {
     });
   });
 
+  group('a wired device', () {
+    const wired = MidiDevice(
+      id: 'usb',
+      name: 'Stage Piano',
+      transport: MidiTransportType.usb,
+      isConnected: false,
+    );
+
+    test('stays connected when Bluetooth turns off', () {
+      fakeAsync((async) {
+        final h = _Harness(async, prefs);
+        h.connectNow(async, wired);
+        final phases = <MidiConnectionPhase>[];
+        final subscription = h.container.listen(
+          midiConnectionStateProvider.select((s) => s.phase),
+          (_, next) => phases.add(next),
+        );
+
+        h.ble.centralError = StateError('Bluetooth is off');
+        h.ble.emitBluetoothState(BluetoothState.poweredOff);
+        async.elapse(const Duration(minutes: 3));
+        expect(phases, isEmpty);
+        expect(h.ble.connectedIds, {wired.id});
+        subscription.close();
+        h.dispose(async);
+      });
+    });
+
+    test('stays connected when a scan is denied Bluetooth access', () {
+      fakeAsync((async) {
+        final h = _Harness(async, prefs);
+        h.connectNow(async, wired);
+        h.bluetoothAccess = BluetoothAccessState.denied;
+        unawaited(h.notifier.startScanning());
+        async.flushMicrotasks();
+        expect(h.state.phase, MidiConnectionPhase.connected);
+        h.dispose(async);
+      });
+    });
+
+    test('reconnects while Bluetooth is unavailable', () {
+      fakeAsync((async) {
+        final h = _Harness(async, prefs);
+        h.seedLastConnected(async, wired);
+        h.ble.discoverable = const [wired];
+        h.ble.centralError = StateError('Bluetooth is off');
+        unawaited(
+          h.notifier.tryAutoReconnect(reason: MidiReconnectTrigger.startup),
+        );
+        async.elapse(const Duration(seconds: 1));
+        expect(h.state.phase, MidiConnectionPhase.connected);
+        h.dispose(async);
+      });
+    });
+
+    test('keeps connecting when Bluetooth turns off', () {
+      fakeAsync((async) {
+        final h = _Harness(async, prefs);
+        final gate = Completer<void>();
+        h.ble.connectGate = gate;
+        unawaited(h.notifier.connect(wired));
+        async.flushMicrotasks();
+        h.ble.emitBluetoothState(BluetoothState.poweredOff);
+        async.flushMicrotasks();
+        gate.complete();
+        async.flushMicrotasks();
+        expect(h.state.phase, MidiConnectionPhase.connected);
+        h.dispose(async);
+      });
+    });
+  });
+
   test('losing Bluetooth mid-reconnect surfaces unavailable; recovery '
       'reconnects', () {
     fakeAsync((async) {
