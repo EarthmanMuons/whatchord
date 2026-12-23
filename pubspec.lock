@@ -390,11 +390,12 @@ packages:
   flutter_pcm_sound:
     dependency: "direct main"
     description:
-      name: flutter_pcm_sound
-      sha256: "15c6894da8195122001375084d51449bd77849579c93fca2800c00b615699dc0"
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.3.3"
+      path: "."
+      ref: "v3.4.0"
+      resolved-ref: "497b45ef59754486c0670afe775d08ff15da2d67"
+      url: "https://github.com/EarthmanMuons/flutter_pcm_sound.git"
+    source: git
+    version: "3.4.0"
   flutter_riverpod:
     dependency: "direct main"
     description:
