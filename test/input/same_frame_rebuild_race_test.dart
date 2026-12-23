@@ -22,14 +22,6 @@ final _midiNotesProvider = NotifierProvider<_NotesNotifier, Set<int>>(
   _NotesNotifier.new,
 );
 
-/// Bypasses the real notifier's MIDI plumbing (device manager, plugin
-/// streams); the tests drive note numbers through [_midiNotesProvider].
-class _StubMidiNoteStateNotifier extends MidiNoteStateNotifier {
-  @override
-  MidiNoteState build() =>
-      const MidiNoteState(pressed: {}, sustained: {}, isPedalDown: false);
-}
-
 /// Regression tests for Riverpod's debug-mode assertion "Tried to rebuild
 /// ... multiple times in the same frame".
 ///
@@ -53,7 +45,10 @@ void main() {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         historyClockProvider.overrideWithValue(clock),
-        midiNoteStateProvider.overrideWith(_StubMidiNoteStateNotifier.new),
+        // Bypass the MIDI plumbing; tests drive notes via _midiNotesProvider.
+        midiNoteStateProvider.overrideWithValue(
+          const MidiNoteState(pressed: {}, sustained: {}, isPedalDown: false),
+        ),
         midiSoundingNoteNumbersProvider.overrideWith(
           (ref) => ref.watch(_midiNotesProvider),
         ),

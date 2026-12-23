@@ -8,6 +8,7 @@ import 'package:flutter_midi_command/flutter_midi_command_messages.dart' as msg;
 import '../models/bluetooth_state.dart';
 import '../models/midi_device.dart';
 import '../models/midi_message.dart';
+import '../models/midi_source_message.dart';
 
 /// Low-level MIDI-over-BLE (Bluetooth Low Energy) transport service.
 ///
@@ -32,18 +33,21 @@ class MidiBleService {
   Stream<void> get onMidiSetupChanged =>
       (_midi.onMidiSetupChanged ?? const Stream.empty()).map((_) {});
 
-  /// Stream of parsed MIDI messages relevant to the app.
+  /// Stream of parsed MIDI messages relevant to the app, with their source.
   ///
   /// The plugin parses raw bytes into typed messages with per-source state
   /// (running status, multi-message packets); this service translates them
   /// into the app's [MidiMessage] model and drops unused kinds. If the plugin
   /// exposes no MIDI stream on this platform/version, this stream is empty.
-  Stream<MidiMessage> get onMidiMessages =>
-      _midi.onMidiDataReceived
-          ?.map((event) => mapMessage(event.message))
-          .where((message) => message != null)
-          .cast<MidiMessage>() ??
-      const Stream<MidiMessage>.empty();
+  Stream<MidiSourceMessage> get onMidiMessages =>
+      _midi.onMidiDataReceived?.expand((event) {
+        final message = mapMessage(event.message);
+        return [
+          if (message != null)
+            MidiSourceMessage(message: message, deviceId: event.device.id),
+        ];
+      }) ??
+      const Stream<MidiSourceMessage>.empty();
 
   /// Translates a plugin message into the app's [MidiMessage] model.
   ///
@@ -53,25 +57,30 @@ class MidiBleService {
     return switch (message) {
       final msg.NoteOnMessage m => MidiMessage(
         type: MidiMessageType.noteOn,
+        channel: m.channel,
         note: m.note,
         velocity: m.velocity,
       ),
       final msg.NoteOffMessage m => MidiMessage(
         type: MidiMessageType.noteOff,
+        channel: m.channel,
         note: m.note,
         velocity: m.velocity,
       ),
       final msg.CCMessage m => MidiMessage(
         type: MidiMessageType.controlChange,
+        channel: m.channel,
         ccNumber: m.controller,
         ccValue: m.value,
       ),
       final msg.PCMessage m => MidiMessage(
         type: MidiMessageType.programChange,
+        channel: m.channel,
         program: m.program,
       ),
       final msg.PitchBendMessage m => MidiMessage(
         type: MidiMessageType.pitchBend,
+        channel: m.channel,
         bend: m.bend,
       ),
       _ => null,

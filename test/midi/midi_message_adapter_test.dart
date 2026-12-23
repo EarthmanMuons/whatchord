@@ -8,8 +8,9 @@ void main() {
   group('MidiBleService.mapMessage', () {
     test('maps note on', () {
       final result = MidiBleService.mapMessage(
-        msg.NoteOnMessage(note: 60, velocity: 100),
+        msg.NoteOnMessage(channel: 3, note: 60, velocity: 100),
       );
+      expect(result?.channel, 3);
       expect(result?.type, MidiMessageType.noteOn);
       expect(result?.note, 60);
       expect(result?.velocity, 100);

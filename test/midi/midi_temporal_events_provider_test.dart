@@ -37,6 +37,7 @@ void main() {
     );
     addTearDown(container.dispose);
     addTearDown(ble.dispose);
+    await connectInstrument(container, ble);
 
     events = [];
     final providerSubscription = container.listen(

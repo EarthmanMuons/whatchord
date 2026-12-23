@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:whatchord_app/features/midi/models/bluetooth_access.dart';
 import 'package:whatchord_app/features/midi/models/bluetooth_state.dart';
 import 'package:whatchord_app/features/midi/models/midi_device.dart';
 import 'package:whatchord_app/features/midi/models/midi_message.dart';
+import 'package:whatchord_app/features/midi/models/midi_source_message.dart';
+import 'package:whatchord_app/features/midi/providers/midi_connection_notifier.dart';
 import 'package:whatchord_app/features/midi/services/bluetooth_permission_service.dart';
 import 'package:whatchord_app/features/midi/services/midi_ble_service.dart';
 
@@ -31,7 +34,7 @@ void silenceDebugPrint() {
 class FakeMidiBleService implements MidiBleService {
   final _bluetoothStates = StreamController<BluetoothState>.broadcast();
   final _setupChanges = StreamController<void>.broadcast();
-  final _messages = StreamController<MidiMessage>.broadcast();
+  final _messages = StreamController<MidiSourceMessage>.broadcast();
 
   BluetoothState currentBluetoothState = BluetoothState.poweredOn;
 
@@ -73,7 +76,13 @@ class FakeMidiBleService implements MidiBleService {
 
   void emitSetupChanged() => _setupChanges.add(null);
 
-  void emitMessage(MidiMessage message) => _messages.add(message);
+  /// Emits [message] from [deviceId], or from the connected device.
+  void emitMessage(MidiMessage message, {String? deviceId}) => _messages.add(
+    MidiSourceMessage(
+      message: message,
+      deviceId: deviceId ?? connectedIds.firstOrNull ?? 'unconnected',
+    ),
+  );
 
   void dispose() {
     unawaited(_bluetoothStates.close());
@@ -88,7 +97,7 @@ class FakeMidiBleService implements MidiBleService {
   Stream<void> get onMidiSetupChanged => _setupChanges.stream;
 
   @override
-  Stream<MidiMessage> get onMidiMessages => _messages.stream;
+  Stream<MidiSourceMessage> get onMidiMessages => _messages.stream;
 
   @override
   BluetoothState get bluetoothState => currentBluetoothState;
@@ -173,4 +182,22 @@ class FakeBluetoothPermissionService implements BluetoothPermissionService {
 
   @override
   Future<BluetoothAccessResult> ensureBluetoothAccess() async => result;
+}
+
+const testInstrument = MidiDevice(
+  id: 'aaa',
+  name: 'JamCorder',
+  transport: MidiTransportType.ble,
+  isConnected: false,
+);
+
+/// Connects [device], since input is only admitted from a connected device.
+Future<void> connectInstrument(
+  ProviderContainer container,
+  FakeMidiBleService ble, {
+  MidiDevice device = testInstrument,
+}) async {
+  ble.discoverable = [device];
+  await container.read(midiConnectionStateProvider.notifier).connect(device);
+  await pumpEventQueue();
 }
