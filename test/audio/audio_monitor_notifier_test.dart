@@ -4,12 +4,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:whatchord_app/core/providers/shared_preferences_provider.dart';
 import 'package:whatchord_app/features/audio/models/audio_monitor_status.dart';
+import 'package:whatchord_app/features/audio/providers/app_audio_monitor_lifecycle_provider.dart';
 import 'package:whatchord_app/features/audio/providers/audio_monitor_notifier.dart';
 import 'package:whatchord_app/features/audio/providers/audio_monitor_settings_notifier.dart';
 import 'package:whatchord_app/features/audio/services/audio_monitor_engine.dart';
 import 'package:whatchord_app/features/input/input.dart';
+import 'package:whatchord_app/features/midi/models/midi_message.dart';
 import 'package:whatchord_app/features/midi/providers/bluetooth_permission_service_provider.dart';
 import 'package:whatchord_app/features/midi/providers/midi_ble_service_provider.dart';
+import 'package:whatchord_app/features/midi/providers/midi_connection_notifier.dart';
 import 'package:whatchord_app/features/midi/providers/midi_output_sender_provider.dart';
 import 'package:whatchord_app/features/midi/services/midi_output_sender.dart';
 
@@ -93,7 +96,10 @@ void main() {
   late FakeAudioMonitorEngine engine;
   late ProviderContainer container;
 
-  Future<void> setUpContainer({Set<int> initialNotes = const {}}) async {
+  Future<void> setUpContainer({
+    Set<int> initialNotes = const {},
+    bool liveMidi = false,
+  }) async {
     silenceDebugPrint();
     ble = FakeMidiBleService();
     engine = FakeAudioMonitorEngine();
@@ -108,9 +114,10 @@ void main() {
         ),
         midiOutputSenderProvider.overrideWithValue(FakeMidiOutputSender()),
         audioMonitorEngineFactoryProvider.overrideWithValue(() => engine),
-        soundingNoteNumbersProvider.overrideWith(
-          (ref) => ref.watch(_notesProvider),
-        ),
+        if (!liveMidi)
+          soundingNoteNumbersProvider.overrideWith(
+            (ref) => ref.watch(_notesProvider),
+          ),
       ],
     );
     addTearDown(container.dispose);
@@ -285,5 +292,49 @@ void main() {
       container.read(audioMonitorNotifier).status,
       AudioMonitorStatus.disabled,
     );
+  });
+
+  test('live MIDI attacks and stops each note once, through the pedal, a '
+      'restrike, and a lost connection', () async {
+    await setUpContainer(liveMidi: true);
+    final subscription = container.listen(
+      appAudioMonitorLifecycleProvider,
+      (_, _) {},
+    );
+    addTearDown(subscription.close);
+    await connectInstrument(container, ble);
+
+    Future<List<String>> play(List<MidiMessage> messages) async {
+      engine.log.clear();
+      messages.forEach(ble.emitMessage);
+      await pumpEventQueue();
+      return [...engine.log];
+    }
+
+    MidiMessage on(int note) =>
+        MidiMessage(type: MidiMessageType.noteOn, note: note, velocity: 90);
+    MidiMessage off(int note) =>
+        MidiMessage(type: MidiMessageType.noteOff, note: note, velocity: 0);
+    MidiMessage pedal(int value) => MidiMessage(
+      type: MidiMessageType.controlChange,
+      ccNumber: 64,
+      ccValue: value,
+    );
+
+    expect(await play([on(60)]), ['on:60']);
+    expect(await play([on(64)]), ['on:64']);
+    expect(await play([off(60)]), ['off:60']);
+    expect(await play([on(60)]), ['on:60'], reason: 'fresh attack');
+    expect(await play([off(60), off(64)]), ['off:60', 'allOff']);
+
+    expect(await play([on(60), on(64), on(67)]), ['on:60', 'on:64', 'on:67']);
+    expect(await play([pedal(127), off(60)]), isEmpty);
+    expect(await play([on(60)]), ['off:60', 'on:60'], reason: 'restrike');
+    expect(await play([pedal(0)]), isEmpty, reason: 'all keys still held');
+
+    engine.log.clear();
+    await container.read(midiConnectionStateProvider.notifier).disconnect();
+    await pumpEventQueue();
+    expect(engine.log, ['allOff']);
   });
 }
