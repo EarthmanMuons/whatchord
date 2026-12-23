@@ -17,10 +17,10 @@ enum MidiReconnectTrigger {
   connectionLost,
 }
 
-/// Why an in-flight connection workflow was cancelled. Only [background]
-/// changes behavior (a live connection is kept and only scanning stops);
-/// the other values exist for logging.
-enum MidiCancelReason { userCancel, background, settingsReset, forgetDevice }
+/// Why an in-flight connection workflow was cancelled. [background] keeps a
+/// live connection and only stops scanning; [userCancel] suppresses automatic
+/// reconnect until the user connects again.
+enum MidiCancelReason { userCancel, background, settingsReset }
 
 enum MidiConnectionPhase {
   idle,
