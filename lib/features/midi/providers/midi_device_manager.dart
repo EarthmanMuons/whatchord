@@ -511,6 +511,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
       return;
     }
 
+    final generation = _connectGeneration;
     final usesBluetooth = current.transport == MidiTransportType.ble;
     try {
       // When a connection is believed live, prime the central on foreground
@@ -537,6 +538,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
           'actuallyConnected=$actuallyConnected',
         );
       }
+      if (!_isCurrentLink(current, generation)) return;
       if (!actuallyConnected) {
         if (!kReleaseMode) {
           debugPrint(
@@ -693,6 +695,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
   Future<void> _syncConnectedDeviceState(List<MidiDevice> devices) async {
     final current = state.connectedDevice;
     if (current == null) return;
+    final generation = _connectGeneration;
 
     // The plugin can transiently report an empty device list; debounce to avoid
     // dropping a valid connection on a single bad snapshot.
@@ -718,7 +721,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
           'actuallyConnected=$actuallyConnected',
         );
       }
-      if (!actuallyConnected) {
+      if (!actuallyConnected && _isCurrentLink(current, generation)) {
         _setConnectedDevice(null);
       }
       return;
@@ -736,7 +739,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
           'actuallyConnected=$actuallyConnected',
         );
       }
-      if (!actuallyConnected) {
+      if (!actuallyConnected && _isCurrentLink(current, generation)) {
         _setConnectedDevice(null);
       }
       return;
@@ -977,6 +980,12 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
   }
 
   // ---- Utilities ---------------------------------------------------------
+
+  /// Whether [device] is still the link that was live at [generation]. A slow
+  /// connection check must not act on a link that has since been replaced.
+  bool _isCurrentLink(MidiDevice device, int generation) =>
+      generation == _connectGeneration &&
+      state.connectedDevice?.id == device.id;
 
   /// Whether reaching [deviceId] needs the Bluetooth central. A device nothing
   /// has listed yet is assumed to, since only a scan could surface it.

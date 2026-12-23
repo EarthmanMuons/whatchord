@@ -54,6 +54,9 @@ class FakeMidiBleService implements MidiBleService {
   /// Delays native teardown until the gate completes.
   Completer<void>? disconnectGate;
 
+  /// When set, [isConnected] parks on this gate before answering.
+  Completer<void>? isConnectedGate;
+
   /// When set, priming the Bluetooth central throws this.
   Object? centralError;
 
@@ -148,8 +151,11 @@ class FakeMidiBleService implements MidiBleService {
   }
 
   @override
-  Future<bool> isConnected(String deviceId) async =>
-      connectedIds.contains(deviceId);
+  Future<bool> isConnected(String deviceId) async {
+    final gate = isConnectedGate;
+    if (gate != null) await gate.future;
+    return connectedIds.contains(deviceId);
+  }
 }
 
 /// Permission service that always answers with [result].
