@@ -14,6 +14,9 @@ enum MidiMessageType {
 @immutable
 class MidiMessage {
   final MidiMessageType type;
+
+  /// Zero-based channel, or null when the source does not report one.
+  final int? channel;
   final int? note;
   final int? velocity;
   final int? ccNumber;
@@ -25,6 +28,7 @@ class MidiMessage {
 
   const MidiMessage({
     required this.type,
+    this.channel,
     this.note,
     this.velocity,
     this.ccNumber,

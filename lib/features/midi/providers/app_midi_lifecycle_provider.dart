@@ -8,6 +8,7 @@ import '../midi_debug.dart';
 import '../models/midi_connection.dart';
 import '../providers/midi_connection_notifier.dart';
 import '../providers/midi_device_manager.dart';
+import '../providers/midi_input_notifier.dart';
 import '../providers/midi_preferences_notifier.dart';
 
 /// Installs app-wide MIDI lifecycle handling to coordinate behavior across
@@ -15,6 +16,8 @@ import '../providers/midi_preferences_notifier.dart';
 final appMidiLifecycleProvider = Provider<void>((ref) {
   final controller = _MidiLifecycleController(ref);
   controller._attach();
+  // Keeps input flowing whatever screen is showing.
+  ref.listen(midiInputProvider, (_, _) {});
   ref.onDispose(controller._detach);
 });
 
@@ -69,12 +72,15 @@ class _MidiLifecycleController with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final connectionState = _ref.read(midiConnectionStateProvider.notifier);
     final midi = _ref.read(midiDeviceManagerProvider.notifier);
+    final input = _ref.read(midiInputProvider.notifier);
 
     if (_debugLog) debugPrint('[LIFE] state=$state');
     switch (state) {
       case AppLifecycleState.resumed:
         midi.setBackgrounded(false);
         connectionState.setBackgrounded(false);
+        // Releases may have been lost while suspended, even on a live link.
+        input.reset();
 
         // On iOS especially, the OS may drop Bluetooth connections while the
         // app is backgrounded with no watchdog running. Reconcile first so a
@@ -102,6 +108,7 @@ class _MidiLifecycleController with WidgetsBindingObserver {
       case AppLifecycleState.detached:
         midi.setBackgrounded(true);
         connectionState.setBackgrounded(true);
+        input.reset();
         // Fire-and-forget: best-effort scan stop is enough while
         // backgrounding.
         unawaited(connectionState.stopScanning());

@@ -9,7 +9,8 @@ import 'package:whatchord_app/features/input/providers/pedal_state_provider.dart
 import 'package:whatchord_app/features/midi/models/midi_message.dart';
 import 'package:whatchord_app/features/midi/providers/bluetooth_permission_service_provider.dart';
 import 'package:whatchord_app/features/midi/providers/midi_ble_service_provider.dart';
-import 'package:whatchord_app/features/midi/providers/midi_note_state_notifier.dart';
+import 'package:whatchord_app/features/midi/providers/midi_connection_notifier.dart';
+import 'package:whatchord_app/features/midi/providers/midi_note_state_provider.dart';
 
 import '../midi/fake_midi_ble_service.dart';
 
@@ -47,6 +48,7 @@ void main() {
     addTearDown(ble.dispose);
     final subscription = container.listen(inputPedalStateProvider, (_, _) {});
     addTearDown(subscription.close);
+    await connectInstrument(container, ble);
   });
 
   InputPedalState pedalState() => container.read(inputPedalStateProvider);
@@ -99,7 +101,7 @@ void main() {
       await pumpEventQueue();
       expect(pedalState().isDown, isFalse);
       expect(container.read(midiNoteStateProvider).sustained, isEmpty);
-      expect(container.read(touchPedalOverrideProvider), isFalse);
+      expect(pedalState().source, InputPedalSource.midi);
     },
   );
 
@@ -122,6 +124,19 @@ void main() {
     controller().toggle();
     await pumpEventQueue();
     expect(pedalState().isDown, isFalse);
+  });
+
+  test('losing the connection releases the touch pedal for good', () async {
+    controller().toggle();
+    await container.read(midiConnectionStateProvider.notifier).disconnect();
+    await pumpEventQueue();
+    expect(pedalState().isDown, isFalse);
+
+    await connectInstrument(container, ble);
+    await midiPedal(127);
+    expect(pedalState().source, InputPedalSource.midi);
+    await midiPedal(0);
+    expect(pedalState().isDown, isFalse, reason: 'no latch left behind');
   });
 
   test('demo mode routes the toggle to the demo pedal', () async {

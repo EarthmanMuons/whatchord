@@ -1,51 +1,43 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:whatchord_app/features/input/input.dart';
 
-import '../models/midi_message.dart';
-import 'midi_message_providers.dart';
+import 'midi_input_notifier.dart';
 
 const bool _audioDebug = bool.fromEnvironment('AUDIO_DEBUG');
 
+/// Key strikes and releases, for the audio monitor.
 final midiNoteEventsProvider = Provider.autoDispose<Stream<InputNoteEvent>>((
   ref,
 ) {
-  final controller = StreamController<InputNoteEvent>.broadcast(sync: true);
-
-  ref.listen(midiMessageProvider, (previous, next) {
-    final message = next.asData?.value;
-    if (message == null) return;
-
-    if (message.type != MidiMessageType.noteOn &&
-        message.type != MidiMessageType.noteOff) {
-      return;
-    }
-
+  final input = ref.watch(midiInputProvider.notifier);
+  return input.events.expand((event) {
+    final note = _noteEvent(event);
+    if (note == null) return const [];
     if (_audioDebug) {
       debugPrint(
-        '[AUDIO_IN] ${message.type.name} note=${message.note} '
-        'vel=${message.velocity}',
+        '[AUDIO_IN] ${note.type.name} note=${note.noteNumber} '
+        'vel=${note.velocity}',
       );
     }
-
-    controller.add(
-      InputNoteEvent(
-        type: message.type == MidiMessageType.noteOn
-            ? InputNoteEventType.noteOn
-            : InputNoteEventType.noteOff,
-        noteNumber: (message.note ?? 0).clamp(0, 127),
-        velocity: (message.velocity ?? 0).clamp(0, 127),
-      ),
-    );
+    return [note];
   });
-
-  ref.onDispose(() async {
-    await controller.close();
-  });
-
-  return controller.stream;
 });
+
+InputNoteEvent? _noteEvent(InputTemporalEvent event) => switch (event) {
+  InputTemporalNoteOnEvent(:final noteNumber, :final velocity) =>
+    InputNoteEvent(
+      type: InputNoteEventType.noteOn,
+      noteNumber: noteNumber,
+      velocity: velocity,
+    ),
+  InputTemporalNoteOffEvent(:final noteNumber, :final velocity) =>
+    InputNoteEvent(
+      type: InputNoteEventType.noteOff,
+      noteNumber: noteNumber,
+      velocity: velocity,
+    ),
+  InputTemporalPedalEvent() || InputTemporalResetEvent() => null,
+};

@@ -14,9 +14,9 @@
 ///    - UI-friendly status labels and details.
 ///    - Computed from connection state.
 ///
-/// 4. **Message Parsing** ([MidiParser], [MidiNoteStateNotifier]):
-///    - Raw MIDI byte stream to domain events.
-///    - Note on/off tracking, sustain pedal handling.
+/// 4. **Input** ([MidiInputNotifier]):
+///    - Sole reader of the plugin's parsed message stream.
+///    - Held notes, sustain pedal, and normalized events from one reducer.
 ///
 /// ## Usage
 ///
@@ -33,7 +33,8 @@ export 'models/midi_exception.dart';
 export 'providers/app_midi_lifecycle_provider.dart';
 export 'providers/midi_connection_notifier.dart';
 export 'providers/midi_connection_status_provider.dart';
-export 'providers/midi_note_state_notifier.dart';
+export 'providers/midi_input_notifier.dart';
+export 'providers/midi_note_state_provider.dart';
 export 'providers/midi_output_sender_provider.dart';
 export 'providers/midi_preferences_notifier.dart';
 

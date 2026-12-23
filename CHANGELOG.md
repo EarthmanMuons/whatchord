@@ -29,6 +29,15 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   the newly selected device.
 - A MIDI device is no longer dropped when the system is slow to answer a
   connection check.
+- Notes no longer stay stuck when their release is missed while the app is in
+  the background, or when a keyboard sends a release for a key that was not
+  pressed.
+- The on-screen sustain pedal no longer blocks the hardware pedal after a MIDI
+  device drops and reconnects.
+- On keyboards that send on several channels, releasing a note on one channel no
+  longer cuts off the same note held on another.
+- Only the connected MIDI device can play notes. Input from any other device is
+  ignored.
 
 ## [2026.10.6] - 2026-10-06
 

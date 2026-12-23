@@ -1,16 +1,18 @@
+import 'package:flutter/widgets.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:whatchord_app/core/providers/shared_preferences_provider.dart';
 import 'package:whatchord_app/features/midi/models/midi_constants.dart';
-import 'package:whatchord_app/features/midi/models/midi_device.dart';
 import 'package:whatchord_app/features/midi/models/midi_message.dart';
 import 'package:whatchord_app/features/midi/models/midi_note_state.dart';
+import 'package:whatchord_app/features/midi/providers/app_midi_lifecycle_provider.dart';
 import 'package:whatchord_app/features/midi/providers/bluetooth_permission_service_provider.dart';
 import 'package:whatchord_app/features/midi/providers/midi_ble_service_provider.dart';
 import 'package:whatchord_app/features/midi/providers/midi_connection_notifier.dart';
-import 'package:whatchord_app/features/midi/providers/midi_note_state_notifier.dart';
+import 'package:whatchord_app/features/midi/providers/midi_note_state_provider.dart';
 
 import 'fake_midi_ble_service.dart';
 
@@ -38,6 +40,7 @@ void main() {
     addTearDown(ble.dispose);
     final subscription = container.listen(midiNoteStateProvider, (_, _) {});
     addTearDown(subscription.close);
+    await connectInstrument(container, ble);
   });
 
   MidiNoteState noteState() => container.read(midiNoteStateProvider);
@@ -131,44 +134,44 @@ void main() {
     });
   }
 
-  test('the pedal latch ignores MIDI pedal releases until cleared', () async {
-    final notifier = container.read(midiNoteStateProvider.notifier);
-    notifier.setPedalLatch(true);
-    notifier.setPedalDown(true);
-
-    await noteOn(60);
-    await noteOff(60);
-    await pedal(0);
-    expect(noteState().isPedalDown, isTrue, reason: 'latched');
-    expect(noteState().sustained, {60});
-
-    notifier.setPedalLatch(false);
-    await pedal(0);
-    expect(noteState().isPedalDown, isFalse);
-    expect(noteState().soundingNoteNumbers, isEmpty);
-  });
-
   test('losing the connection resets note state', () async {
-    const device = MidiDevice(
-      id: 'aaa',
-      name: 'JamCorder',
-      transport: MidiTransportType.ble,
-      isConnected: false,
-    );
-    ble.discoverable = const [device];
-    final connection = container.read(midiConnectionStateProvider.notifier);
-    await connection.connect(device);
-    await pumpEventQueue();
-
     await pedal(127);
     await noteOn(60);
     await noteOff(60);
     await noteOn(64);
     expect(noteState().soundingNoteNumbers, {60, 64});
 
-    await connection.disconnect();
+    await container.read(midiConnectionStateProvider.notifier).disconnect();
     await pumpEventQueue();
     expect(noteState().soundingNoteNumbers, isEmpty);
     expect(noteState().isPedalDown, isFalse);
   });
+
+  test(
+    'backgrounding and resuming drop notes whose releases were missed',
+    () async {
+      final subscription = container.listen(
+        appMidiLifecycleProvider,
+        (_, _) {},
+      );
+      addTearDown(subscription.close);
+      final binding = TestWidgetsFlutterBinding.instance;
+      addTearDown(
+        () => binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed),
+      );
+
+      await noteOn(60);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await pumpEventQueue();
+      expect(noteState().soundingNoteNumbers, isEmpty);
+
+      await noteOn(64);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpEventQueue();
+      expect(noteState().soundingNoteNumbers, isEmpty);
+
+      await noteOn(67);
+      expect(noteState().soundingNoteNumbers, {67});
+    },
+  );
 }

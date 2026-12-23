@@ -50,6 +50,29 @@ Thin plugin boundary around `flutter_midi_command`.
 
 No policy decisions live here.
 
+### `midiInputProvider` (`MidiInputNotifier`)
+
+The only reader of the raw message stream. It feeds one `MidiInputReducer`
+(`domain/`, plain Dart) and publishes both of its outputs:
+
+- the held notes and pedal, as `MidiNoteState`
+- the normalized `InputTemporalEvent` stream
+
+`midiNoteStateProvider`, `midiTemporalEventsProvider`, and
+`midiNoteEventsProvider` are thin views of these. Nothing else may interpret raw
+MIDI, because two interpretations of the same messages eventually disagree.
+
+The reducer's rules:
+
+- Only the connected device is admitted. The plugin merges every live link into
+  one stream, so messages carry their device id this far.
+- Notes are owned per channel; the pedal applies to the whole device, since MPE
+  controllers send it on a different channel than their notes.
+- The on-screen pedal is part of the same state. It holds through hardware
+  releases and is released when the device is lost.
+- Held notes are dropped when the device changes and when the app is
+  backgrounded or resumed, because their releases may never arrive.
+
 ## State And Event Flow
 
 ### Startup flow

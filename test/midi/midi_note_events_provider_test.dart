@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:whatchord_app/core/providers/shared_preferences_provider.dart';
 import 'package:whatchord_app/features/input/input.dart';
 import 'package:whatchord_app/features/midi/models/midi_message.dart';
+import 'package:whatchord_app/features/midi/providers/bluetooth_permission_service_provider.dart';
 import 'package:whatchord_app/features/midi/providers/midi_ble_service_provider.dart';
 import 'package:whatchord_app/features/midi/providers/midi_note_events_provider.dart';
 
@@ -16,12 +19,22 @@ void main() {
   late List<InputNoteEvent> events;
 
   setUp(() async {
+    silenceDebugPrint();
     ble = FakeMidiBleService();
+    SharedPreferences.setMockInitialValues(const {});
+    final prefs = await SharedPreferences.getInstance();
     container = ProviderContainer(
-      overrides: [midiBleServiceProvider.overrideWithValue(ble)],
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        midiBleServiceProvider.overrideWithValue(ble),
+        bluetoothPermissionServiceProvider.overrideWithValue(
+          const FakeBluetoothPermissionService(),
+        ),
+      ],
     );
     addTearDown(container.dispose);
     addTearDown(ble.dispose);
+    await connectInstrument(container, ble);
 
     events = [];
     final subscription = container.listen(midiNoteEventsProvider, (_, _) {});
@@ -57,13 +70,13 @@ void main() {
     expect(events[1].noteNumber, 60);
   });
 
-  test('clamps out-of-range note numbers and velocities', () async {
-    ble.emitMessage(
-      const MidiMessage(type: MidiMessageType.noteOn, note: 200, velocity: 300),
-    );
+  test('drops notes that are missing or out of range', () async {
+    for (final note in [null, 200]) {
+      ble.emitMessage(
+        MidiMessage(type: MidiMessageType.noteOn, note: note, velocity: 100),
+      );
+    }
     await pumpEventQueue();
-
-    expect(events.single.noteNumber, 127);
-    expect(events.single.velocity, 127);
+    expect(events, isEmpty);
   });
 }
