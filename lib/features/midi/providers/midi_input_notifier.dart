@@ -29,7 +29,7 @@ class MidiInputNotifier extends Notifier<MidiNoteState> {
 
   /// Normalized events as they happen, without history. A consumer attaching
   /// partway through starts from [snapshot].
-  Stream<InputTemporalEvent> get events => _events.stream;
+  Stream<InputTemporalEvent> watchEvents() => _events.stream;
 
   @override
   MidiNoteState build() {
