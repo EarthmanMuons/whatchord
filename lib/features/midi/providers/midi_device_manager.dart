@@ -546,7 +546,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
             'id=${current.id}',
           );
         }
-        _setConnectedDevice(null);
+        _dropLostLink();
       } else {
         // Keep the flag fresh in case the stored snapshot drifted.
         _setConnectedDevice(current.copyWith(isConnected: true));
@@ -727,7 +727,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
         );
       }
       if (!actuallyConnected && _isCurrentLink(current, generation)) {
-        _setConnectedDevice(null);
+        _dropLostLink();
       }
       return;
     }
@@ -745,7 +745,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
         );
       }
       if (!actuallyConnected && _isCurrentLink(current, generation)) {
-        _setConnectedDevice(null);
+        _dropLostLink();
       }
       return;
     }
@@ -880,6 +880,19 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
     _updateConnectionWatchdog();
   }
 
+  /// Publishes that the connected device's link dropped by itself.
+  void _dropLostLink() {
+    final lost = state.connectedDevice;
+    if (lost?.transport == MidiTransportType.ble) {
+      try {
+        _ble.releaseLostLink(lost!.id);
+      } catch (e) {
+        if (!kReleaseMode) debugPrint('Releasing lost link failed: $e');
+      }
+    }
+    _setConnectedDevice(null);
+  }
+
   // ---- Watchdog ----------------------------------------------------------
 
   void _updateConnectionWatchdog() {
@@ -943,7 +956,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
         _connectGeneration++;
       }
       if (state.connectedDevice?.transport == MidiTransportType.ble) {
-        _setConnectedDevice(null);
+        _dropLostLink();
       }
       unawaited(stopScanning());
     }

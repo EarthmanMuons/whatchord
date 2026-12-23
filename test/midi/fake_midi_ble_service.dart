@@ -44,6 +44,9 @@ class FakeMidiBleService implements MidiBleService {
   /// Device ids with a live link at the transport level.
   final Set<String> connectedIds = {};
 
+  /// Device ids passed to [releaseLostLink], in order.
+  final List<String> releasedLinks = [];
+
   int connectCalls = 0;
   int disconnectCalls = 0;
   int startScanningCalls = 0;
@@ -161,6 +164,9 @@ class FakeMidiBleService implements MidiBleService {
     if (gate != null) await gate.future;
     connectedIds.remove(deviceId);
   }
+
+  @override
+  void releaseLostLink(String deviceId) => releasedLinks.add(deviceId);
 
   @override
   Future<bool> isConnected(String deviceId) async {

@@ -45,6 +45,7 @@ dependencies:
   material_ui: any
 dev_dependencies:
   crypto: ^3.0.7
+  flutter_midi_command_platform_interface: ^1.4.0
   flutter_test:
     sdk: flutter
 
