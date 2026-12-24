@@ -6,8 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/audio/audio.dart';
-import 'package:whatchord_app/features/home/home.dart';
 import 'package:whatchord_app/features/input/input.dart';
+import 'package:whatchord_app/features/key/key.dart';
+import 'package:whatchord_app/features/layout/layout.dart';
 import 'package:whatchord_app/features/scales/scales.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
@@ -116,7 +117,7 @@ class _ExploreChordPageState extends ConsumerState<ExploreChordPage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final mq = MediaQuery.of(context);
-        final config = resolveHomeLayoutConfig(constraints);
+        final config = resolveAppLayoutConfig(constraints);
         final isLandscape = config.isLandscape;
 
         final toolbarHeight = config.tightenForStatusBar

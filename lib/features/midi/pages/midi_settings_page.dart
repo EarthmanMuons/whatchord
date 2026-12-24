@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:whatchord_app/core/core.dart';
-import 'package:whatchord_app/features/home/home.dart';
 
 import '../models/midi_device.dart';
 import '../providers/midi_connection_notifier.dart';

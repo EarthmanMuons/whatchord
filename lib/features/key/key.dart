@@ -13,3 +13,4 @@ export 'widgets/auto_key_status.dart';
 export 'widgets/key_posterior_strip.dart';
 export 'widgets/key_posterior_wheel.dart';
 export 'widgets/recent_chords_strip.dart';
+export 'widgets/tonality_bar.dart';

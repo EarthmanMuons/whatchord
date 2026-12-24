@@ -8,8 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/audio/audio.dart';
 import 'package:whatchord_app/features/chords/chords.dart';
-import 'package:whatchord_app/features/home/home.dart';
 import 'package:whatchord_app/features/input/input.dart';
+import 'package:whatchord_app/features/layout/layout.dart';
 import 'package:whatchord_app/features/piano/piano.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
@@ -154,7 +154,7 @@ class _ScaleExplorerPageState extends ConsumerState<ScaleExplorerPage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final mq = MediaQuery.of(context);
-        final config = resolveHomeLayoutConfig(constraints);
+        final config = resolveAppLayoutConfig(constraints);
         final isLandscape = config.isLandscape;
 
         final toolbarHeight = config.tightenForStatusBar

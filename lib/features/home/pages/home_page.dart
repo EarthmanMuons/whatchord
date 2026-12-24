@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/demo/demo.dart';
 import 'package:whatchord_app/features/input/input.dart';
+import 'package:whatchord_app/features/key/key.dart';
+import 'package:whatchord_app/features/layout/layout.dart';
 import 'package:whatchord_app/features/links/links.dart';
 import 'package:whatchord_app/features/lookup/lookup.dart';
 import 'package:whatchord_app/features/midi/midi.dart';
@@ -15,14 +17,11 @@ import 'package:whatchord_app/features/scales/scales.dart';
 import 'package:whatchord_app/features/settings/settings.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
-import '../models/home_layout_config.dart';
 import '../widgets/analysis_section.dart';
 import '../widgets/app_bar_title.dart';
 import '../widgets/demo_mode_explanation.dart';
 import '../widgets/details_section.dart';
 import '../widgets/edge_to_edge_controller.dart';
-import '../widgets/resizable_keyboard_area.dart';
-import '../widgets/tonality_bar.dart';
 
 const _tonalityBarHeight = kToolbarHeight;
 
@@ -116,7 +115,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final mq = MediaQuery.of(context);
-        final config = resolveHomeLayoutConfig(constraints);
+        final config = resolveAppLayoutConfig(constraints);
         final isLandscape = config.isLandscape;
 
         // Keep the bar a touch taller than the 48px icons and bias the content
@@ -327,7 +326,7 @@ class _HomeLandscape extends ConsumerWidget {
     required this.config,
     required this.horizontalInset,
   });
-  final HomeLayoutConfig config;
+  final AppLayoutConfig config;
   final double horizontalInset;
 
   @override
@@ -388,7 +387,7 @@ class _HomePortrait extends ConsumerWidget {
     required this.config,
     required this.horizontalInset,
   });
-  final HomeLayoutConfig config;
+  final AppLayoutConfig config;
   final double horizontalInset;
 
   @override

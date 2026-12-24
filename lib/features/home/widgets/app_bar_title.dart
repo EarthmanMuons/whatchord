@@ -1,18 +1,15 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/demo/demo.dart';
 
 class AppBarTitle extends ConsumerWidget {
   const AppBarTitle({super.key, this.maxHeight});
 
   final double? maxHeight;
-
-  // Set to true for ad-hoc demo builds (e.g. iOS device untethered from Xcode).
-  static const bool kForceDemoSupport = false;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,8 +36,7 @@ class AppBarTitle extends ConsumerWidget {
       softWrap: false,
     );
 
-    final enableGestures = kDebugMode || kProfileMode || kForceDemoSupport;
-    if (!enableGestures) return title;
+    if (!demoGesturesEnabled) return title;
 
     final demoEnabled = ref.watch(demoModeProvider);
     final demoVariant = ref.watch(demoModeVariantProvider);

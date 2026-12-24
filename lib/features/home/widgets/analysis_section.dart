@@ -8,9 +8,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/features/demo/demo.dart';
 import 'package:whatchord_app/features/input/input.dart';
+import 'package:whatchord_app/features/layout/layout.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
-import '../models/home_layout_config.dart';
 import 'analysis_secondary_results.dart';
 import 'chord_ranking_details_sheet.dart';
 import 'identity_card.dart';
@@ -18,7 +18,7 @@ import 'identity_card.dart';
 class AnalysisSection extends ConsumerWidget {
   const AnalysisSection({super.key, required this.config});
 
-  final HomeLayoutConfig config;
+  final AppLayoutConfig config;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
