@@ -1,31 +1,32 @@
-import 'dart:async';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../providers/piano_view_settings_notifier.dart';
-import '../services/piano_view_metrics.dart';
 
 /// Drag-to-resize splitter for the keyboard. Dragging up grows the keyboard's
 /// vertical space; double-tapping restores the default size.
 ///
-/// The host pins it to the top edge of the keyboard (on the separator line in
-/// portrait / Explore Scales, or on the felt in landscape Home / Explore Chords);
-/// the splitter sits at the top and the touch target reaches down over the keys
-/// consistently, so only the surrounding visual differs by orientation. The host
-/// supplies the current [baseHeight] (default/minimum), the live [currentHeight],
-/// and the [maxHeight] available so the drag can be clamped to the room on screen.
-class PianoResizeHandle extends ConsumerStatefulWidget {
+/// The host pins it to the top edge of the keyboard, on the separator band;
+/// the splitter sits at the top and the touch target reaches down over the
+/// keys. The host supplies the current [baseHeight] (default/minimum), the live
+/// [currentHeight], and the [maxHeight] available so the drag can be clamped to
+/// the room on screen.
+class PianoResizeHandle extends StatefulWidget {
   const PianoResizeHandle({
     super.key,
     required this.baseHeight,
     required this.currentHeight,
     required this.maxHeight,
+    required this.onHeightChanged,
+    this.onReset,
   });
 
   final double baseHeight;
   final double currentHeight;
   final double maxHeight;
+
+  /// Called with each clamped height during a drag.
+  final ValueChanged<double> onHeightChanged;
+
+  /// Restores the default size. Null when it is already the default.
+  final VoidCallback? onReset;
 
   /// Hit-target size. Bounded width (not full width) so that, sitting on the
   /// keys, the rest of the top edge stays free for horizontal scrolling. The
@@ -42,10 +43,10 @@ class PianoResizeHandle extends ConsumerStatefulWidget {
   static const double splitterInset = 2.0;
 
   @override
-  ConsumerState<PianoResizeHandle> createState() => _PianoResizeHandleState();
+  State<PianoResizeHandle> createState() => _PianoResizeHandleState();
 }
 
-class _PianoResizeHandleState extends ConsumerState<PianoResizeHandle> {
+class _PianoResizeHandleState extends State<PianoResizeHandle> {
   // Tracks the in-flight height across drag updates so deltas accumulate from
   // the live size rather than the (frame-lagged) provider value.
   double? _dragHeight;
@@ -62,21 +63,11 @@ class _PianoResizeHandleState extends ConsumerState<PianoResizeHandle> {
       widget.maxHeight,
     );
     _dragHeight = next;
-    _setHeight(next);
+    widget.onHeightChanged(next);
   }
 
   void _onDragEnd(DragEndDetails _) {
     _dragHeight = null;
-  }
-
-  void _setHeight(double height) {
-    final scale = heightScaleForHeight(
-      height: height,
-      baseHeight: widget.baseHeight,
-    );
-    unawaited(
-      ref.read(pianoViewSettingsProvider.notifier).setHeightScale(scale),
-    );
   }
 
   /// How far one assistive-technology adjustment moves the height.
@@ -88,17 +79,9 @@ class _PianoResizeHandleState extends ConsumerState<PianoResizeHandle> {
   String _percent(double height) =>
       '${(height / widget.baseHeight * 100).round()}%';
 
-  void _reset() {
-    unawaited(ref.read(pianoViewSettingsProvider.notifier).reset());
-  }
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final isDefault = ref.watch(
-      pianoViewSettingsProvider.select((s) => s.isDefault),
-    );
-
     return Semantics(
       container: true,
       slider: true,
@@ -108,10 +91,10 @@ class _PianoResizeHandleState extends ConsumerState<PianoResizeHandle> {
       increasedValue: _percent(_stepped(_step)),
       decreasedValue: _percent(_stepped(-_step)),
       onIncrease: widget.currentHeight < widget.maxHeight
-          ? () => _setHeight(_stepped(_step))
+          ? () => widget.onHeightChanged(_stepped(_step))
           : null,
       onDecrease: widget.currentHeight > widget.baseHeight
-          ? () => _setHeight(_stepped(-_step))
+          ? () => widget.onHeightChanged(_stepped(-_step))
           : null,
       child: MouseRegion(
         cursor: SystemMouseCursors.resizeUpDown,
@@ -120,7 +103,7 @@ class _PianoResizeHandleState extends ConsumerState<PianoResizeHandle> {
           onVerticalDragStart: _onDragStart,
           onVerticalDragUpdate: _onDragUpdate,
           onVerticalDragEnd: _onDragEnd,
-          onDoubleTap: isDefault ? null : _reset,
+          onDoubleTap: widget.onReset,
           child: SizedBox(
             width: PianoResizeHandle.hitWidth,
             height: PianoResizeHandle.hitHeight,

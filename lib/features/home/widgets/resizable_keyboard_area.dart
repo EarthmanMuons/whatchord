@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:whatchord_app/features/input/input.dart';
 import 'package:whatchord_app/features/piano/piano.dart';
 
 import '../models/home_layout_config.dart';
@@ -59,6 +62,9 @@ class ResizableKeyboardArea extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(pianoViewSettingsProvider);
     final cs = Theme.of(context).colorScheme;
+    final resetSize = settings.isDefault
+        ? null
+        : () => unawaited(ref.read(pianoViewSettingsProvider.notifier).reset());
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -82,13 +88,14 @@ class ResizableKeyboardArea extends ConsumerWidget {
           scaleNoteNumbers: scaleNotes,
           normalHighlightPitchClasses: normalHighlightPitchClasses,
           tonicPitchClass: tonicPitchClass,
-          showMiddleCMarker: true,
-          middleCLabel: 'C',
-          middleCLabelTextScale: config.middleCLabelTextScale,
+          idle: ref.watch(inputIdleEligibleProvider),
+          decorations: [_middleCMarker(context, metrics.height)],
+          decorationTextScale: config.middleCLabelTextScale,
           enableZoom: true,
           widthScale: settings.widthScale,
           onWidthScaleChanged: (value) =>
               ref.read(pianoViewSettingsProvider.notifier).setWidthScale(value),
+          onResetSize: resetSize,
         );
 
         final canResize = metrics.maxHeight > metrics.baseHeight + 0.5;
@@ -156,12 +163,36 @@ class ResizableKeyboardArea extends ConsumerWidget {
                   baseHeight: metrics.baseHeight,
                   currentHeight: metrics.height,
                   maxHeight: metrics.maxHeight,
+                  onHeightChanged: (height) => unawaited(
+                    ref
+                        .read(pianoViewSettingsProvider.notifier)
+                        .setHeightScale(
+                          heightScaleForHeight(
+                            height: height,
+                            baseHeight: metrics.baseHeight,
+                          ),
+                        ),
+                  ),
+                  onReset: resetSize,
                 ),
               ),
             ),
           ],
         );
       },
+    );
+  }
+
+  /// Lifted clear of the nav indicator, but only by a little: the indicator is
+  /// hidden most of the time, so the label still sits low on the key.
+  PianoKeyDecoration _middleCMarker(BuildContext context, double height) {
+    final systemBottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    return PianoKeyDecoration(
+      midiNote: 60,
+      label: 'C',
+      bottomLift:
+          (height * 0.03).clamp(0.0, 3.0) +
+          (systemBottomInset * 0.15).clamp(0.0, 5.0),
     );
   }
 }

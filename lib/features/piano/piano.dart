@@ -1,3 +1,4 @@
+export 'models/piano_key_decoration.dart';
 export 'models/piano_view_settings.dart';
 export 'providers/piano_view_settings_notifier.dart';
 export 'services/piano_geometry.dart';

@@ -6,14 +6,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/core/core.dart';
-import 'package:whatchord_app/features/input/input.dart';
 
 import '../../models/piano_key_decoration.dart';
-import '../../providers/piano_view_settings_notifier.dart';
 import '../../services/piano_geometry.dart';
 import '../../services/piano_scroll_policy.dart';
 import 'piano_keyboard.dart';
@@ -39,7 +36,7 @@ class _PinchScaleGestureRecognizer extends ScaleGestureRecognizer {
   }
 }
 
-class ScrollablePianoKeyboard extends ConsumerStatefulWidget {
+class ScrollablePianoKeyboard extends StatefulWidget {
   const ScrollablePianoKeyboard({
     super.key,
     required this.visibleWhiteKeyCount,
@@ -50,15 +47,16 @@ class ScrollablePianoKeyboard extends ConsumerStatefulWidget {
     this.autoCenterSuppression = const Duration(seconds: 3),
     this.fullWhiteKeyCount = PianoGeometry.fullKeyboardWhiteKeyCount,
     this.lowestNoteNumber = 21, // A0
-    this.showMiddleCMarker = true,
-    this.middleCLabel = 'C',
-    this.middleCLabelTextScale = 1.0,
+    this.idle = false,
+    this.decorations = const <PianoKeyDecoration>[],
+    this.decorationTextScale = 1.0,
     this.scaleNoteNumbers = const <int>{},
     this.normalHighlightPitchClasses,
     this.tonicPitchClass,
     this.enableZoom = false,
     this.widthScale = 1.0,
     this.onWidthScaleChanged,
+    this.onResetSize,
   }) : assert(visibleWhiteKeyCount > 0);
 
   /// How many white keys should be visible in the viewport width.
@@ -88,10 +86,11 @@ class ScrollablePianoKeyboard extends ConsumerStatefulWidget {
   /// First white MIDI note of the full span (A0 = 21 for a standard 88-key).
   final int lowestNoteNumber;
 
-  /// Middle C marker at MIDI 60.
-  final bool showMiddleCMarker;
-  final String middleCLabel;
-  final double middleCLabelTextScale;
+  /// Whether playing has gone idle. The keyboard recenters when it does.
+  final bool idle;
+
+  final List<PianoKeyDecoration> decorations;
+  final double decorationTextScale;
 
   /// Scale member note numbers. When non-empty, each member key is marked with
   /// a dot so the in-scale notes read at a glance.
@@ -118,19 +117,19 @@ class ScrollablePianoKeyboard extends ConsumerStatefulWidget {
   /// [visibleWhiteKeyCount].
   final ValueChanged<double>? onWidthScaleChanged;
 
+  /// Restores the default keyboard size. Null disables the reset action.
+  final VoidCallback? onResetSize;
+
   @override
-  ConsumerState<ScrollablePianoKeyboard> createState() =>
+  State<ScrollablePianoKeyboard> createState() =>
       _ScrollablePianoKeyboardState();
 }
 
-class _ScrollablePianoKeyboardState
-    extends ConsumerState<ScrollablePianoKeyboard> {
+class _ScrollablePianoKeyboardState extends State<ScrollablePianoKeyboard> {
   final ScrollController _ctl = ScrollController();
 
   DateTime _lastUserScroll = DateTime.fromMillisecondsSinceEpoch(0);
   Set<int> _previousHighlightedNotes = const <int>{};
-
-  ProviderSubscription<bool>? _idleSubscription;
 
   // Cached scroll indicator state; updated deterministically from scroll + note changes.
   ScrollIndicatorState _indicatorState = ScrollIndicatorState.none;
@@ -221,25 +220,11 @@ class _ScrollablePianoKeyboardState
   void initState() {
     super.initState();
     _ctl.addListener(_onScrollOffsetChanged);
-
-    _idleSubscription = ref.listenManual<bool>(inputIdleEligibleProvider, (
-      prev,
-      next,
-    ) {
-      final becameEligible = next == true && prev != true;
-      if (!becameEligible) return;
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _tryCenterWhenReady(retries: 8);
-      });
-    });
-
-    _scheduleInitialCenter();
+    _scheduleCenter();
   }
 
   @override
   void dispose() {
-    _idleSubscription?.close();
     _ctl.removeListener(_onScrollOffsetChanged);
     _ctl.dispose();
     super.dispose();
@@ -284,7 +269,7 @@ class _ScrollablePianoKeyboardState
     }
   }
 
-  void _scheduleInitialCenter() {
+  void _scheduleCenter() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _tryCenterWhenReady(retries: 8);
     });
@@ -353,7 +338,7 @@ class _ScrollablePianoKeyboardState
   /// Long-press context menu surfacing the keyboard's otherwise-hidden view
   /// actions: recenter (also the body double-tap) and reset size (also the
   /// handle double-tap). Each is disabled where it would change nothing, and
-  /// reset also where sizing is not adjustable.
+  /// reset also where no [onResetSize] is given.
   Future<void> _showQuickActions(LongPressStartDetails details) async {
     if (!mounted) return;
     final overlay =
@@ -362,8 +347,7 @@ class _ScrollablePianoKeyboardState
 
     unawaited(Feedback.forLongPress(context));
 
-    final canResetSize =
-        widget.enableZoom && !ref.read(pianoViewSettingsProvider).isDefault;
+    final canResetSize = widget.onResetSize != null;
 
     final position = RelativeRect.fromRect(
       details.globalPosition & const Size(40, 40),
@@ -403,13 +387,15 @@ class _ScrollablePianoKeyboardState
   }
 
   void _resetKeyboardSize() {
-    unawaited(ref.read(pianoViewSettingsProvider.notifier).reset());
+    widget.onResetSize?.call();
     unawaited(HapticFeedback.selectionClick());
   }
 
   @override
   void didUpdateWidget(covariant ScrollablePianoKeyboard oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    if (widget.idle && !oldWidget.idle) _scheduleCenter();
 
     // If notes changed, consider recentering.
     if (!setEquals(_focusNotesOf(oldWidget), _focusNotes)) {
@@ -540,11 +526,9 @@ class _ScrollablePianoKeyboardState
 
   @override
   Widget build(BuildContext context) {
-    // Reset is offered as an accessibility action (mirroring the long-press
-    // menu) only where sizing is adjustable and not already at the default.
-    final canResetSize =
-        widget.enableZoom &&
-        !ref.watch(pianoViewSettingsProvider.select((s) => s.isDefault));
+    // Reset is offered as an accessibility action, mirroring the long-press
+    // menu.
+    final canResetSize = widget.onResetSize != null;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -586,25 +570,6 @@ class _ScrollablePianoKeyboardState
             (anchor * whiteKeyWidth - _pinchFocalX).clamp(0.0, maxOffset),
           );
         }
-
-        // Keep the middle-C label clear of the nav indicator, but only by a
-        // little: the indicator is hidden most of the time and the key has room
-        // below the label, so a light lift keeps it sitting low on the key.
-        final systemBottomInset = MediaQuery.viewPaddingOf(context).bottom;
-        final base = (widget.height * 0.03).clamp(0.0, 3.0);
-        final lift = systemBottomInset > 0
-            ? (systemBottomInset * 0.15).clamp(0.0, 5.0)
-            : 0.0;
-        final decorationLift = base + lift;
-
-        final decorations = <PianoKeyDecoration>[
-          if (widget.showMiddleCMarker)
-            PianoKeyDecoration(
-              midiNote: 60,
-              label: widget.middleCLabel,
-              bottomLift: decorationLift,
-            ),
-        ];
 
         return SizedBox(
           height: widget.height,
@@ -658,9 +623,9 @@ class _ScrollablePianoKeyboardState
                                 widget.normalHighlightPitchClasses,
                             tonicPitchClass: widget.tonicPitchClass,
                             height: widget.height,
-                            decorations: decorations,
+                            decorations: widget.decorations,
                             decorationTextScaleMultiplier:
-                                widget.middleCLabelTextScale,
+                                widget.decorationTextScale,
                           ),
                         ),
                       ),
