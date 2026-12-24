@@ -73,9 +73,7 @@ class PianoKeyboard extends StatelessWidget {
     // dark on a light fill, light on a dark one. A black key and a pressed key
     // are different surfaces from a resting white key, and a label tinted from
     // one of them is legible on none of the others.
-    Color labelOn(Color fill) => fill.computeLuminance() > 0.55
-        ? Colors.black.withValues(alpha: 0.70)
-        : Colors.white.withValues(alpha: 0.90);
+    const labelOn = pianoLabelColorOn;
 
     final decorationColor = labelOn(palette.whiteKey);
 

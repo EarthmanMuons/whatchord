@@ -13,13 +13,6 @@ void main() {
       expect(palette.pressedWhiteKey, isNot(palette.whiteKey));
       expect(palette.pressedBlackKey, isNot(palette.blackKey));
       expect(
-        palette.pressedBlackKey,
-        Color.alphaBlend(
-          Colors.black.withValues(alpha: 0.20),
-          colorScheme.inversePrimary,
-        ),
-      );
-      expect(
         _colorDistance(palette.pressedWhiteKey, palette.whiteKey),
         greaterThan(0.10),
       );
@@ -29,7 +22,7 @@ void main() {
       );
       expect(
         _colorDistance(palette.pressedWhiteKey, palette.pressedBlackKey),
-        greaterThan(0.20),
+        greaterThan(0.15),
       );
       expect(palette.pressedWhiteKeyBorder, isNot(palette.border));
       expect(
@@ -48,13 +41,6 @@ void main() {
 
       expect(palette.pressedWhiteKey, isNot(palette.whiteKey));
       expect(palette.pressedBlackKey, isNot(palette.blackKey));
-      expect(
-        palette.pressedBlackKey,
-        Color.alphaBlend(
-          Colors.black.withValues(alpha: 0.22),
-          colorScheme.primary,
-        ),
-      );
       expect(
         _colorDistance(palette.pressedWhiteKey, palette.whiteKey),
         greaterThan(0.09),
@@ -77,6 +63,34 @@ void main() {
         lessThan(palette.pressedBlackKey.computeLuminance()),
       );
     });
+
+    for (final brightness in Brightness.values) {
+      test('held gray keys stand out in ${brightness.name}', () {
+        final palette = buildPianoPalette(
+          colorSchemeFor(AppPalette.neutral, brightness),
+        );
+        expect(
+          _contrast(palette.pressedWhiteKey, palette.whiteKey),
+          greaterThan(1.45),
+        );
+      });
+
+      for (final appPalette in AppPalette.values) {
+        test(
+          'labels read on held ${brightness.name} ${appPalette.name} keys',
+          () {
+            final held = buildPianoPalette(
+              colorSchemeFor(appPalette, brightness),
+            ).pressedWhiteKey;
+
+            expect(
+              _contrast(Color.alphaBlend(pianoLabelColorOn(held), held), held),
+              greaterThan(4.5),
+            );
+          },
+        );
+      }
+    }
   });
 }
 
@@ -85,4 +99,10 @@ double _colorDistance(Color a, Color b) {
   final g = a.g - b.g;
   final blue = a.b - b.b;
   return (r.abs() + g.abs() + blue.abs()) / 3.0;
+}
+
+double _contrast(Color a, Color b) {
+  final la = a.computeLuminance() + 0.05;
+  final lb = b.computeLuminance() + 0.05;
+  return la > lb ? la / lb : lb / la;
 }

@@ -41,10 +41,19 @@ PianoPalette buildPianoPalette(ColorScheme cs) {
     whiteKey,
   );
 
-  final pressedKeyAccent = isDark ? cs.primary : cs.inversePrimary;
+  // The theme's own tone is a pastel; a little deeper reads as held at a
+  // glance. Gray on a dark theme's gray keys has no hue to help, so it goes
+  // deeper still.
+  final themeAccent = HSLColor.fromColor(
+    isDark ? cs.primary : cs.inversePrimary,
+  );
+  final deepening = isDark && themeAccent.saturation < 0.05 ? 0.16 : 0.04;
+  final pressedKeyAccent = themeAccent
+      .withLightness((themeAccent.lightness - deepening).clamp(0.0, 1.0))
+      .toColor();
 
   final pressedWhiteKey = Color.alphaBlend(
-    pressedKeyAccent.withValues(alpha: isDark ? 0.78 : 0.66),
+    pressedKeyAccent.withValues(alpha: isDark ? 0.86 : 0.80),
     whiteKey,
   );
 
@@ -76,4 +85,17 @@ PianoPalette buildPianoPalette(ColorScheme cs) {
     pressedWhiteKeySeparator: pressedWhiteKeySeparator,
     pressedBlackKeySeparator: pressedBlackKeySeparator,
   );
+}
+
+/// The color of a label drawn on [fill]: dark or light, whichever reads better.
+Color pianoLabelColorOn(Color fill) {
+  final dark = Colors.black.withValues(alpha: 0.70);
+  final light = Colors.white.withValues(alpha: 0.90);
+  return _contrast(dark, fill) >= _contrast(light, fill) ? dark : light;
+}
+
+double _contrast(Color label, Color fill) {
+  final a = Color.alphaBlend(label, fill).computeLuminance() + 0.05;
+  final b = fill.computeLuminance() + 0.05;
+  return a > b ? a / b : b / a;
 }
