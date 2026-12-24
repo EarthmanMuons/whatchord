@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -311,6 +314,33 @@ void main() {
       );
     },
   );
+
+  test('on iOS, only leaving the screen stops the engine', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await setUpContainer();
+    final subscription = container.listen(
+      appAudioMonitorLifecycleProvider,
+      (_, _) {},
+    );
+    addTearDown(subscription.close);
+    final binding = TestWidgetsFlutterBinding.instance;
+    addTearDown(
+      () => binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed),
+    );
+
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await pumpEventQueue();
+    expect(engine.running, isTrue);
+
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await pumpEventQueue();
+    expect(engine.running, isFalse);
+
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pumpEventQueue();
+    expect(engine.running, isTrue);
+  });
 
   test('muting stops the engine', () async {
     await setUpContainer();

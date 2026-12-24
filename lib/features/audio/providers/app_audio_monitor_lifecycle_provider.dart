@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,11 +65,7 @@ class _AudioMonitorLifecycleController with WidgetsBindingObserver {
         monitor.setBackgrounded(false);
         break;
       case AppLifecycleState.inactive:
-        // iOS system interruptions (alarms/calls) can leave the output unit in
-        // a bad state unless it is rebuilt on resume.
-        if (defaultTargetPlatform == TargetPlatform.iOS) {
-          monitor.setBackgrounded(true);
-        }
+        // Still partly on screen, as under Control Center.
         break;
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
