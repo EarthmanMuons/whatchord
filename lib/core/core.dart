@@ -19,6 +19,7 @@ export 'services/cancelable_timer_sequence.dart';
 export 'services/debug_log_buffer.dart';
 export 'services/demo_gestures.dart';
 export 'services/open_url.dart';
+export 'services/site_links.dart';
 export 'services/preview_animation_controller.dart';
 export 'services/preview_timings.dart';
 export 'services/system_ui_overlay_styles.dart';

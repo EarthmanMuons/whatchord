@@ -36,7 +36,7 @@ const articles = defineCollection({
     description: z.string(),
     featuredDescription: z.string().optional(),
     featuredOrder: z.number().int().nonnegative().optional(),
-    group: z.enum(["musicians", "technical"]),
+    group: z.enum(["using", "musicians", "technical"]),
     indexOrder: z.number().int().nonnegative(),
     related: z.array(reference("articles")),
     relatedExternal: z

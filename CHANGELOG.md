@@ -10,6 +10,12 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- A new guide to connecting your keyboard over USB or Bluetooth, linked from the
+  MIDI device list and Help & Support. Help & Support now also links to all of
+  the guides and articles.
+
 ### Changed
 
 - Chord names now follow your playing instantly and hold steady as you let go,
