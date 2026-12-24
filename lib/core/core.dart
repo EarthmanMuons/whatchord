@@ -11,6 +11,7 @@ export 'providers/app_palette_notifier.dart';
 export 'providers/app_resume_wakeup_provider.dart';
 export 'providers/app_theme_mode_notifier.dart';
 export 'providers/app_version_provider.dart';
+export 'providers/settings_store_provider.dart';
 export 'providers/shared_preferences_provider.dart';
 
 export 'services/app_theme_builder.dart';

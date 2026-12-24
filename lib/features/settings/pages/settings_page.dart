@@ -138,8 +138,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final noteNameSystem = ref.watch(noteNameSystemProvider);
     final themeMode = ref.watch(appThemeModeProvider);
     final palette = ref.watch(appPaletteProvider);
-    final palettes = [...AppPalette.values]
-      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
     final midiStatus = ref.watch(midiConnectionStatusProvider);
     final midiConnected = midiStatus.phase == MidiConnectionPhase.connected;
@@ -447,7 +445,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     context: context,
                     title: 'Color Palette',
                     builder: (context) {
-                      return _PaletteSelectionList(palettes: palettes);
+                      return const _PaletteSelectionList();
                     },
                   );
                 },
@@ -939,9 +937,7 @@ class _SettingsRadioOption<T> extends StatelessWidget {
 }
 
 class _PaletteSelectionList extends ConsumerWidget {
-  const _PaletteSelectionList({required this.palettes});
-
-  final List<AppPalette> palettes;
+  const _PaletteSelectionList();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -952,7 +948,7 @@ class _PaletteSelectionList extends ConsumerWidget {
     return ListView(
       shrinkWrap: true,
       children: [
-        for (final p in palettes)
+        for (final p in AppPalette.values)
           Semantics(
             container: true,
             button: true,

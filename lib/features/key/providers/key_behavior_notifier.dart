@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatkey/whatkey.dart';
 
-import 'package:whatchord_app/core/providers/shared_preferences_provider.dart';
+import 'package:whatchord_app/core/providers/settings_store_provider.dart';
 
 import '../persistence/key_preferences_keys.dart';
 
@@ -14,16 +14,17 @@ final keyBehaviorProvider = NotifierProvider<KeyBehaviorNotifier, KeyBehavior>(
 class KeyBehaviorNotifier extends Notifier<KeyBehavior> {
   @override
   KeyBehavior build() {
-    final prefs = ref.watch(sharedPreferencesProvider);
-    final saved = prefs.getString(KeyPreferencesKeys.behavior);
-    return KeyBehavior.values.asNameMap()[saved] ?? KeyBehavior.balanced;
+    return ref
+            .watch(settingsStoreProvider)
+            .getEnum(KeyPreferencesKeys.behavior, KeyBehavior.values) ??
+        KeyBehavior.balanced;
   }
 
   Future<void> setBehavior(KeyBehavior behavior) async {
     if (behavior == state) return;
     state = behavior;
     await ref
-        .read(sharedPreferencesProvider)
-        .setString(KeyPreferencesKeys.behavior, behavior.name);
+        .read(settingsStoreProvider)
+        .setEnum(KeyPreferencesKeys.behavior, behavior);
   }
 }

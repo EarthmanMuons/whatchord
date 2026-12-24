@@ -12,12 +12,5 @@ enum AudioMonitorMode {
   ///
   /// Live input notes are never echoed back out (the source keyboard already
   /// sounds them); only app-generated previews are sent.
-  midiOut;
-
-  static AudioMonitorMode fromName(String? name) {
-    for (final mode in AudioMonitorMode.values) {
-      if (mode.name == name) return mode;
-    }
-    return AudioMonitorMode.internal;
-  }
+  midiOut,
 }

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatchord/whatchord.dart';
 
-import 'package:whatchord_app/core/providers/shared_preferences_provider.dart';
+import 'package:whatchord_app/core/providers/settings_store_provider.dart';
 
 import '../persistence/theory_preferences_keys.dart';
 
@@ -17,14 +17,14 @@ class SelectedTonalityNotifier extends Notifier<Tonality> {
 
   @override
   Tonality build() {
-    ref.watch(sharedPreferencesProvider);
+    ref.watch(settingsStoreProvider);
     _previewing = false;
     return _readSaved();
   }
 
   Tonality _readSaved() {
-    final prefs = ref.read(sharedPreferencesProvider);
-    final stored = prefs.getString(TheoryPreferencesKeys.selectedTonality);
+    final store = ref.read(settingsStoreProvider);
+    final stored = store.getString(TheoryPreferencesKeys.selectedTonality);
     if (stored == null) return _defaultTonality;
 
     return _deserializeTonality(stored) ?? _defaultTonality;
@@ -47,20 +47,15 @@ class SelectedTonalityNotifier extends Notifier<Tonality> {
   Future<void> setTonality(Tonality tonality) async {
     _previewing = false;
     state = tonality;
-    final prefs = ref.read(sharedPreferencesProvider);
-    await prefs.setString(
+    final store = ref.read(settingsStoreProvider);
+    await store.setString(
       TheoryPreferencesKeys.selectedTonality,
       _serializeTonality(tonality),
     );
   }
 
-  String _serializeTonality(Tonality tonality) {
-    final mode = switch (tonality.mode) {
-      TonalityMode.major => TheoryPreferencesValues.tonalityModeMajor,
-      TonalityMode.minor => TheoryPreferencesValues.tonalityModeMinor,
-    };
-    return '${tonality.tonic.label}|$mode';
-  }
+  String _serializeTonality(Tonality tonality) =>
+      '${tonality.tonic.label}|${tonality.mode.name}';
 
   Tonality? _deserializeTonality(String value) {
     final parts = value.split('|');
@@ -69,11 +64,7 @@ class SelectedTonalityNotifier extends Notifier<Tonality> {
     final tonicLabel = parts[0].trim();
     if (tonicLabel.isEmpty) return null;
 
-    final mode = switch (parts[1]) {
-      TheoryPreferencesValues.tonalityModeMajor => TonalityMode.major,
-      TheoryPreferencesValues.tonalityModeMinor => TonalityMode.minor,
-      _ => null,
-    };
+    final mode = TonalityMode.values.asNameMap()[parts[1]];
     if (mode == null) return null;
 
     final tonic = Tonic.tryFromLabel(tonicLabel);
