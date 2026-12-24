@@ -23,6 +23,7 @@ class AnalysisSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final identity = ref.watch(heldIdentityDisplayProvider);
+    final spokenIdentity = ref.watch(spokenIdentityProvider);
     final showIdle = ref.watch(inputIdleEligibleProvider);
     final demoEnabled = ref.watch(demoModeProvider);
     final demoVariant = ref.watch(demoModeVariantProvider);
@@ -51,6 +52,7 @@ class AnalysisSection extends ConsumerWidget {
         onNext: () => stepDemo((notifier) => notifier.next()),
         child: IdentityCard(
           identity: identity,
+          spokenIdentity: spokenIdentity,
           showIdle: showIdle,
           idleAsset: 'assets/logos/whatchord_logo_circle.svg',
           textScaleMultiplier: config.identityCardTextScale,
