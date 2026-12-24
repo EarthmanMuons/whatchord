@@ -12,49 +12,41 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 ### Changed
 
-- Chord names now appear almost as soon as you play them. Letting go of notes
-  still waits a moment, so uneven releases do not flash other names, and screen
-  readers still get only the chords you settle on.
-- Held keys on the keyboard are a slightly stronger color in every palette.
-- Canceling a MIDI connection attempt now also pauses automatic reconnection
-  until you connect or tap Reconnect.
-- Bluetooth MIDI devices are now asked to pair only when they require it, and
-  devices that are switched off drop out of the device list while scanning.
+- Chord names now follow your playing instantly and hold steady as you let go,
+  so uneven releases don't flash other names. Screen readers still hear only the
+  chords you settle on.
+- Held keys on the keyboard now have a stronger color in every palette, and are
+  much easier to see in the dark Neutral theme.
+- Bluetooth MIDI devices now ask to pair only when they need to, and devices you
+  switch off disappear from the list while scanning.
+- Canceling a MIDI connection now also pauses automatic reconnection until you
+  connect or tap Reconnect.
+- Only the connected MIDI device can play notes. Input from other devices is
+  ignored.
 
 ### Fixed
 
-- Taking the guided tour no longer turns off automatic key detection, and
-  closing the app partway through no longer replaces your saved key.
+- MIDI devices now reconnect more reliably. Bluetooth devices paired in system
+  settings come back after being turned off and on, unexpected drops recover
+  even if you disconnected or canceled earlier, and Reconnect works on the first
+  tap.
+- MIDI connections no longer drop when the system is slow to respond, when you
+  switch devices, or when you forget a different device.
+- USB MIDI devices now stay connected, and can reconnect, while Bluetooth is off
+  or not permitted.
+- Notes no longer get stuck when you release them while the app is in the
+  background, and the on-screen sustain pedal no longer blocks your hardware
+  pedal after a reconnection.
+- Sound now comes back by itself after a call, an alarm, or an audio failure,
+  and keeps playing while Control Center is open on iPhone and iPad.
+- Starting sound on iPhone and iPad no longer risks briefly freezing the screen.
+- Taking the guided tour no longer turns off automatic key detection or replaces
+  your saved key.
 - The Reduce Motion setting on iPhone and iPad is now respected.
-- The middle C label on the keyboard is easier to read, including while the key
+- The middle C label on the keyboard is easier to read, especially while the key
   is held.
-- Sound now comes back by itself after the audio output fails, and after a call
-  or alarm interrupts it.
-- Notes keep sounding on iPhone and iPad while Control Center is open.
-- Bluetooth MIDI devices paired in the system settings now reconnect after being
-  turned off and on again, without restarting the app.
-- MIDI devices reconnect automatically after an unexpected drop even if you
-  previously disconnected or canceled during the same session.
-- Tapping Reconnect right after canceling a connection attempt, or after
-  granting Bluetooth access, now works on the first try.
-- Forgetting a saved MIDI device no longer interrupts a connection to a
-  different device.
-- USB MIDI devices stay connected, and can reconnect, while Bluetooth is off or
-  not permitted.
-- Switching MIDI devices during a background connection check no longer drops
-  the newly selected device.
-- A MIDI device is no longer dropped when the system is slow to answer a
-  connection check.
-- Notes no longer stay stuck when their release is missed while the app is in
-  the background, or when a keyboard sends a release for a key that was not
-  pressed.
-- The on-screen sustain pedal no longer blocks the hardware pedal after a MIDI
-  device drops and reconnects.
-- On keyboards that send on several channels, releasing a note on one channel no
-  longer cuts off the same note held on another.
-- Only the connected MIDI device can play notes. Input from any other device is
-  ignored.
-- Starting sound on iOS no longer risks briefly freezing the screen.
+- On keyboards that send on several MIDI channels, releasing a note on one
+  channel no longer cuts off the same note on another.
 
 ## [2026.10.6] - 2026-10-06
 
