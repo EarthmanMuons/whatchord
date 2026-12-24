@@ -361,16 +361,14 @@ class _HomeLandscape extends ConsumerWidget {
               impliedNotes: impliedNotes,
               overlay: _LookupOverlay(active: lookupActive),
               hasTonalityBar: true,
-              topBar: KeyedSubtree(
-                key: tourKeys.tonalityBar,
-                child: TonalityBar(
-                  height: _tonalityBarHeight,
-                  horizontalInset: horizontalInset,
-                  keyTextScaleMultiplier: config.tonalityButtonTextScale,
-                  scaleDegreesTextScaleMultiplier: config.scaleDegreesTextScale,
-                  onScaleDegreesTap: () =>
-                      Navigator.of(context).push(ScaleExplorerPage.route()),
-                ),
+              topBar: TonalityBar(
+                scaleDegreesKey: tourKeys.scaleDegrees,
+                height: _tonalityBarHeight,
+                horizontalInset: horizontalInset,
+                keyTextScaleMultiplier: config.tonalityButtonTextScale,
+                scaleDegreesTextScaleMultiplier: config.scaleDegreesTextScale,
+                onScaleDegreesTap: () =>
+                    Navigator.of(context).push(ScaleExplorerPage.route()),
               ),
             ),
           ],
@@ -409,10 +407,7 @@ class _HomePortrait extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                KeyedSubtree(
-                  key: tourKeys.prompt,
-                  child: const DemoModeExplanation(),
-                ),
+                const DemoModeExplanation(),
                 InputDisplay(
                   padding: config.inputDisplayPadding,
                   visualScaleMultiplier: config.inputDisplayVisualScale,
@@ -437,17 +432,15 @@ class _HomePortrait extends ConsumerWidget {
                   impliedNotes: impliedNotes,
                   overlay: _LookupOverlay(active: lookupActive),
                   hasTonalityBar: true,
-                  topBar: KeyedSubtree(
-                    key: tourKeys.tonalityBar,
-                    child: TonalityBar(
-                      height: _tonalityBarHeight,
-                      horizontalInset: horizontalInset,
-                      keyTextScaleMultiplier: config.tonalityButtonTextScale,
-                      scaleDegreesTextScaleMultiplier:
-                          config.scaleDegreesTextScale,
-                      onScaleDegreesTap: () =>
-                          Navigator.of(context).push(ScaleExplorerPage.route()),
-                    ),
+                  topBar: TonalityBar(
+                    scaleDegreesKey: tourKeys.scaleDegrees,
+                    height: _tonalityBarHeight,
+                    horizontalInset: horizontalInset,
+                    keyTextScaleMultiplier: config.tonalityButtonTextScale,
+                    scaleDegreesTextScaleMultiplier:
+                        config.scaleDegreesTextScale,
+                    onScaleDegreesTap: () =>
+                        Navigator.of(context).push(ScaleExplorerPage.route()),
                   ),
                 ),
               ],

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -128,6 +130,49 @@ double portraitAnalysisMinContent(AppLayoutConfig config) {
       config.analysisTopPadMin +
       config.analysisListGap +
       kPortraitAlternativeListReserve;
+}
+
+/// Smallest portrait identity card, reached only when the lane is crowded.
+const double kMinIdentityCardHeight = 132.0;
+
+typedef PortraitAnalysisLane = ({
+  double topPad,
+  double cardHeight,
+  double listMaxHeight,
+});
+
+/// Divides the portrait analysis lane between the identity card and the list
+/// of alternatives below it.
+///
+/// As the lane shrinks, the space above the card goes first, down to its
+/// minimum, then the card itself, then the rest of the space above it. That
+/// keeps [kPortraitAlternativeListReserve] for the list as long as possible.
+PortraitAnalysisLane resolvePortraitAnalysisLane({
+  required AppLayoutConfig config,
+  required double laneHeight,
+  required double textScale,
+}) {
+  final forCardAndPad =
+      laneHeight - config.analysisListGap - kPortraitAlternativeListReserve;
+  final cardHeight = clampDouble(
+    forCardAndPad - config.analysisTopPadMin,
+    kMinIdentityCardHeight,
+    config.analysisCardHeight,
+  );
+  final roomyTopPad = clampDouble(
+    config.analysisTopPadMax - (textScale - 1.0) * 28.0,
+    config.analysisTopPadMin,
+    config.analysisTopPadMax,
+  );
+  final topPad = clampDouble(forCardAndPad - cardHeight, 0.0, roomyTopPad);
+  return (
+    topPad: topPad,
+    cardHeight: cardHeight,
+    listMaxHeight: math.max(
+      0.0,
+      laneHeight - topPad - cardHeight - config.analysisListGap,
+    ),
+  );
 }
 
 WindowSizeClass windowSizeClassForSize(Size size) {

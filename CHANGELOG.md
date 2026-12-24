@@ -43,6 +43,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - Taking the guided tour no longer turns off automatic key detection or replaces
   your saved key.
 - The Reduce Motion setting on iPhone and iPad is now respected.
+- The guided tour now outlines the part of the screen it is describing, instead
+  of using arrows that could miss or cover text on some screens.
 - The 7ths switch in Explore Scales is no longer cut off in landscape on smaller
   phones or with large text.
 - The middle C label on the keyboard is easier to read, especially while the key
