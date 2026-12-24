@@ -373,17 +373,30 @@ class _MidiDevicePickerState extends ConsumerState<MidiDevicePicker> {
             ),
           ),
 
-          // Footer with the refresh button.
+          // Footer actions.
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
               children: [
                 TextButton.icon(
                   icon: const Icon(Icons.refresh),
                   label: const Text('Refresh'),
                   style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                   onPressed: isAttemptingConnection ? null : _refresh,
+                ),
+                Semantics(
+                  onTapHint: 'Open the keyboard guide in browser',
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.help_outline),
+                    label: const Text('Connection Help'),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: () =>
+                        openUrl(context, SiteLinks.connectKeyboard),
+                  ),
                 ),
               ],
             ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/open_url.dart';
+import '../services/site_links.dart';
 import 'modal_panel_header.dart';
 import 'modal_sheet_sizing.dart';
 
@@ -137,32 +138,21 @@ class _SupportSheetContent extends StatelessWidget {
                     description: 'to show diagnostic details for reporting a chord result.',
                   ),
                   const SizedBox(height: 16),
-                  const _SupportSectionTitle('Reference'),
+                  const _SupportSectionTitle('Learn More'),
                   const SizedBox(height: 8),
                   _SupportActionTile(
-                    icon: Icons.menu_book_outlined,
-                    title: 'Chord Symbol Guide',
-                    subtitle: 'Notation and formatting conventions',
-                    onTapHint: 'Open the chord symbol guide in browser',
-                    onTap: () => openUrl(
-                      context,
-                      Uri.parse(
-                        'https://whatchord.earthmanmuons.com/articles/chord-symbols.html',
-                      ),
-                    ),
+                    icon: Icons.piano,
+                    title: 'Connect a Keyboard',
+                    subtitle: 'USB or Bluetooth setup and troubleshooting',
+                    onTapHint: 'Open the keyboard guide in browser',
+                    onTap: () => openUrl(context, SiteLinks.connectKeyboard),
                   ),
                   _SupportActionTile(
-                    icon: Icons.queue_music,
-                    title: 'Scale Degree Guide',
-                    subtitle:
-                        'Degree names, Roman numerals, and harmonized scales',
-                    onTapHint: 'Open the scale degree guide in browser',
-                    onTap: () => openUrl(
-                      context,
-                      Uri.parse(
-                        'https://whatchord.earthmanmuons.com/articles/scale-degrees.html',
-                      ),
-                    ),
+                    icon: Icons.menu_book_outlined,
+                    title: 'Guides & Articles',
+                    subtitle: 'Chord symbols, scale degrees, and more',
+                    onTapHint: 'Open the articles in browser',
+                    onTap: () => openUrl(context, SiteLinks.articles),
                   ),
                 ],
                 const SizedBox(height: 16),

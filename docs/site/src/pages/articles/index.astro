@@ -10,6 +10,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 const articles = (await getCollection("articles")).sort(
   (a, b) => a.data.indexOrder - b.data.indexOrder,
 );
+const usingArticles = articles.filter(
+  (article) => article.data.group === "using",
+);
 const musicianArticles = articles.filter(
   (article) => article.data.group === "musicians",
 );
@@ -40,24 +43,29 @@ const technicalArticles = articles.filter(
         </p>
 
         <div class="article-group">
+          <h2 id="using-whatchord">Using WhatChord</h2>
+          <div class="article-group-grid">
+            {usingArticles.map((article) => (
+              <ArticleCard article={article} />
+            ))}
+          </div>
+        </div>
+
+        <div class="article-group">
           <h2 id="for-musicians">For Musicians</h2>
           <div class="article-group-grid">
-            {
-              musicianArticles.map((article) => (
-                <ArticleCard article={article} />
-              ))
-            }
+            {musicianArticles.map((article) => (
+              <ArticleCard article={article} />
+            ))}
           </div>
         </div>
 
         <div class="article-group">
           <h2 id="technical-deep-dives">Technical Deep-Dives</h2>
           <div class="article-group-grid">
-            {
-              technicalArticles.map((article) => (
-                <ArticleCard article={article} />
-              ))
-            }
+            {technicalArticles.map((article) => (
+              <ArticleCard article={article} />
+            ))}
           </div>
         </div>
 
@@ -68,11 +76,9 @@ const technicalArticles = articles.filter(
             developed and versioned in the source repository.
           </p>
           <div class="article-group-grid">
-            {
-              researchProjects.map((project) => (
-                <ExternalArticleCard {...project} />
-              ))
-            }
+            {researchProjects.map((project) => (
+              <ExternalArticleCard {...project} />
+            ))}
           </div>
         </div>
       </div>
