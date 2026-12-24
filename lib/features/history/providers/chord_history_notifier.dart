@@ -13,8 +13,8 @@ final historyCapacityProvider = Provider<int>((ref) => 100);
 /// a challenger identity must outlive this to end the current chord
 /// (debounce), and a committed chord must have been held this long to be
 /// recorded. The constant lives in theory
-/// ([chordStabilityMinDurationProvider]) because the display gate shares it;
-/// split providers if tuning ever needs capture and display apart.
+/// ([chordStabilityMinDurationProvider]) because the settled chord
+/// shares it.
 final historyMinChordDurationProvider = Provider<Duration>(
   (ref) => ref.watch(chordStabilityMinDurationProvider),
 );

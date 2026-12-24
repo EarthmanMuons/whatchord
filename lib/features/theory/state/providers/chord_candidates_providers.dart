@@ -42,7 +42,7 @@ final rankedChordCandidateDebugProvider = Provider<List<ExplainedCandidate>>((
   final mode = ref.watch(analysisModeProvider);
   if (mode != AnalysisMode.chord) return const <ExplainedCandidate>[];
 
-  // Explain the chord the user is looking at: the display gate's frame for
+  // Explain the chord the user is looking at: the displayed frame for
   // live play, the raw live input for lookup's untimed manual entry.
   final lookup = ref.watch(lookupActiveProvider);
   final frame = lookup ? null : ref.watch(displayedChordProvider);

@@ -177,9 +177,9 @@ final heldIdentityDisplayProvider =
     );
 
 /// [identityDisplayProvider] with warmup continuity: while notes sound, the
-/// last shown label holds through the display gate's stability window (the
-/// note to interval to chord transition would otherwise flash the waiting
-/// placeholder for the gate's duration), and it clears when nothing sounds.
+/// last shown label holds until the chord is ready to display (the note to
+/// interval to chord transition would otherwise flash the waiting
+/// placeholder), and it clears when nothing sounds.
 class HeldIdentityDisplayNotifier extends Notifier<IdentityDisplay?> {
   @override
   IdentityDisplay? build() {
@@ -191,7 +191,7 @@ class HeldIdentityDisplayNotifier extends Notifier<IdentityDisplay?> {
     return ref.read(identityDisplayProvider);
   }
 
-  /// Deferred between passes like the display gate itself (the same-frame
+  /// Deferred between passes like the displayed chord itself (the same-frame
   /// rebuild rule): listeners fire while a refresh pass may still be
   /// flushing.
   void _refresh() {
@@ -205,6 +205,38 @@ class HeldIdentityDisplayNotifier extends Notifier<IdentityDisplay?> {
       if (ref.read(soundingNoteNumbersSortedProvider).isEmpty) {
         state = null;
       }
+    });
+  }
+}
+
+final spokenIdentityProvider =
+    NotifierProvider<SpokenIdentityNotifier, IdentityDisplay?>(
+      SpokenIdentityNotifier.new,
+    );
+
+/// The identity a screen reader is given: [heldIdentityDisplayProvider], but
+/// moving to a new chord only once it has settled, so passing chords that
+/// flash by on screen are not read out.
+class SpokenIdentityNotifier extends Notifier<IdentityDisplay?> {
+  @override
+  IdentityDisplay? build() {
+    ref.listen(heldIdentityDisplayProvider, (previous, next) => _refresh());
+    ref.listen(displayedChordProvider, (previous, next) => _refresh());
+    ref.listen(settledChordProvider, (previous, next) => _refresh());
+    return _isSettled ? ref.read(heldIdentityDisplayProvider) : null;
+  }
+
+  /// Notes, intervals and lookup have no chord in either provider, so they
+  /// always count as settled.
+  bool get _isSettled =>
+      ref.read(displayedChordProvider)?.identity ==
+      ref.read(settledChordProvider)?.identity;
+
+  void _refresh() {
+    scheduleMicrotask(() {
+      if (!ref.mounted) return;
+      final held = ref.read(heldIdentityDisplayProvider);
+      if (held == null || _isSettled) state = held;
     });
   }
 }

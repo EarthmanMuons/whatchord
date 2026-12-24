@@ -13,6 +13,9 @@ import 'analysis_details_sheet.dart';
 class IdentityCard extends ConsumerWidget {
   final IdentityDisplay? identity;
 
+  /// The identity given to a screen reader, which may lag [identity].
+  final IdentityDisplay? spokenIdentity;
+
   /// When true, show the idle SVG instead of identity text.
   final bool showIdle;
 
@@ -27,6 +30,7 @@ class IdentityCard extends ConsumerWidget {
   const IdentityCard({
     super.key,
     required this.identity,
+    required this.spokenIdentity,
     required this.showIdle,
     required this.idleAsset,
     this.textScaleMultiplier = 1.0,
@@ -139,6 +143,7 @@ class IdentityCard extends ConsumerWidget {
     }
 
     final display = identity;
+    final spoken = spokenIdentity;
 
     final cardShape = CardTheme.of(context).shape;
     final cardBorderRadius = switch (cardShape) {
@@ -198,8 +203,10 @@ class IdentityCard extends ConsumerWidget {
                 child: Semantics(
                   container: true,
                   // Announce the meaning in plain English.
-                  label: display.semanticLabel,
-                  value: semanticsSecondaryValue(display),
+                  label: spoken?.semanticLabel ?? 'No input',
+                  value: spoken == null
+                      ? null
+                      : semanticsSecondaryValue(spoken),
 
                   // Prevent VoiceOver/TalkBack from reading the visual glyph
                   // text in addition to label.

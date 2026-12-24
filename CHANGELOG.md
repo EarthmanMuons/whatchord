@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 ### Changed
 
+- Chord names now appear almost as soon as you play them. Letting go of notes
+  still waits a moment, so uneven releases do not flash other names, and screen
+  readers still get only the chords you settle on.
 - Held keys on the keyboard are a slightly stronger color in every palette.
 - Canceling a MIDI connection attempt now also pauses automatic reconnection
   until you connect or tap Reconnect.

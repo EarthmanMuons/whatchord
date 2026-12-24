@@ -21,6 +21,9 @@ on that?
   analyzer was not confused; the screen was simply wired to every intermediate
   guess. Routing the display through the machinery that already decides what
   counts as a chord beat every alternative on every axis at once, and shipped.
+  The screen has since been loosened to follow presses quickly, because the wait
+  felt late in use; see
+  [the later decision](log/2026-12-24-01-display-follows-presses.md).
 - **Three engine ideas measured and declined**, each for a different reason:
   filtering pedal-held notes removes the harmony along with the blur, because
   pianists use the pedal to hold real chords; matching the analyst's choice of

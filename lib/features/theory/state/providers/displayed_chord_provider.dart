@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatchord/whatchord.dart';
 
+import 'package:whatchord_app/features/input/input.dart';
 import 'package:whatchord_app/features/lookup/lookup.dart';
 
 import 'analysis_context_provider.dart';
@@ -10,22 +11,28 @@ import 'chord_candidates_providers.dart';
 import 'chord_input_provider.dart';
 
 /// How long an identity must persist to count as real, shared by chord
-/// history capture and the display gate so the identity card, history, and
+/// history capture and the settled chord so that screen readers, history, and
 /// key detection agree on what a chord is
 /// (research/performed-input/log/2026-07-28-06).
 final chordStabilityMinDurationProvider = Provider<Duration>(
   (ref) => const Duration(milliseconds: 200),
 );
 
-/// Clock behind display-gate promotion; injectable for tests.
+/// How long the display waits after a press, so that the notes of one chord
+/// arrive together (docs/design/latency-targets.md).
+final chordPressSettleProvider = Provider<Duration>(
+  (ref) => const Duration(milliseconds: 25),
+);
+
+/// Clock behind chord display timing; injectable for tests.
 final displayedChordClockProvider = Provider<DateTime Function()>(
   (ref) => DateTime.now,
 );
 
-/// The analyzed frame feeding the display gate. Unlike history capture, demo
+/// The analyzed frame feeding the displayed and settled chords. Unlike history capture, demo
 /// playback is included (the demo showcases the real display experience);
 /// lookup stays out because manual pad entry has no timing dimension and
-/// bypasses the gate entirely.
+/// bypasses both.
 final displayFrameProvider = Provider<CaptureFrame?>((ref) {
   if (ref.watch(lookupActiveProvider)) return null;
 
@@ -53,19 +60,17 @@ final displayFrameProvider = Provider<CaptureFrame?>((ref) {
   );
 });
 
-final displayedChordProvider =
-    NotifierProvider<DisplayedChordNotifier, CaptureFrame?>(
-      DisplayedChordNotifier.new,
+final settledChordProvider =
+    NotifierProvider<SettledChordNotifier, CaptureFrame?>(
+      SettledChordNotifier.new,
     );
 
-/// Routes the identity card through the same segmentation judgment as chord
-/// history: a chord displays once its identity has survived
+/// The chord by the same segmentation judgment as chord history, which is what
+/// a screen reader is told: a chord settles once its identity has survived
 /// [chordStabilityMinDurationProvider], the previous chord holds while a
-/// challenger is pending, and the display clears when nothing eligible
-/// sounds (falling through to the note/dyad/blank branches). Display-policy
-/// decision record: research/performed-input/log/2026-07-28-06; measured
-/// frontier: logs 2026-07-27-15 and 2026-07-28-02.
-class DisplayedChordNotifier extends Notifier<CaptureFrame?> {
+/// challenger is pending, and it clears when nothing eligible sounds. Measured
+/// frontier: research/performed-input/log/2026-07-27-15 and 2026-07-28-02.
+class SettledChordNotifier extends Notifier<CaptureFrame?> {
   late ChordEventSegmenter _segmenter;
   Timer? _timer;
 
@@ -148,8 +153,93 @@ class DisplayedChordNotifier extends Notifier<CaptureFrame?> {
   }
 }
 
-/// The displayed chord's chosen candidate: gate output for live play, the
-/// raw ranking for lookup's untimed manual entry.
+final displayedChordProvider =
+    NotifierProvider<DisplayedChordNotifier, CaptureFrame?>(
+      DisplayedChordNotifier.new,
+    );
+
+/// The chord on screen, which follows the player's hands more closely than
+/// [settledChordProvider].
+///
+/// Pressing a note is deliberate, so its chord shows after
+/// [chordPressSettleProvider]. Letting go unevenly spells chords nobody meant,
+/// so what remains shows only after [chordStabilityMinDurationProvider],
+/// unless a note was pressed within that time: old notes often lift just after
+/// the new chord lands.
+class DisplayedChordNotifier extends Notifier<CaptureFrame?> {
+  CaptureFrame? _latest;
+  Set<int> _notes = const {};
+  DateTime? _pressedAt;
+  Timer? _timer;
+  DateTime? _deadline;
+
+  @override
+  CaptureFrame? build() {
+    _latest = null;
+    _notes = const {};
+    _pressedAt = null;
+    ref.onDispose(_cancelTimer);
+    ref.listen(
+      displayFrameProvider,
+      (previous, next) => _onFrame(next),
+      fireImmediately: true,
+    );
+    return null;
+  }
+
+  void _onFrame(CaptureFrame? frame) {
+    final previous = _latest;
+    _latest = frame;
+
+    if (frame == null) {
+      _notes = const {};
+      _pressedAt = null;
+      _cancelTimer();
+      // Between provider passes, as in SettledChordNotifier.
+      scheduleMicrotask(() {
+        if (ref.mounted && _latest == null) state = null;
+      });
+      return;
+    }
+
+    final now = ref.read(displayedChordClockProvider)();
+    final notes = ref.read(soundingNoteNumbersProvider);
+    final pressed = !_notes.containsAll(notes);
+    _notes = notes;
+    if (pressed) _pressedAt = now;
+
+    final quick = ref.read(chordPressSettleProvider);
+    final slow = ref.read(chordStabilityMinDurationProvider);
+    final pressedAt = _pressedAt;
+    if (pressedAt != null && now.difference(pressedAt) < slow) {
+      // The first deadline stands, so steady playing cannot postpone it.
+      final deadline = now.add(quick);
+      if (_deadline == null || deadline.isBefore(_deadline!)) {
+        _showAt(deadline, now);
+      }
+    } else if (_deadline == null || frame.identity != previous?.identity) {
+      _showAt(now.add(slow), now);
+    }
+  }
+
+  void _showAt(DateTime deadline, DateTime now) {
+    _cancelTimer();
+    _deadline = deadline;
+    _timer = Timer(deadline.difference(now), () {
+      _cancelTimer();
+      state = _latest;
+    });
+  }
+
+  void _cancelTimer() {
+    _timer?.cancel();
+    _timer = null;
+    _deadline = null;
+  }
+}
+
+/// The displayed chord's chosen candidate: [displayedChordProvider] for live
+/// play, the raw ranking for lookup's untimed manual entry.
 final displayedBestCandidateProvider = Provider<ChordCandidate?>((ref) {
   if (ref.watch(lookupActiveProvider)) {
     return ref.watch(bestChordCandidateProvider);
