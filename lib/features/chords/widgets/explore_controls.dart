@@ -259,7 +259,8 @@ class _CoreTonesSelector extends StatelessWidget {
           border: OutlineInputBorder(),
         ),
         child: AnimatedSize(
-          duration: const Duration(milliseconds: 180),
+          duration: Motion.of(context)
+              .travel(const Duration(milliseconds: 180)),
           curve: Curves.easeOutCubic,
           alignment: Alignment.topCenter,
           child: Column(

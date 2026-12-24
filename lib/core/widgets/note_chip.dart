@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/selection_colors.dart';
 import 'chip_flip_transition.dart';
+import 'motion.dart';
 
 /// The visual state of a [NoteChip].
 ///
@@ -104,17 +105,19 @@ class NoteChip extends StatelessWidget {
       ),
     );
 
+    final motion = Motion.of(context);
+
     return Semantics(
       container: true,
       label: semanticLabel,
       value: semanticValue,
       child: ExcludeSemantics(
         child: AnimatedSize(
-          duration: _resizeDuration,
+          duration: motion.travel(_resizeDuration),
           curve: Curves.easeOutCubic,
           alignment: Alignment.centerLeft,
           child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 340),
+            duration: motion.travel(const Duration(milliseconds: 340)),
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeInCubic,
             layoutBuilder: (currentChild, previousChildren) {

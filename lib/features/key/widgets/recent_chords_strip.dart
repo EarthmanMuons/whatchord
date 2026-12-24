@@ -174,19 +174,9 @@ class _RecentChordsStripState extends ConsumerState<RecentChordsStrip> {
       tonality: event.tonality,
       notation: notation,
     );
-    final disableAnimations =
-        MediaQuery.maybeOf(context)?.disableAnimations ??
-        WidgetsBinding
-            .instance
-            .platformDispatcher
-            .accessibilityFeatures
-            .disableAnimations;
-    final resizeDuration = disableAnimations
-        ? Duration.zero
-        : const Duration(milliseconds: 90);
-    final flipDuration = disableAnimations
-        ? Duration.zero
-        : const Duration(milliseconds: 340);
+    final motion = Motion.of(context);
+    final resizeDuration = motion.travel(const Duration(milliseconds: 90));
+    final flipDuration = motion.travel(const Duration(milliseconds: 340));
 
     return SizeTransition(
       sizeFactor: eased,

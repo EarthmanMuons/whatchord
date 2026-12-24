@@ -61,7 +61,9 @@ class MyApp extends ConsumerWidget {
       darkTheme: buildAppTheme(palette: palette, brightness: Brightness.dark),
 
       builder: (context, child) {
-        return IdleBlackoutOverlay(child: child ?? const SizedBox.shrink());
+        return MotionScope(
+          child: IdleBlackoutOverlay(child: child ?? const SizedBox.shrink()),
+        );
       },
       home: const HomePage(),
     );

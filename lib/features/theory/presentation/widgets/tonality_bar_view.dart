@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:whatchord/whatchord.dart';
 
+import 'package:whatchord_app/core/core.dart';
+
 import '../../state/providers/analysis_context_provider.dart';
 import '../../state/providers/theory_preferences_notifier.dart';
 import 'scale_degrees.dart';
@@ -135,7 +137,8 @@ class TonalityBarView extends ConsumerWidget {
                       duration: const Duration(milliseconds: 400),
                       curve: Curves.easeInOut,
                       child: AnimatedSize(
-                        duration: const Duration(milliseconds: 400),
+                        duration: Motion.of(context)
+                            .travel(const Duration(milliseconds: 400)),
                         curve: Curves.easeInOut,
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 400),

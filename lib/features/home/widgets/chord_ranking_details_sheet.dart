@@ -281,13 +281,7 @@ class _CandidateRankCardState extends State<_CandidateRankCard> {
         : (widget.isAlternative
               ? _CandidateTier.possible
               : _CandidateTier.unlikely);
-    final disableAnimations =
-        MediaQuery.maybeOf(context)?.disableAnimations ??
-        WidgetsBinding
-            .instance
-            .platformDispatcher
-            .accessibilityFeatures
-            .disableAnimations;
+    final motion = Motion.of(context);
 
     return Semantics(
       button: true,
@@ -310,15 +304,11 @@ class _CandidateRankCardState extends State<_CandidateRankCard> {
           onTap: _toggleFace,
           onLongPress: widget.onLongPress,
           child: AnimatedSize(
-            duration: disableAnimations
-                ? Duration.zero
-                : const Duration(milliseconds: 300),
+            duration: motion.travel(const Duration(milliseconds: 300)),
             curve: Curves.easeInOutCubic,
             alignment: Alignment.topCenter,
             child: AnimatedSwitcher(
-              duration: disableAnimations
-                  ? Duration.zero
-                  : const Duration(milliseconds: 220),
+              duration: motion.travel(const Duration(milliseconds: 220)),
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
               layoutBuilder: (currentChild, previousChildren) => Stack(

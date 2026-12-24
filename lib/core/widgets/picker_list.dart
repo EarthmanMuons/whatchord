@@ -1,6 +1,6 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
+
+import 'motion.dart';
 
 /// An entry in a [PickerList]: either a selectable item or a
 /// non-selectable section subheading.
@@ -146,12 +146,10 @@ class _PickerListState<T> extends State<PickerList<T>> {
     );
     if ((target - position.pixels).abs() < 0.5) return;
 
-    unawaited(
-      _controller.animateTo(
-        target,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-      ),
+    Motion.of(context).scrollTo(
+      _controller,
+      target,
+      duration: const Duration(milliseconds: 200),
     );
   }
 

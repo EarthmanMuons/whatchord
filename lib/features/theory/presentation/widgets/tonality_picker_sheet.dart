@@ -356,24 +356,10 @@ class _TonalityPickerBodyState extends ConsumerState<TonalityPickerBody> {
       return;
     }
 
-    final disableAnimations =
-        MediaQuery.maybeOf(context)?.disableAnimations ??
-        WidgetsBinding
-            .instance
-            .platformDispatcher
-            .accessibilityFeatures
-            .disableAnimations;
-    if (disableAnimations) {
-      _controller.jumpTo(clamped);
-      return;
-    }
-
-    unawaited(
-      _controller.animateTo(
-        clamped,
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutCubic,
-      ),
+    Motion.of(context).scrollTo(
+      _controller,
+      clamped,
+      duration: const Duration(milliseconds: 180),
     );
   }
 

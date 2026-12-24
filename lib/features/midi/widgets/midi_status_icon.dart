@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/models/app_colors.dart';
+import 'package:whatchord_app/core/core.dart';
+
 import '../models/midi_connection.dart';
 import '../models/midi_connection_status.dart';
 import '../models/midi_device.dart';
@@ -52,14 +53,10 @@ class _MidiStatusIconButtonState extends State<_MidiStatusIconButton>
   late final Animation<double> _pulseCurve;
   Timer? _pulseTimer;
   bool _hasInteracted = false;
+  bool _reducedMotion = false;
 
   bool get _shouldPulse =>
       widget.status.phase == MidiConnectionPhase.idle && !_hasInteracted;
-  bool get _disableAnimations => WidgetsBinding
-      .instance
-      .platformDispatcher
-      .accessibilityFeatures
-      .disableAnimations;
 
   @override
   void initState() {
@@ -77,6 +74,12 @@ class _MidiStatusIconButtonState extends State<_MidiStatusIconButton>
         unawaited(_pulseController.reverse());
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reducedMotion = Motion.of(context).reduced;
     _syncPulseTimer();
   }
 
@@ -90,7 +93,7 @@ class _MidiStatusIconButtonState extends State<_MidiStatusIconButton>
 
   void _syncPulseTimer() {
     _pulseTimer?.cancel();
-    if (_shouldPulse && !_disableAnimations) {
+    if (_shouldPulse && !_reducedMotion) {
       _pulseTimer = Timer.periodic(_pulseInterval, (_) => _triggerPulse());
     } else {
       _pulseController.stop();
