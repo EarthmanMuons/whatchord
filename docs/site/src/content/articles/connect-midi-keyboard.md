@@ -19,6 +19,7 @@ description:
 group: "using"
 indexOrder: 0
 related:
+  - "get-better-results"
   - "chord-symbols"
   - "why-chord-naming-is-hard"
 socialDescription:
