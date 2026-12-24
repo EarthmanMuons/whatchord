@@ -22,6 +22,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - Taking the guided tour no longer turns off automatic key detection, and
   closing the app partway through no longer replaces your saved key.
 - The Reduce Motion setting on iPhone and iPad is now respected.
+- The middle C label on the keyboard is easier to read, including while the key
+  is held.
 - Sound now comes back by itself after the audio output fails, and after a call
   or alarm interrupts it.
 - Notes keep sounding on iPhone and iPad while Control Center is open.
