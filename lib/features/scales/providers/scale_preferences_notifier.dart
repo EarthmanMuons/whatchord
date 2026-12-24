@@ -12,9 +12,20 @@ final showScaleDegreesProvider =
 class ShowScaleDegreesNotifier extends Notifier<bool> {
   @override
   bool build() {
-    final prefs = ref.watch(sharedPreferencesProvider);
-    return prefs.getBool(ScalePreferencesKeys.showScaleDegrees) ?? false;
+    ref.watch(sharedPreferencesProvider);
+    return _readSaved();
   }
+
+  bool _readSaved() =>
+      ref
+          .read(sharedPreferencesProvider)
+          .getBool(ScalePreferencesKeys.showScaleDegrees) ??
+      false;
+
+  /// Shows [showDegrees] without saving it, until [endPreview].
+  void preview({required bool showDegrees}) => state = showDegrees;
+
+  void endPreview() => state = _readSaved();
 
   Future<void> setShowDegrees(bool showDegrees) async {
     state = showDegrees;

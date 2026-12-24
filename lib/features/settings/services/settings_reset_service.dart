@@ -25,8 +25,7 @@ class SettingsResetService {
   Future<void> resetAllToDefaults() async {
     final prefs = _ref.read(sharedPreferencesProvider);
 
-    // Exit demo first so any snapshot restoration happens before preference
-    // keys are cleared. Otherwise demo shutdown can re-persist old values.
+    // Exit the demo first so its previews end before settings are cleared.
     _ref
         .read(demoModeProvider.notifier)
         .setEnabledFor(enabled: false, variant: DemoModeVariant.interactive);
