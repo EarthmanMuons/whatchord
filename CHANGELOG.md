@@ -57,6 +57,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   is held.
 - On keyboards that send on several MIDI channels, releasing a note on one
   channel no longer cuts off the same note on another.
+- Screen readers no longer describe an off option for Audio Monitor that does
+  not exist.
 
 ## [2026.10.6] - 2026-10-06
 
