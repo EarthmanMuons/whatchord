@@ -22,33 +22,4 @@ extension AppPaletteProperties on AppPalette {
     AppPalette.purple => const Color(0xFF6750A4),
     AppPalette.neutral => const Color(0xFF6B6B6B),
   };
-
-  int get sortOrder => switch (this) {
-    AppPalette.blue => 10,
-    AppPalette.teal => 20,
-    AppPalette.green => 30,
-    AppPalette.orange => 40,
-    AppPalette.pink => 50,
-    AppPalette.purple => 60,
-    AppPalette.neutral => 70,
-  };
-}
-
-extension AppPalettePersistence on AppPalette {
-  String get prefsKey => switch (this) {
-    AppPalette.blue => 'blue',
-    AppPalette.teal => 'teal',
-    AppPalette.green => 'green',
-    AppPalette.orange => 'orange',
-    AppPalette.pink => 'pink',
-    AppPalette.purple => 'purple',
-    AppPalette.neutral => 'neutral',
-  };
-
-  static AppPalette fromPrefsKey(String key) {
-    return AppPalette.values.firstWhere(
-      (p) => p.prefsKey == key,
-      orElse: () => AppPalette.blue,
-    );
-  }
 }

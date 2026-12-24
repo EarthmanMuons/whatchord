@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:whatchord_app/core/providers/shared_preferences_provider.dart';
+import 'package:whatchord_app/core/providers/settings_store_provider.dart';
 
 import '../persistence/scale_preferences_keys.dart';
 
@@ -12,13 +12,13 @@ final showScaleDegreesProvider =
 class ShowScaleDegreesNotifier extends Notifier<bool> {
   @override
   bool build() {
-    ref.watch(sharedPreferencesProvider);
+    ref.watch(settingsStoreProvider);
     return _readSaved();
   }
 
   bool _readSaved() =>
       ref
-          .read(sharedPreferencesProvider)
+          .read(settingsStoreProvider)
           .getBool(ScalePreferencesKeys.showScaleDegrees) ??
       false;
 
@@ -29,7 +29,7 @@ class ShowScaleDegreesNotifier extends Notifier<bool> {
 
   Future<void> setShowDegrees(bool showDegrees) async {
     state = showDegrees;
-    final prefs = ref.read(sharedPreferencesProvider);
-    await prefs.setBool(ScalePreferencesKeys.showScaleDegrees, showDegrees);
+    final store = ref.read(settingsStoreProvider);
+    await store.setBool(ScalePreferencesKeys.showScaleDegrees, showDegrees);
   }
 }

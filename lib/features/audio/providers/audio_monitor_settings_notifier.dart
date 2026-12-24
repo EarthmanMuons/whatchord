@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:whatchord_app/core/providers/shared_preferences_provider.dart';
+import 'package:whatchord_app/core/persistence/settings_store.dart';
+import 'package:whatchord_app/core/providers/settings_store_provider.dart';
 
 import '../models/audio_monitor_mode.dart';
 import '../models/audio_monitor_settings.dart';
@@ -23,16 +23,16 @@ final audioMonitorVolumeProvider = Provider<double>((ref) {
 class AudioMonitorSettingsNotifier extends Notifier<AudioMonitorSettings> {
   @override
   AudioMonitorSettings build() {
-    final prefs = ref.watch(sharedPreferencesProvider);
+    final store = ref.watch(settingsStoreProvider);
     final defaults = const AudioMonitorSettings.defaults();
 
-    final (mode, muted) = _readModeAndMuted(prefs, defaults);
+    final (mode, muted) = _readModeAndMuted(store, defaults);
     final internalVolume =
-        (prefs.getDouble(AudioPreferencesKeys.monitorInternalVolume) ??
+        (store.getDouble(AudioPreferencesKeys.monitorInternalVolume) ??
                 defaults.internalVolume)
             .clamp(0.0, 1.0);
     final midiOutVolume =
-        (prefs.getDouble(AudioPreferencesKeys.monitorMidiOutVolume) ??
+        (store.getDouble(AudioPreferencesKeys.monitorMidiOutVolume) ??
                 defaults.midiOutVolume)
             .clamp(0.0, 1.0);
 
@@ -47,18 +47,21 @@ class AudioMonitorSettingsNotifier extends Notifier<AudioMonitorSettings> {
   /// Resolves the output mode and muted state, migrating the legacy on/off
   /// flag. Mute is the off switch, so a prior disabled monitor maps to muted.
   (AudioMonitorMode, bool) _readModeAndMuted(
-    SharedPreferences prefs,
+    SettingsStore store,
     AudioMonitorSettings defaults,
   ) {
     final storedMuted =
-        prefs.getBool(AudioPreferencesKeys.monitorMuted) ?? defaults.muted;
-    final storedMode = prefs.getString(AudioPreferencesKeys.monitorMode);
+        store.getBool(AudioPreferencesKeys.monitorMuted) ?? defaults.muted;
 
-    if (storedMode != null) {
-      return (AudioMonitorMode.fromName(storedMode), storedMuted);
+    if (store.getString(AudioPreferencesKeys.monitorMode) != null) {
+      final mode = store.getEnum(
+        AudioPreferencesKeys.monitorMode,
+        AudioMonitorMode.values,
+      );
+      return (mode ?? AudioMonitorMode.internal, storedMuted);
     }
 
-    final legacyEnabled = prefs.getBool(AudioPreferencesKeys.monitorEnabled);
+    final legacyEnabled = store.getBool(AudioPreferencesKeys.monitorEnabled);
     if (legacyEnabled == false) {
       return (AudioMonitorMode.internal, true);
     }
@@ -66,28 +69,28 @@ class AudioMonitorSettingsNotifier extends Notifier<AudioMonitorSettings> {
   }
 
   Future<void> setMode(AudioMonitorMode mode) async {
-    final prefs = ref.read(sharedPreferencesProvider);
+    final store = ref.read(settingsStoreProvider);
 
     state = state.copyWith(mode: mode);
-    await prefs.setString(AudioPreferencesKeys.monitorMode, mode.name);
+    await store.setEnum(AudioPreferencesKeys.monitorMode, mode);
   }
 
   /// Sets the volume for the currently selected output, persisting each output's
   /// level independently.
   Future<void> setVolume(double volume) async {
-    final prefs = ref.read(sharedPreferencesProvider);
+    final store = ref.read(settingsStoreProvider);
     final clamped = volume.clamp(0.0, 1.0);
 
     switch (state.mode) {
       case AudioMonitorMode.internal:
         state = state.copyWith(internalVolume: clamped);
-        await prefs.setDouble(
+        await store.setDouble(
           AudioPreferencesKeys.monitorInternalVolume,
           clamped,
         );
       case AudioMonitorMode.midiOut:
         state = state.copyWith(midiOutVolume: clamped);
-        await prefs.setDouble(
+        await store.setDouble(
           AudioPreferencesKeys.monitorMidiOutVolume,
           clamped,
         );
@@ -95,20 +98,9 @@ class AudioMonitorSettingsNotifier extends Notifier<AudioMonitorSettings> {
   }
 
   Future<void> setMuted(bool muted) async {
-    final prefs = ref.read(sharedPreferencesProvider);
+    final store = ref.read(settingsStoreProvider);
 
     state = state.copyWith(muted: muted);
-    await prefs.setBool(AudioPreferencesKeys.monitorMuted, muted);
-  }
-
-  Future<void> clearAllAudioData() async {
-    final prefs = ref.read(sharedPreferencesProvider);
-
-    state = const AudioMonitorSettings.defaults();
-    await prefs.remove(AudioPreferencesKeys.monitorMode);
-    await prefs.remove(AudioPreferencesKeys.monitorEnabled);
-    await prefs.remove(AudioPreferencesKeys.monitorInternalVolume);
-    await prefs.remove(AudioPreferencesKeys.monitorMidiOutVolume);
-    await prefs.remove(AudioPreferencesKeys.monitorMuted);
+    await store.setBool(AudioPreferencesKeys.monitorMuted, muted);
   }
 }

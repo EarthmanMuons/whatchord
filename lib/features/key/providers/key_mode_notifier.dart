@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:whatchord_app/core/providers/shared_preferences_provider.dart';
+import 'package:whatchord_app/core/providers/settings_store_provider.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import '../models/inferred_key_state.dart';
@@ -42,8 +42,8 @@ class KeyModeNotifier extends Notifier<KeyMode> {
   KeyMode build() {
     ref.listen(inferredKeyProvider, _onInferredKey);
     ref.listen(selectedTonalityProvider, _onTonalityChanged);
-    final prefs = ref.watch(sharedPreferencesProvider);
-    return (prefs.getBool(KeyPreferencesKeys.autoModeEnabled) ?? false)
+    final store = ref.watch(settingsStoreProvider);
+    return (store.getBool(KeyPreferencesKeys.autoModeEnabled) ?? false)
         ? KeyMode.auto
         : KeyMode.manual;
   }
@@ -58,8 +58,8 @@ class KeyModeNotifier extends Notifier<KeyMode> {
         _adopt(inferred.claim!.tonality);
       }
     }
-    final prefs = ref.read(sharedPreferencesProvider);
-    await prefs.setBool(
+    final store = ref.read(settingsStoreProvider);
+    await store.setBool(
       KeyPreferencesKeys.autoModeEnabled,
       mode == KeyMode.auto,
     );
@@ -115,7 +115,7 @@ class KeyModeNotifier extends Notifier<KeyMode> {
     state = KeyMode.manual;
     unawaited(
       ref
-          .read(sharedPreferencesProvider)
+          .read(settingsStoreProvider)
           .setBool(KeyPreferencesKeys.autoModeEnabled, false),
     );
   }

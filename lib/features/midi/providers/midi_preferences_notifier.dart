@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:whatchord_app/core/providers/shared_preferences_provider.dart';
+import 'package:whatchord_app/core/providers/settings_store_provider.dart';
 
 import '../models/midi_device.dart';
 import '../models/midi_preferences.dart';
@@ -38,19 +38,19 @@ final hasLastConnectedMidiDeviceProvider = Provider<bool>((ref) {
 class MidiPreferencesNotifier extends Notifier<MidiPreferences> {
   @override
   MidiPreferences build() {
-    final prefs = ref.watch(sharedPreferencesProvider);
+    final store = ref.watch(settingsStoreProvider);
 
-    final lastConnectedDeviceId = prefs.getString(
+    final lastConnectedDeviceId = store.getString(
       MidiPreferencesKeys.lastConnectedDeviceId,
     );
     final lastConnectedDevice = _readLastConnectedDevice(
-      prefs.getString(MidiPreferencesKeys.lastConnectedDeviceJson),
+      store.getString(MidiPreferencesKeys.lastConnectedDeviceJson),
     );
-    final lastConnectedAtMs = prefs.getInt(
+    final lastConnectedAtMs = store.getInt(
       MidiPreferencesKeys.lastConnectedAtMs,
     );
     final autoReconnect =
-        prefs.getBool(MidiPreferencesKeys.autoReconnect) ?? true;
+        store.getBool(MidiPreferencesKeys.autoReconnect) ?? true;
 
     return MidiPreferences(
       lastConnectedDeviceId: lastConnectedDeviceId,
@@ -61,7 +61,7 @@ class MidiPreferencesNotifier extends Notifier<MidiPreferences> {
   }
 
   Future<void> setLastConnectedDevice(MidiDevice device) async {
-    final prefs = ref.read(sharedPreferencesProvider);
+    final store = ref.read(settingsStoreProvider);
 
     // Persist a stable representation (don’t persist a stale isConnected flag).
     final toStore = device.copyWith(isConnected: false);
@@ -74,44 +74,32 @@ class MidiPreferencesNotifier extends Notifier<MidiPreferences> {
       lastConnectedAtMs: nowMs,
     );
 
-    await prefs.setString(
+    await store.setString(
       MidiPreferencesKeys.lastConnectedDeviceId,
       toStore.id,
     );
-    await prefs.setString(
+    await store.setString(
       MidiPreferencesKeys.lastConnectedDeviceJson,
       jsonEncode(toStore.toJson()),
     );
-    await prefs.setInt(MidiPreferencesKeys.lastConnectedAtMs, nowMs);
+    await store.setInt(MidiPreferencesKeys.lastConnectedAtMs, nowMs);
   }
 
   Future<void> clearLastConnectedDevice() async {
-    final prefs = ref.read(sharedPreferencesProvider);
+    final store = ref.read(settingsStoreProvider);
 
     state = state.copyWith(clearLastConnectedDevice: true);
 
-    await prefs.remove(MidiPreferencesKeys.lastConnectedDeviceId);
-    await prefs.remove(MidiPreferencesKeys.lastConnectedDeviceJson);
-    await prefs.remove(MidiPreferencesKeys.lastConnectedAtMs);
+    await store.remove(MidiPreferencesKeys.lastConnectedDeviceId);
+    await store.remove(MidiPreferencesKeys.lastConnectedDeviceJson);
+    await store.remove(MidiPreferencesKeys.lastConnectedAtMs);
   }
 
   Future<void> setAutoReconnect(bool enabled) async {
-    final prefs = ref.read(sharedPreferencesProvider);
+    final store = ref.read(settingsStoreProvider);
 
     state = state.copyWith(autoReconnect: enabled);
-    await prefs.setBool(MidiPreferencesKeys.autoReconnect, enabled);
-  }
-
-  Future<void> clearAllMidiData() async {
-    final prefs = ref.read(sharedPreferencesProvider);
-
-    // Preserve defaults for autoReconnect (true) after reset.
-    state = const MidiPreferences.defaults();
-
-    await prefs.remove(MidiPreferencesKeys.lastConnectedDeviceId);
-    await prefs.remove(MidiPreferencesKeys.lastConnectedDeviceJson);
-    await prefs.remove(MidiPreferencesKeys.lastConnectedAtMs);
-    await prefs.remove(MidiPreferencesKeys.autoReconnect);
+    await store.setBool(MidiPreferencesKeys.autoReconnect, enabled);
   }
 
   MidiDevice? _readLastConnectedDevice(String? json) {
