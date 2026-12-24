@@ -23,6 +23,7 @@ group: "using"
 indexOrder: 1
 related:
   - "connect-midi-keyboard"
+  - "settings-and-symbols"
   - "why-chord-naming-is-hard"
 socialDescription:
   "Set the key and playing mode in WhatChord, and find out why a chord got a
