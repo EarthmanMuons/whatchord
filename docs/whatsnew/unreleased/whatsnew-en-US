@@ -1,0 +1,6 @@
+- Chord names now follow your playing instantly and hold steady as you let go.
+- MIDI devices reconnect more reliably, including Bluetooth keyboards that are turned off and on again.
+- USB MIDI keeps working when Bluetooth is off.
+- Sound comes back by itself after calls and alarms, and notes are less likely to get stuck.
+- Held keys stand out more in every color palette.
+- The guided tour no longer changes your key settings, and Reduce Motion is respected on iPhone and iPad.
