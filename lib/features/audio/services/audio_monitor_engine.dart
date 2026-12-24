@@ -145,7 +145,8 @@ class AudioMonitorEngine {
       case PcmInterruption.began:
         // iOS may never report the end, so a new note always tries again.
         _resumeOnNextNote = true;
-        unawaited(allNotesOff());
+        // A release would only be heard once playback resumes.
+        unawaited(_synth?.silence());
       case PcmInterruption.ended:
         break;
       case PcmInterruption.endedShouldResume:

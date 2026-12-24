@@ -12,14 +12,16 @@ class SoundFontSynth {
           enableReverbAndChorus: true,
         ),
       ) {
-    // Most General MIDI SoundFonts put piano at preset 0.
-    _synth.selectPreset(channel: _channel, preset: 0);
+    _selectPiano();
   }
 
   static const int _channel = 0;
 
   final Synthesizer _synth;
   double _volume = 1.0;
+
+  // Most General MIDI SoundFonts put piano at preset 0.
+  void _selectPiano() => _synth.selectPreset(channel: _channel, preset: 0);
 
   void setVolume(double volume) {
     _volume = volume.clamp(0.0, 1.0);
@@ -39,6 +41,12 @@ class SoundFontSynth {
 
   void noteOffAll({bool immediate = false}) {
     _synth.noteOffAll(channel: _channel, immediate: immediate);
+  }
+
+  /// Drops every note at once, along with its release and reverb.
+  void silence() {
+    _synth.reset();
+    _selectPiano();
   }
 
   Uint8List renderFrames(int frameCount) {
