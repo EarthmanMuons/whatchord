@@ -98,8 +98,8 @@ usually shows:
   </div>
   <div class="pf-arrow">↓</div>
   <div class="pf-endpoint">
-    Output: a stable display reading and committed events for history and key
-    detection
+    Output: a settled chord for screen readers, and committed events for history
+    and key detection
   </div>
 </div>
 
@@ -179,8 +179,8 @@ the challenger’s original onset, not 200 ms later:
 </table>
 
 The decision arrives at 1,000 ms, but the stored history still says the musical
-change happened at 800 ms. Waiting for stability adds display and commit
-latency; it does not move the recorded timing or shorten the accepted chord.
+change happened at 800 ms. Waiting for stability adds commit latency; it does
+not move the recorded timing or shorten the accepted chord.
 
 A release, a drop below three notes, or another loss of a valid chord candidate
 closes capture immediately rather than waiting for another timer. Before
@@ -334,15 +334,15 @@ duration of a committed chord. Those jobs could become separate settings if
 research ever gives them different answers, but so far one threshold keeps the
 model simple and the behavior easy to reason about.
 
-The same 200 ms decision also governs the visible chord name. Its behavior and
-measured effect are covered below.
+The same 200 ms decision also governs which chords a screen reader is given. The
+name on screen follows a quicker rule, covered below.
 
 <div class="callout">
   <p>
     <strong>Two hundred milliseconds is a stability window, not analysis
     time.</strong> The recognizer still runs on every note change. The app
-    delays changing the chord name until the new reading has proved that it is
-    more than a transient.
+    waits to count a chord until the new reading has proved that it is more than
+    a transient.
   </p>
 </div>
 
@@ -423,19 +423,12 @@ detector still needs its own fading memory. A sustain-pedal blur can last much
 longer than any sensible segmentation window; it is sustained ambiguous
 evidence, not a quick mistake.
 
-## The display needed the same gate
+## The screen needed a different rule
 
 History and key detection used the segmenter first. The main chord display
 originally did not. It showed the recognizer’s answer after every change to the
 sounding notes, even when that answer would never survive long enough to enter
-history.
-
-That display now uses the same stability judgment. If a player builds a C major
-chord one note at a time, the display first shows the single C note, then a
-major third interval after E is added. When G completes the chord, that interval
-remains visible while C major proves itself. After 200 ms, the display changes
-to C major. The last useful label remains while any notes sound and clears only
-on silence, so it never blinks empty during that progression.
+history. So we tried putting the display behind the same gate.
 
 We measured **flicker share**, the portion of labeled display time occupied by
 names that lasted less than half a second, along with how often the name
@@ -470,6 +463,25 @@ In both sets, the segmenter-gated display sharply reduced flicker and name
 changes without missing any committed chords. That is why the display gate
 shipped.
 
+The table left out how the wait felt. Every chord name arrived a fifth of a
+second after the hands, and at the piano that read as lag. A calm display and a
+responsive one were pulling in opposite directions, so we stopped asking one
+rule to serve both:
+
+- **Pressing notes** updates the screen after about 25 ms, just long enough to
+  gather the notes of one chord.
+- **Letting go** still waits 200 ms, because fingers rarely lift together and
+  the leftovers can spell chords nobody meant.
+- **Letting go just after a press** counts as part of the press. In connected or
+  pedaled playing, the old notes often lift moments after the new chord lands.
+
+Screen readers still get only the chord that has settled, since a passing name
+that is easy to ignore on screen is much harder to ignore when it is read aloud.
+
+This does let some passing names back onto the screen. We chose it by playing
+both versions side by side, and have not measured how much flicker returns. The
+table describes the gated display, not the one that replaced it.
+
 ## What the segmenter deliberately gives up
 
 Every stability policy chooses what not to represent. WhatChord will omit an
@@ -493,7 +505,7 @@ The app’s
 [history provider](https://github.com/EarthmanMuons/whatchord/blob/main/lib/features/history/providers/chord_history_notifier.dart)
 owns live capture, timers, and retention, while the
 [display provider](https://github.com/EarthmanMuons/whatchord/blob/main/lib/features/theory/state/providers/displayed_chord_provider.dart)
-runs its own copy for presentation.
+runs its own copy for screen readers, alongside the quicker rule for the screen.
 
 Callers supply the clock rather than the segmenter reading wall time itself.
 That makes its behavior deterministic in unit tests and lets

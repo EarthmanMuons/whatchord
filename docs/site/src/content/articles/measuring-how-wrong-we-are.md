@@ -301,10 +301,12 @@ path.
   across the keyboard.
 
 - **Show a "settling" indicator while the name is still firming up.** The
-  display now waits about a fifth of a second for the app's own capture
-  machinery to commit a chord, which is what finally calmed the flicker. An
-  indicator for that wait would have fired 73 to 168 times a minute, putting the
-  flicker straight back as decoration.
+  display then waited about a fifth of a second for the app's own capture
+  machinery to commit a chord, which calmed the flicker. An indicator for that
+  wait would have fired 73 to 168 times a minute, putting the flicker straight
+  back as decoration. The wait itself
+  [later gave way](turning-live-midi-into-chord-events.html#the-screen-needed-a-different-rule)
+  to a quicker rule on screen.
 
 - **Change how the benchmark awards partial credit.** We tried judging the app's
   answer by the chord tones the pianist had played, rather than every tone
