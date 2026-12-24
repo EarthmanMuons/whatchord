@@ -111,6 +111,7 @@ class KeyModeNotifier extends Notifier<KeyMode> {
 
   void _onTonalityChanged(Tonality? previous, Tonality next) {
     if (state != KeyMode.auto || next == _lastAutoWrite) return;
+    if (ref.read(selectedTonalityProvider.notifier).isPreviewing()) return;
     state = KeyMode.manual;
     unawaited(
       ref

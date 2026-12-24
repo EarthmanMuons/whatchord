@@ -11,7 +11,12 @@ final appThemeModeProvider = NotifierProvider<AppThemeModeNotifier, ThemeMode>(
 class AppThemeModeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {
-    final prefs = ref.watch(sharedPreferencesProvider);
+    ref.watch(sharedPreferencesProvider);
+    return _readSaved();
+  }
+
+  ThemeMode _readSaved() {
+    final prefs = ref.read(sharedPreferencesProvider);
     final stored = prefs.getString(CorePreferencesKeys.themeMode);
 
     if (stored == null) return ThemeMode.system;
@@ -23,6 +28,11 @@ class AppThemeModeNotifier extends Notifier<ThemeMode> {
       _ => ThemeMode.system,
     };
   }
+
+  /// Shows [mode] without saving it, until [endPreview].
+  void preview(ThemeMode mode) => state = mode;
+
+  void endPreview() => state = _readSaved();
 
   Future<void> setThemeMode(ThemeMode mode) async {
     state = mode;

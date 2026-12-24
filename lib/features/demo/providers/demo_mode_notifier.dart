@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/core/providers/app_theme_mode_notifier.dart';
 import 'package:whatchord_app/features/chords/chords.dart';
@@ -15,22 +14,7 @@ final demoModeProvider = NotifierProvider<DemoModeNotifier, bool>(
   DemoModeNotifier.new,
 );
 
-class _DemoSnapshot {
-  final ThemeMode themeMode;
-  final Tonality tonality;
-  final bool showChordMemberDegrees;
-  final bool showScaleDegrees;
-
-  const _DemoSnapshot({
-    required this.themeMode,
-    required this.tonality,
-    required this.showChordMemberDegrees,
-    required this.showScaleDegrees,
-  });
-}
-
 class DemoModeNotifier extends Notifier<bool> {
-  _DemoSnapshot? _snapshot;
   Timer? _autoAdvanceTimer;
 
   static const Duration _autoAdvanceInterval = Duration(milliseconds: 2000);
@@ -102,66 +86,36 @@ class DemoModeNotifier extends Notifier<bool> {
 
     final step = ref.read(demoCurrentStepProvider);
 
-    if (step.themeMode != null) {
-      unawaited(
-        ref.read(appThemeModeProvider.notifier).setThemeMode(step.themeMode!),
-      );
+    // Previewed rather than set, so nothing the demo shows is ever saved.
+    if (step.themeMode case final themeMode?) {
+      ref.read(appThemeModeProvider.notifier).preview(themeMode);
     }
-    if (step.tonality != null) {
-      unawaited(
-        ref.read(selectedTonalityProvider.notifier).setTonality(step.tonality!),
-      );
+    if (step.tonality case final tonality?) {
+      ref.read(selectedTonalityProvider.notifier).preview(tonality);
     }
-    if (step.showChordMemberDegrees != null) {
-      unawaited(
-        ref
-            .read(exploreChordMemberDegreesProvider.notifier)
-            .setShowDegrees(step.showChordMemberDegrees!),
-      );
+    if (step.showChordMemberDegrees case final showDegrees?) {
+      ref
+          .read(exploreChordMemberDegreesProvider.notifier)
+          .preview(showDegrees: showDegrees);
     }
-    if (step.showScaleDegrees != null) {
-      unawaited(
-        ref
-            .read(showScaleDegreesProvider.notifier)
-            .setShowDegrees(step.showScaleDegrees!),
-      );
+    if (step.showScaleDegrees case final showDegrees?) {
+      ref
+          .read(showScaleDegreesProvider.notifier)
+          .preview(showDegrees: showDegrees);
     }
   }
 
   void _enterDemo() {
-    _snapshot = _DemoSnapshot(
-      themeMode: ref.read(appThemeModeProvider),
-      tonality: ref.read(selectedTonalityProvider),
-      showChordMemberDegrees: ref.read(exploreChordMemberDegreesProvider),
-      showScaleDegrees: ref.read(showScaleDegreesProvider),
-    );
-
     // Important: apply AFTER providers have finished building.
     unawaited(Future<void>.microtask(applyCurrentStep));
   }
 
   void _exitDemo() {
     _cancelAutoAdvance();
-    final snap = _snapshot;
-    _snapshot = null;
-    if (snap == null) return;
-
-    unawaited(
-      ref.read(appThemeModeProvider.notifier).setThemeMode(snap.themeMode),
-    );
-    unawaited(
-      ref.read(selectedTonalityProvider.notifier).setTonality(snap.tonality),
-    );
-    unawaited(
-      ref
-          .read(exploreChordMemberDegreesProvider.notifier)
-          .setShowDegrees(snap.showChordMemberDegrees),
-    );
-    unawaited(
-      ref
-          .read(showScaleDegreesProvider.notifier)
-          .setShowDegrees(snap.showScaleDegrees),
-    );
+    ref.read(appThemeModeProvider.notifier).endPreview();
+    ref.read(selectedTonalityProvider.notifier).endPreview();
+    ref.read(exploreChordMemberDegreesProvider.notifier).endPreview();
+    ref.read(showScaleDegreesProvider.notifier).endPreview();
 
     // Reset demo sequence so next session starts clean.
     ref.read(demoSequenceProvider.notifier).reset();
