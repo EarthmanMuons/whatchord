@@ -98,7 +98,7 @@ class _AudioMonitorModeControl extends StatelessWidget {
           Semantics(
             label: 'Audio monitor output',
             hint: midiAvailable
-                ? 'Choose off, internal, or MIDI out'
+                ? 'Choose internal or MIDI out'
                 : 'MIDI out disabled. $_midiUnavailableMessage',
             child: SegmentedButton<AudioMonitorMode>(
               // Styling comes from the app's segmentedButtonTheme so this toggle
