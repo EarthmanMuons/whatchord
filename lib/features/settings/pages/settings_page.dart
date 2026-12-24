@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/audio/audio.dart';
 import 'package:whatchord_app/features/demo/demo.dart';
-import 'package:whatchord_app/features/home/home.dart';
 import 'package:whatchord_app/features/key/key.dart';
 import 'package:whatchord_app/features/midi/midi.dart';
 import 'package:whatchord_app/features/theory/theory.dart';

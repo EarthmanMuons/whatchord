@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
-import 'adaptive_side_sheet.dart';
+import 'home_side_sheet.dart';
 
 /// Shows the Analysis Details modal bottom sheet for the given identity.
 Future<void> showAnalysisDetailsSheet(

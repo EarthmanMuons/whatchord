@@ -4,12 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/features/piano/piano.dart';
 
-// Android keeps the system status bar visible in landscape, leaving less
-// vertical room than iOS. These constants reclaim pixels from the chrome.
-const kAndroidLandscapeToolbarHeight = 52.0;
-const kAndroidLandscapeToolbarBottomInset = 4.0;
-
-enum HomeSizeClass { compact, medium, expanded }
+enum WindowSizeClass { compact, medium, expanded }
 
 const _compactVisibleWhiteKeyCount = 21;
 const _fullKeyboardWhiteKeyCount = PianoGeometry.fullKeyboardWhiteKeyCount;
@@ -30,29 +25,8 @@ const _mediumMiddleCLabelTextScale = 1.12;
 const _expandedMiddleCLabelTextScale = 1.2;
 
 @immutable
-class HomeSideSheetConfig {
-  final double widthFactor;
-  final double minWidth;
-  final double maxWidth;
-  final double portraitHeightFactor;
-  final double landscapeHeightFactor;
-  final double minHeight;
-  final double verticalMargin;
-
-  const HomeSideSheetConfig({
-    required this.widthFactor,
-    required this.minWidth,
-    required this.maxWidth,
-    required this.portraitHeightFactor,
-    required this.landscapeHeightFactor,
-    required this.minHeight,
-    required this.verticalMargin,
-  });
-}
-
-@immutable
-class HomeLayoutConfig {
-  final HomeSizeClass sizeClass;
+class AppLayoutConfig {
+  final WindowSizeClass sizeClass;
   final bool isLandscape;
 
   bool get tightenForStatusBar =>
@@ -81,7 +55,7 @@ class HomeLayoutConfig {
   final double whiteKeyAspectRatio;
   final int firstMidiNote;
 
-  const HomeLayoutConfig({
+  const AppLayoutConfig({
     required this.sizeClass,
     required this.isLandscape,
     required this.analysisPadding,
@@ -148,7 +122,7 @@ const double kPianoSeparatorLineHeight = 7.0;
 /// visible with its smallest top padding and room for the alternatives
 /// list, so an enlarged keyboard can never squeeze the card into the input
 /// chips below it.
-double portraitAnalysisMinContent(HomeLayoutConfig config) {
+double portraitAnalysisMinContent(AppLayoutConfig config) {
   return config.analysisPadding.vertical +
       config.analysisCardHeight +
       config.analysisTopPadMin +
@@ -156,59 +130,27 @@ double portraitAnalysisMinContent(HomeLayoutConfig config) {
       kPortraitAlternativeListReserve;
 }
 
-HomeSizeClass homeSizeClassForSize(Size size) {
+WindowSizeClass windowSizeClassForSize(Size size) {
   final shortestSide = size.shortestSide;
-  if (shortestSide >= 900) return HomeSizeClass.expanded;
-  if (shortestSide >= 600) return HomeSizeClass.medium;
-  return HomeSizeClass.compact;
+  if (shortestSide >= 900) return WindowSizeClass.expanded;
+  if (shortestSide >= 600) return WindowSizeClass.medium;
+  return WindowSizeClass.compact;
 }
 
-HomeSizeClass homeSizeClassFor(BoxConstraints constraints) {
-  return homeSizeClassForSize(constraints.biggest);
+WindowSizeClass windowSizeClassFor(BoxConstraints constraints) {
+  return windowSizeClassForSize(constraints.biggest);
 }
 
-HomeSideSheetConfig homeSideSheetConfigForSizeClass(HomeSizeClass sizeClass) {
-  return switch (sizeClass) {
-    HomeSizeClass.compact => const HomeSideSheetConfig(
-      widthFactor: 0.9,
-      minWidth: 320,
-      maxWidth: 480,
-      portraitHeightFactor: 0.92,
-      landscapeHeightFactor: 0.94,
-      minHeight: 320,
-      verticalMargin: 8,
-    ),
-    HomeSizeClass.medium => const HomeSideSheetConfig(
-      widthFactor: 0.48,
-      minWidth: 360,
-      maxWidth: 540,
-      portraitHeightFactor: 0.78,
-      landscapeHeightFactor: 0.88,
-      minHeight: 340,
-      verticalMargin: 10,
-    ),
-    HomeSizeClass.expanded => const HomeSideSheetConfig(
-      widthFactor: 0.42,
-      minWidth: 400,
-      maxWidth: 620,
-      portraitHeightFactor: 0.82,
-      landscapeHeightFactor: 0.9,
-      minHeight: 360,
-      verticalMargin: 12,
-    ),
-  };
-}
-
-HomeLayoutConfig resolveHomeLayoutConfig(BoxConstraints constraints) {
+AppLayoutConfig resolveAppLayoutConfig(BoxConstraints constraints) {
   final isLandscape = constraints.maxWidth > constraints.maxHeight;
-  final sizeClass = homeSizeClassFor(constraints);
+  final sizeClass = windowSizeClassFor(constraints);
   final base = switch ((isLandscape, sizeClass)) {
-    (false, HomeSizeClass.compact) => portraitCompactLayoutConfig,
-    (false, HomeSizeClass.medium) => portraitMediumLayoutConfig,
-    (false, HomeSizeClass.expanded) => portraitExpandedLayoutConfig,
-    (true, HomeSizeClass.compact) => landscapeCompactLayoutConfig,
-    (true, HomeSizeClass.medium) => landscapeMediumLayoutConfig,
-    (true, HomeSizeClass.expanded) => landscapeExpandedLayoutConfig,
+    (false, WindowSizeClass.compact) => portraitCompactLayoutConfig,
+    (false, WindowSizeClass.medium) => portraitMediumLayoutConfig,
+    (false, WindowSizeClass.expanded) => portraitExpandedLayoutConfig,
+    (true, WindowSizeClass.compact) => landscapeCompactLayoutConfig,
+    (true, WindowSizeClass.medium) => landscapeMediumLayoutConfig,
+    (true, WindowSizeClass.expanded) => landscapeExpandedLayoutConfig,
   };
 
   final whiteKeyCount = _resolveVisibleWhiteKeyCount(
@@ -219,7 +161,7 @@ HomeLayoutConfig resolveHomeLayoutConfig(BoxConstraints constraints) {
 
   if (base.whiteKeyCount == whiteKeyCount) return base;
 
-  return HomeLayoutConfig(
+  return AppLayoutConfig(
     sizeClass: base.sizeClass,
     isLandscape: base.isLandscape,
     analysisPadding: base.analysisPadding,
@@ -247,10 +189,10 @@ HomeLayoutConfig resolveHomeLayoutConfig(BoxConstraints constraints) {
 int _resolveVisibleWhiteKeyCount({
   required BoxConstraints constraints,
   required bool isLandscape,
-  required HomeSizeClass sizeClass,
+  required WindowSizeClass sizeClass,
 }) {
   if (isLandscape) return _fullKeyboardWhiteKeyCount;
-  if (sizeClass == HomeSizeClass.compact) return _compactVisibleWhiteKeyCount;
+  if (sizeClass == WindowSizeClass.compact) return _compactVisibleWhiteKeyCount;
 
   return PianoGeometry.visibleWhiteKeyCountForViewport(
     viewportWidth: constraints.maxWidth,
@@ -260,8 +202,8 @@ int _resolveVisibleWhiteKeyCount({
   );
 }
 
-const portraitCompactLayoutConfig = HomeLayoutConfig(
-  sizeClass: HomeSizeClass.compact,
+const portraitCompactLayoutConfig = AppLayoutConfig(
+  sizeClass: WindowSizeClass.compact,
   isLandscape: false,
   analysisPadding: EdgeInsets.fromLTRB(16, 16, 16, 16),
   chordCardMaxWidth: 520,
@@ -284,8 +226,8 @@ const portraitCompactLayoutConfig = HomeLayoutConfig(
   firstMidiNote: 48, // C3
 );
 
-const portraitMediumLayoutConfig = HomeLayoutConfig(
-  sizeClass: HomeSizeClass.medium,
+const portraitMediumLayoutConfig = AppLayoutConfig(
+  sizeClass: WindowSizeClass.medium,
   isLandscape: false,
   analysisPadding: EdgeInsets.fromLTRB(24, 20, 24, 20),
   chordCardMaxWidth: 680,
@@ -308,8 +250,8 @@ const portraitMediumLayoutConfig = HomeLayoutConfig(
   firstMidiNote: 48, // C3
 );
 
-const portraitExpandedLayoutConfig = HomeLayoutConfig(
-  sizeClass: HomeSizeClass.expanded,
+const portraitExpandedLayoutConfig = AppLayoutConfig(
+  sizeClass: WindowSizeClass.expanded,
   isLandscape: false,
   analysisPadding: EdgeInsets.fromLTRB(32, 24, 32, 24),
   chordCardMaxWidth: 860,
@@ -332,8 +274,8 @@ const portraitExpandedLayoutConfig = HomeLayoutConfig(
   firstMidiNote: 48, // C3
 );
 
-const landscapeCompactLayoutConfig = HomeLayoutConfig(
-  sizeClass: HomeSizeClass.compact,
+const landscapeCompactLayoutConfig = AppLayoutConfig(
+  sizeClass: WindowSizeClass.compact,
   isLandscape: true,
   analysisPadding: EdgeInsets.fromLTRB(16, 8, 8, 8),
   chordCardMaxWidth: 520,
@@ -357,8 +299,8 @@ const landscapeCompactLayoutConfig = HomeLayoutConfig(
   firstMidiNote: _keyboardLowestMidiNote,
 );
 
-const landscapeMediumLayoutConfig = HomeLayoutConfig(
-  sizeClass: HomeSizeClass.medium,
+const landscapeMediumLayoutConfig = AppLayoutConfig(
+  sizeClass: WindowSizeClass.medium,
   isLandscape: true,
   analysisPadding: EdgeInsets.fromLTRB(24, 12, 12, 12),
   chordCardMaxWidth: 680,
@@ -381,8 +323,8 @@ const landscapeMediumLayoutConfig = HomeLayoutConfig(
   firstMidiNote: _keyboardLowestMidiNote,
 );
 
-const landscapeExpandedLayoutConfig = HomeLayoutConfig(
-  sizeClass: HomeSizeClass.expanded,
+const landscapeExpandedLayoutConfig = AppLayoutConfig(
+  sizeClass: WindowSizeClass.expanded,
   isLandscape: true,
   analysisPadding: EdgeInsets.fromLTRB(32, 16, 16, 16),
   chordCardMaxWidth: 860,

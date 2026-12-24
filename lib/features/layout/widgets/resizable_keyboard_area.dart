@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:whatchord_app/features/input/input.dart';
 import 'package:whatchord_app/features/piano/piano.dart';
 
-import '../models/home_layout_config.dart';
+import '../models/app_layout_config.dart';
 
 /// Keyboard region shared by Home, Explore Chords, and Explore Scales. Renders
 /// the keyboard sized from the user's [PianoViewSettings] plus the drag-to-resize
@@ -35,7 +35,7 @@ class ResizableKeyboardArea extends ConsumerWidget {
     this.overlay,
   });
 
-  final HomeLayoutConfig config;
+  final AppLayoutConfig config;
 
   /// Ceiling for the keyboard's own height; see [maxKeyboardHeightForLayout].
   final double maxKeyboardHeight;

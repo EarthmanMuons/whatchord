@@ -7,7 +7,7 @@ import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/chords/chords.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
-import 'adaptive_side_sheet.dart';
+import 'home_side_sheet.dart';
 
 class ChordRankingDetailsSnapshot {
   ChordRankingDetailsSnapshot._({

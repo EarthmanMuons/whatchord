@@ -1,15 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/core/core.dart';
-import 'package:whatchord_app/features/home/home.dart';
 import 'package:whatchord_app/features/input/input.dart';
+import 'package:whatchord_app/features/layout/layout.dart';
 import 'package:whatchord_app/features/midi/midi.dart';
 import 'package:whatchord_app/features/settings/settings.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
@@ -41,7 +40,7 @@ class KeyPage extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final mq = MediaQuery.of(context);
-        final config = resolveHomeLayoutConfig(constraints);
+        final config = resolveAppLayoutConfig(constraints);
         final isLandscape = config.isLandscape;
 
         final toolbarHeight = config.tightenForStatusBar
@@ -378,7 +377,7 @@ class _KeyTopBar extends ConsumerWidget {
     );
     // Same gating as the home title's demo gestures: long-pressing the title
     // toggles the screenshot seed for reproducible emulator captures.
-    if (kDebugMode || kProfileMode || AppBarTitle.kForceDemoSupport) {
+    if (demoGesturesEnabled) {
       title = GestureDetector(
         behavior: HitTestBehavior.translucent,
         onLongPress: () {

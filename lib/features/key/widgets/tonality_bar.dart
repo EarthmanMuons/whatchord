@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:whatchord_app/features/key/key.dart';
 import 'package:whatchord_app/features/settings/settings.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
+
+import '../pages/key_page.dart';
+import '../providers/inferred_key_notifier.dart';
+import '../providers/key_mode_notifier.dart';
 
 class TonalityBar extends ConsumerWidget {
   const TonalityBar({
