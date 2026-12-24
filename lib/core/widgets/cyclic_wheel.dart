@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'motion.dart';
+
 /// A horizontally scrubbable, infinitely cyclic picker. The selected value sits
 /// centered with faded neighbors; tapping a neighbor or scrubbing selects it.
 class CyclicWheel<T> extends StatefulWidget {
@@ -79,13 +81,7 @@ class _CyclicWheelState<T> extends State<CyclicWheel<T>> {
     _currentPage = targetPage;
     if (_controller?.hasClients != true) return;
 
-    unawaited(
-      _controller!.animateToPage(
-        targetPage,
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutCubic,
-      ),
-    );
+    _moveToPage(targetPage);
   }
 
   @override
@@ -173,6 +169,20 @@ class _CyclicWheelState<T> extends State<CyclicWheel<T>> {
     );
   }
 
+  void _moveToPage(int page) {
+    if (Motion.of(context).reduced) {
+      _controller!.jumpToPage(page);
+      return;
+    }
+    unawaited(
+      _controller!.animateToPage(
+        page,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+      ),
+    );
+  }
+
   void _handlePageChanged(int page) {
     _currentPage = page;
     final value = _valueForPage(page);
@@ -185,13 +195,7 @@ class _CyclicWheelState<T> extends State<CyclicWheel<T>> {
     final targetPage = _nearestPageForValue(value);
     _currentPage = targetPage;
     if (controller?.hasClients == true) {
-      unawaited(
-        controller!.animateToPage(
-          targetPage,
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-        ),
-      );
+      _moveToPage(targetPage);
     }
     if (value != widget.value) widget.onChanged(value);
   }

@@ -210,12 +210,10 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
     target = target.clamp(position.minScrollExtent, position.maxScrollExtent);
     if ((target - current).abs() < 0.5) return;
 
-    unawaited(
-      _scrollController.animateTo(
-        target,
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-      ),
+    Motion.of(context).scrollTo(
+      _scrollController,
+      target,
+      duration: const Duration(milliseconds: 220),
     );
   }
 

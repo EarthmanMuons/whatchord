@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/demo/demo.dart';
 import 'package:whatchord_app/features/input/input.dart';
 import 'package:whatchord_app/features/links/links.dart';
@@ -474,7 +475,7 @@ class _LookupOverlay extends StatelessWidget {
       ignoring: !active,
       child: AnimatedSlide(
         offset: active ? Offset.zero : const Offset(0, -1),
-        duration: const Duration(milliseconds: 260),
+        duration: Motion.of(context).travel(const Duration(milliseconds: 260)),
         curve: Curves.easeOutCubic,
         child: const LookupPad(),
       ),
