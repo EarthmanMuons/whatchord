@@ -7,7 +7,7 @@ import 'package:whatchord_app/features/audio/services/audio_monitor_engine.dart'
 import 'package:whatchord_app/features/audio/services/soundfont_synth_isolate.dart';
 
 class _FakeSynth implements SoundFontSynthIsolateClient {
-  int noteOffAlls = 0;
+  int silences = 0;
 
   @override
   Future<void> setVolume(double volume) async {}
@@ -19,7 +19,10 @@ class _FakeSynth implements SoundFontSynthIsolateClient {
   Future<void> noteOff(int midiNote) async {}
 
   @override
-  Future<void> noteOffAll() async => noteOffAlls++;
+  Future<void> noteOffAll() async {}
+
+  @override
+  Future<void> silence() async => silences++;
 
   @override
   Future<Int16List> renderFrames(int frameCount) async => Int16List(frameCount);
@@ -102,7 +105,7 @@ void main() {
 
   test('silences notes when interrupted and resumes when advised to', () async {
     await interruption('began');
-    expect(synth.noteOffAlls, 1);
+    expect(synth.silences, 1);
 
     feeds = 0;
     await interruption('endedShouldResume');

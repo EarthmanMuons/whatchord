@@ -80,6 +80,10 @@ class SoundFontSynthIsolateClient {
     _sendWithoutResponse(<String, Object>{'command': 'noteOffAll'});
   }
 
+  Future<void> silence() async {
+    _sendWithoutResponse(<String, Object>{'command': 'silence'});
+  }
+
   Future<Int16List> renderFrames(int frameCount) async {
     final response = await _request(<String, Object>{
       'command': 'render',
@@ -191,6 +195,9 @@ void _soundFontSynthIsolateMain(_SoundFontSynthInit init) {
           break;
         case 'noteOffAll':
           synth.noteOffAll();
+          break;
+        case 'silence':
+          synth.silence();
           break;
         case 'render':
           final bytes = synth.renderFrames(message['frameCount'] as int);
