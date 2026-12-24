@@ -18,6 +18,7 @@ class TonalityBar extends ConsumerWidget {
     this.keyTextScaleMultiplier = 1.0,
     this.scaleDegreesTextScaleMultiplier = 1.0,
     this.onScaleDegreesTap,
+    this.scaleDegreesKey,
     this.scaleDegreeAnalysis,
     this.useDetectedScaleDegrees = true,
   });
@@ -27,6 +28,9 @@ class TonalityBar extends ConsumerWidget {
   final double keyTextScaleMultiplier;
   final double scaleDegreesTextScaleMultiplier;
   final VoidCallback? onScaleDegreesTap;
+
+  /// Locates the scale-degree strip within the bar.
+  final Key? scaleDegreesKey;
 
   /// Scale degrees to render when [useDetectedScaleDegrees] is false; the
   /// Explore pages pass their example chord's analysis instead of the live
@@ -50,6 +54,7 @@ class TonalityBar extends ConsumerWidget {
           ? ref.watch(detectedScaleDegreeAnalysisProvider)
           : scaleDegreeAnalysis,
       onScaleDegreesTap: onScaleDegreesTap,
+      scaleDegreesKey: scaleDegreesKey,
       autoKey: autoKey,
       autoKeyTonality: inferred.displayKey?.tonality,
       autoKeyDimmed: inferred.displayKey != null && !inferred.emphasized,

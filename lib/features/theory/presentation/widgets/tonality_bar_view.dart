@@ -25,6 +25,7 @@ class TonalityBarView extends ConsumerWidget {
     required this.scaleDegreeAnalysis,
     required this.onOpenPicker,
     this.onScaleDegreesTap,
+    this.scaleDegreesKey,
     this.horizontalInset = 16,
     this.keyTextScaleMultiplier = 1.0,
     this.scaleDegreesTextScaleMultiplier = 1.0,
@@ -39,6 +40,7 @@ class TonalityBarView extends ConsumerWidget {
   final ScaleDegreeAnalysis? scaleDegreeAnalysis;
   final VoidCallback onOpenPicker;
   final VoidCallback? onScaleDegreesTap;
+  final Key? scaleDegreesKey;
   final double horizontalInset;
   final double keyTextScaleMultiplier;
   final double scaleDegreesTextScaleMultiplier;
@@ -168,6 +170,7 @@ class TonalityBarView extends ConsumerWidget {
                   child: Builder(
                     builder: (context) {
                       final scaleDegrees = ScaleDegrees(
+                        key: scaleDegreesKey,
                         current: scaleDegreeAnalysis,
                         mode: tonality.mode,
                         tonalityDisplayName: tonalitySemanticLabel(

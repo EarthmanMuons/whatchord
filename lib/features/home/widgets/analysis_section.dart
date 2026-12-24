@@ -75,37 +75,17 @@ class AnalysisSection extends ConsumerWidget {
 
           // Tunables
           final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-          final cardH = config.analysisCardHeight;
-          final listGap = config.analysisListGap;
           final laneH = constraints.maxHeight;
-          final baseTopPad = clampDouble(
-            config.analysisTopPadMax - (textScale - 1.0) * 28.0,
-            config.analysisTopPadMin,
-            config.analysisTopPadMax,
+          final lane = resolvePortraitAnalysisLane(
+            config: config,
+            laneHeight: laneH,
+            textScale: textScale,
           );
-          // As the keyboard grows the lane shrinks; spend the top padding first
-          // (raising the card) so the alternative list keeps its
-          // reserved room,
-          // rather than covering the list while the card sits at its default
-          // position. Once the padding bottoms out, the list yields.
-          final topPad = isLandscape
-              ? 0.0
-              : clampDouble(
-                  laneH - cardH - listGap - kPortraitAlternativeListReserve,
-                  config.analysisTopPadMin,
-                  baseTopPad,
-                );
           final cardMaxH = clampDouble(
             config.analysisCardMaxHeight,
             0.0,
             laneH,
           );
-          final listMaxH = clampDouble(
-            laneH - topPad - cardH - listGap,
-            0.0,
-            laneH,
-          );
-
           return SizedBox.expand(
             child: isLandscape
                 ? Center(
@@ -120,7 +100,7 @@ class AnalysisSection extends ConsumerWidget {
                 : Align(
                     alignment: Alignment.topCenter,
                     child: Padding(
-                      padding: EdgeInsets.only(top: topPad),
+                      padding: EdgeInsets.only(top: lane.topPad),
                       child: SizedBox(
                         width: cardW,
                         child: Column(
@@ -128,15 +108,15 @@ class AnalysisSection extends ConsumerWidget {
                           children: [
                             SizedBox(
                               width: cardW,
-                              height: cardH,
+                              height: lane.cardHeight,
                               child: identityCard(fillCard: true),
                             ),
 
                             if (!isLandscape) ...[
-                              SizedBox(height: listGap),
+                              SizedBox(height: config.analysisListGap),
                               ConstrainedBox(
                                 constraints: BoxConstraints(
-                                  maxHeight: listMaxH,
+                                  maxHeight: lane.listMaxHeight,
                                 ),
                                 child: KeyedSubtree(
                                   key: tourKeys.alternatives,

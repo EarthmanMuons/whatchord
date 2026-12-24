@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/features/chords/chords.dart';
+import 'package:whatchord_app/features/layout/layout.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import 'analysis_details_sheet.dart';
@@ -78,7 +79,6 @@ class IdentityCard extends ConsumerWidget {
       letterSpacing: -1.0,
     );
 
-    const minCardHeight = 132.0;
     const padding = EdgeInsets.symmetric(horizontal: 20);
 
     Widget identityBody(IdentityDisplay v) {
@@ -365,7 +365,7 @@ class IdentityCard extends ConsumerWidget {
             : () => showAnalysisDetailsSheet(context, identity: display),
         borderRadius: cardBorderRadius,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: minCardHeight),
+          constraints: const BoxConstraints(minHeight: kMinIdentityCardHeight),
           child: Padding(
             padding: padding,
             child: fill
