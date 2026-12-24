@@ -358,7 +358,10 @@ class _ScaleExplorerPageState extends ConsumerState<ScaleExplorerPage> {
     final effectiveView = supportsChordHarmony || _view != _ScaleView.chords
         ? _view
         : _ScaleView.scales;
-    final viewControl = Row(
+    // Narrow landscape columns cannot fit both controls on one line.
+    final viewControl = Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Semantics(
           label: 'Scale explorer view',
@@ -390,7 +393,6 @@ class _ScaleExplorerPageState extends ConsumerState<ScaleExplorerPage> {
                 setState(() => _view = selection.first),
           ),
         ),
-        const Spacer(),
         if (effectiveView == _ScaleView.chords && harmony != null)
           _SeventhsToggle(
             showSevenths: _showSevenths,
