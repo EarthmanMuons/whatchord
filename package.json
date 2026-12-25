@@ -18,7 +18,7 @@
     "stylelint-config-recess-order": "7.10.2",
     "stylelint-config-standard": "41.1.0",
     "typescript": "6.0.3",
-    "wrangler": "^4.174.0"
+    "wrangler": "^4.176.0"
   },
   "allowScripts": {
     "esbuild@0.28.1": true,
