@@ -30,6 +30,20 @@ title: "Settings and Symbols"
 
 ## Main Screen
 
+<figure class="app-figure app-figure-phone">
+  <img src="/images/app/main-screen.webp" alt="The WhatChord main screen naming a B half-diminished seventh chord, with numbered markers on nine parts of the screen" width="393" height="700" loading="lazy" />
+</figure>
+
+1. [Chord card](#chord-card)
+2. [Alternatives](#alternatives)
+3. [Sustain pedal](#notes-and-pedal)
+4. [Notes you are playing](#notes-and-pedal)
+5. [Note pad](#notes-and-pedal)
+6. [Key](#key-bar)
+7. [Scale degrees](#key-bar)
+8. [Connection](#connection-icon)
+9. [Keyboard](#on-screen-keyboard)
+
 ### Chord Card
 
 The card names what you are playing. The small line below the name says what
@@ -51,27 +65,42 @@ appears with the upper chord written over the lower one.
 
 ### Notes and Pedal
 
-<table class="article-table"><thead><tr><th scope="col">What you see</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>Note with a thin outline</td><td>You are holding the key down.</td></tr><tr><td>Note with a heavier outline</td><td>You have let go, and the sustain pedal is holding the note.</td></tr><tr><td><strong>Ped.</strong></td><td>The sustain pedal. It stands out more while the pedal is down. Tap it to hold or release the pedal on screen, which adds an outline around it.</td></tr><tr><td>Search icon</td><td>Opens the note pad, so you can enter notes by hand. Tap it again to go back to the keyboard.</td></tr></tbody></table>
+<table class="article-table"><thead><tr><th scope="col">What you see</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><img class="app-icon" src="/images/app/note-held.webp" alt="" width="43" height="48" /><br />Note with a thin outline</td><td>You are holding the key down.</td></tr><tr><td><img class="app-icon" src="/images/app/note-sustained.webp" alt="" width="43" height="48" /><br />Note with a heavier outline</td><td>You have let go, and the sustain pedal is holding the note.</td></tr><tr><td><img class="app-icon" src="/images/app/pedal-up.webp" alt="" width="47" height="47" /><img class="app-icon" src="/images/app/pedal-down.webp" alt="" width="48" height="48" /><br /><strong>Ped.</strong></td><td>The sustain pedal. It stands out more while the pedal is down. Tap it to hold or release the pedal on screen, which adds an outline around it.</td></tr><tr><td><img class="app-icon" src="/images/app/search.webp" alt="" width="48" height="48" /><br />Search icon</td><td>Opens the note pad, so you can enter notes by hand. Tap it again to go back to the keyboard.</td></tr></tbody></table>
 
 ### Key Bar
 
 The bar above the keyboard shows the current key on the left and the scale
 degrees on the right.
 
-<table class="article-table"><thead><tr><th scope="col">What you see</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>Key icon</td><td>You chose the key. Tap to change it.</td></tr><tr><td>Key icon with an <strong>A</strong></td><td>Auto is on, and WhatChord follows the key as you play.</td></tr><tr><td>Faded key name</td><td>Auto is less sure than it was, usually because you have not played for a while.</td></tr><tr><td>Group icon</td><td>Ensemble mode is on. Tap to open the Playing Mode setting.</td></tr><tr><td>Highlighted Roman numeral</td><td>The scale degree of the current chord. Nothing is highlighted when the chord does not fit the key.</td></tr></tbody></table>
+<table class="article-table"><thead><tr><th scope="col">What you see</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><img class="app-icon" src="/images/app/key-manual.webp" alt="" width="103" height="48" /><br />Key icon</td><td>You chose the key. Tap to change it.</td></tr><tr><td><img class="app-icon" src="/images/app/key-auto.webp" alt="" width="107" height="48" /><br />Key icon with an <strong>A</strong></td><td>Auto is on, and WhatChord follows the key as you play.</td></tr><tr><td><img class="app-icon" src="/images/app/key-faded.webp" alt="" width="107" height="48" /><br />Faded key name</td><td>Auto is less sure than it was, usually because you have not played for a while.</td></tr><tr><td><img class="app-icon" src="/images/app/key-ensemble.webp" alt="" width="32" height="32" /><br />Group icon</td><td>Ensemble mode is on. Tap to open the Playing Mode setting.</td></tr><tr><td>Highlighted Roman numeral</td><td>The scale degree of the current chord. Nothing is highlighted when the chord does not fit the key.</td></tr></tbody></table>
 
 Tap the Roman numerals to open Explore Scales. The
 [Scale Degree Guide](scale-degrees.html) explains what they mean.
 
 ### Connection Icon
 
-<table class="article-table"><thead><tr><th scope="col">What you see</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>Bluetooth, USB, or Wi-Fi icon</td><td>Connected, and how.</td></tr><tr><td>Spinner</td><td>Connecting or reconnecting.</td></tr><tr><td>Crossed-out Bluetooth icon</td><td>Not connected.</td></tr><tr><td>Crossed-out Bluetooth icon with an exclamation mark</td><td>Something needs attention. Tap for details.</td></tr></tbody></table>
+<table class="article-table"><thead><tr><th scope="col">What you see</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><img class="app-icon" src="/images/app/midi-bluetooth.webp" alt="" width="48" height="48" /><img class="app-icon" src="/images/app/midi-usb.webp" alt="" width="48" height="48" /><img class="app-icon" src="/images/app/midi-wifi.webp" alt="" width="48" height="48" /><br />Bluetooth, USB, or Wi-Fi icon</td><td>Connected, and how.</td></tr><tr><td><img class="app-icon" src="/images/app/midi-connecting.webp" alt="" width="48" height="48" /><br />Spinner</td><td>Connecting or reconnecting.</td></tr><tr><td><img class="app-icon" src="/images/app/midi-off.webp" alt="" width="48" height="48" /><br />Crossed-out Bluetooth icon</td><td>Not connected.</td></tr><tr><td><img class="app-icon" src="/images/app/midi-attention.webp" alt="" width="48" height="48" /><br />Crossed-out Bluetooth icon with an exclamation mark</td><td>Something needs attention. Tap for details.</td></tr></tbody></table>
 
 Tap the icon to open MIDI Settings. While a keyboard is connected, WhatChord
 keeps your device awake. After two minutes without playing or touching the
 screen, the app turns black. Play a note or tap the screen to bring it back.
 
 ## On-Screen Keyboard
+
+<figure class="app-figure">
+  <img src="/images/app/keyboard-rootless.webp" alt="Piano keyboard with four colored keys and an outlined middle C" width="393" height="131" loading="lazy" />
+  <figcaption>A rootless Cmaj9 in Ensemble mode: four sounding notes, with the implied root outlined.</figcaption>
+</figure>
+
+<figure class="app-figure">
+  <img src="/images/app/keyboard-chord.webp" alt="Piano keyboard with two colored keys and one gray key" width="393" height="131" loading="lazy" />
+  <figcaption>Explore Chords showing C major while you play C, E, and A. The A is gray because it is not in the chord.</figcaption>
+</figure>
+
+<figure class="app-figure">
+  <img src="/images/app/keyboard-scale.webp" alt="Piano keyboard with dots on the white keys and a triangle on each C" width="393" height="131" loading="lazy" />
+  <figcaption>Explore Scales showing C major.</figcaption>
+</figure>
 
 <table class="article-table"><thead><tr><th scope="col">What you see</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><strong>C</strong></td><td>Middle C.</td></tr><tr><td>Colored key</td><td>A sounding note.</td></tr><tr><td>Outlined, unfilled key</td><td>The implied root of a rootless chord. You are not playing it.</td></tr><tr><td>Gray key, in Explore Chords</td><td>A note you are playing that is not in the chord on screen.</td></tr><tr><td>Dots, in Explore Scales</td><td>Notes in the scale.</td></tr><tr><td>Triangle, in Explore Scales</td><td>The tonic, the note the scale is named after.</td></tr><tr><td>Arrow at the edge</td><td>A note is sounding out of view. Tap to scroll to it.</td></tr></tbody></table>
 
@@ -85,6 +114,11 @@ them for both options in a menu.
 This page ranks the readings WhatChord considered and explains the order. To
 open it, tap the names listed below the chord card on the main screen. When
 there are no close alternatives, tap the small numbered-list icon there instead.
+
+<figure class="app-figure app-figure-phone">
+  <img src="/images/app/why-this-chord.webp" alt="The Why This Chord? page, ranking Bm7(♭5) as chosen, Dm6/B as possible, and Dm/B as unlikely" width="393" height="573" loading="lazy" />
+  <figcaption>Three readings of the notes B-D-F-A.</figcaption>
+</figure>
 
 <table class="article-table"><thead><tr><th scope="col">Label</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><strong>Chosen</strong></td><td>The name shown on the card.</td></tr><tr><td><strong>Possible</strong></td><td>A close alternative that could also be right.</td></tr><tr><td><strong>Unlikely</strong></td><td>A reading that fits the notes less well.</td></tr></tbody></table>
 
@@ -103,6 +137,11 @@ In Auto, the wheel shows how likely each key is. Major keys are on the outside,
 and minor keys, in lowercase, are on the inside. A stronger color means more
 likely, and the ring marks the detected key. Tap a segment to see its
 percentage. Shorter screens show a strip instead of the wheel.
+
+<figure class="app-figure app-figure-phone">
+  <img src="/images/app/key-wheel.webp" alt="The key wheel with G major ringed and strongly colored, and C major and D major lightly colored" width="285" height="285" loading="lazy" />
+  <figcaption>G major is detected. C major and D major are the next most likely.</figcaption>
+</figure>
 
 **Recent chords** lists what the detector has heard. **Reset** makes it forget
 everything and start listening again.

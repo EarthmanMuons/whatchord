@@ -1,0 +1,379 @@
+// Renders the website's app images from the real widgets. Run it through
+// `mise run site:images`: `flutter test` would draw system-font text as boxes.
+import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:whatchord_app/core/core.dart';
+import 'package:whatchord_app/features/demo/demo.dart';
+import 'package:whatchord_app/features/home/home.dart';
+import 'package:whatchord_app/features/input/widgets/input_display/input_note_chip.dart';
+import 'package:whatchord_app/features/input/widgets/input_display/pedal_indicator.dart';
+import 'package:whatchord_app/features/key/key.dart';
+import 'package:whatchord_app/features/midi/midi.dart';
+import 'package:whatchord_app/features/midi/models/midi_device.dart';
+import 'package:whatchord_app/features/midi/models/midi_message.dart';
+import 'package:whatchord_app/features/midi/providers/bluetooth_permission_service_provider.dart';
+import 'package:whatchord_app/features/midi/providers/midi_ble_service_provider.dart';
+import 'package:whatchord_app/features/piano/piano.dart';
+import 'package:whatchord_app/features/scales/scales.dart';
+import 'package:whatchord_app/features/theory/theory.dart';
+
+import '../../../test/midi/fake_midi_ble_service.dart';
+
+const _outDir = String.fromEnvironment('OUT');
+const _pixelRatio = 3.0;
+const _phone = Size(393, 700);
+
+void main() {
+  testWidgets('main screen', (tester) async {
+    final app = await _App.start(tester);
+    await app.show(const HomePage());
+    await app.play([59, 62, 65, 69]);
+
+    final keys = app.container.read(demoTourKeysProvider);
+    await app.capture(
+      'main-screen',
+      find.byType(HomePage),
+      // Numbered in the order the article describes them.
+      badges: [
+        (find.byKey(keys.chordCard), Alignment.topLeft),
+        (find.byKey(keys.alternatives), Alignment.centerLeft),
+        (find.byType(PedalIndicator), Alignment.topCenter),
+        (find.byType(InputNoteChip).last, Alignment.topRight),
+        (find.byKey(keys.lookupButton), Alignment.topRight),
+        (find.byType(FilledButton), Alignment.topRight),
+        (find.byKey(keys.scaleDegrees), Alignment.topLeft),
+        (find.byKey(keys.midiIcon), Alignment.bottomLeft),
+        (find.byType(ScrollablePianoKeyboard), Alignment.centerLeft),
+      ],
+    );
+    await app.capture('search', find.byKey(keys.lookupButton), radius: 10);
+    await app.capture('pedal-up', find.byType(PedalIndicator), radius: 10);
+    await app.capture(
+      'note-held',
+      find.byType(InputNoteChip).first,
+      margin: 5,
+      radius: 10,
+    );
+
+    app.pedal(down: true);
+    await app.release([59, 62, 65, 69]);
+    await app.capture('pedal-down', find.byType(PedalIndicator), radius: 10);
+    await app.capture(
+      'note-sustained',
+      find.byType(InputNoteChip).first,
+      margin: 5,
+      radius: 10,
+    );
+    await app.close();
+  });
+
+  testWidgets('alternatives sheet', (tester) async {
+    final app = await _App.start(tester);
+    await app.show(const HomePage());
+    await app.play([59, 62, 65, 69]);
+    await tester.tap(
+      find.byKey(app.container.read(demoTourKeysProvider).alternatives),
+    );
+    await app.settle();
+    await app.capture('why-this-chord', find.byType(BottomSheet), radius: 28);
+    await app.close();
+  });
+
+  testWidgets('rootless chord', (tester) async {
+    final app = await _App.start(tester);
+    unawaited(
+      app.container
+          .read(playingContextProvider.notifier)
+          .setContext(PlayingContext.ensemble),
+    );
+    await app.show(const HomePage());
+    await app.play([64, 67, 71, 74]);
+    await app.capture(
+      'key-ensemble',
+      find.byTooltip('Ensemble mode'),
+      radius: 8,
+    );
+    await app.capture(
+      'keyboard-rootless',
+      find.byType(ScrollablePianoKeyboard),
+    );
+    await app.close();
+  });
+
+  testWidgets('chord builder keyboard', (tester) async {
+    final app = await _App.start(tester);
+    await app.show(const HomePage());
+    await app.play([60, 64, 67]);
+    await tester.tap(
+      find.byKey(app.container.read(demoTourKeysProvider).chordCard),
+    );
+    await app.settle();
+    await app.release([60, 64, 67]);
+    await app.play([60, 64, 69]);
+    await app.capture('keyboard-chord', find.byType(ScrollablePianoKeyboard));
+    await app.close();
+  });
+
+  testWidgets('scale keyboard', (tester) async {
+    final app = await _App.start(tester);
+    await app.show(const ScaleExplorerPage());
+    await app.capture('keyboard-scale', find.byType(ScrollablePianoKeyboard));
+    await app.close();
+  });
+
+  testWidgets('key detection', (tester) async {
+    final app = await _App.start(tester);
+    await app.show(const KeyPage());
+    app.container.read(keyScreenshotSeedProvider.notifier).toggle();
+    await app.settle();
+    await app.capture('key-wheel', find.byType(KeyPosteriorWheel), radius: 999);
+    await app.close();
+  });
+
+  const tonality = Tonality(Tonic.g, TonalityMode.major);
+  for (final (name, auto, dimmed) in [
+    ('key-manual', false, false),
+    ('key-auto', true, false),
+    ('key-faded', true, true),
+  ]) {
+    testWidgets(name, (tester) async {
+      final app = await _App.start(tester);
+      await app.show(
+        TonalityBarView(
+          height: kToolbarHeight,
+          tonality: tonality,
+          autoKey: auto,
+          autoKeyTonality: tonality,
+          autoKeyDimmed: dimmed,
+          scaleDegreeAnalysis: null,
+          onOpenPicker: () {},
+        ),
+      );
+      await app.capture(name, find.byType(FilledButton), radius: 24);
+      await app.close();
+    });
+  }
+
+  for (final (name, phase, transport) in [
+    ('midi-bluetooth', MidiConnectionPhase.connected, MidiTransportType.ble),
+    ('midi-usb', MidiConnectionPhase.connected, MidiTransportType.usb),
+    ('midi-wifi', MidiConnectionPhase.connected, MidiTransportType.network),
+    ('midi-connecting', MidiConnectionPhase.connecting, null),
+    ('midi-off', MidiConnectionPhase.idle, null),
+    ('midi-attention', MidiConnectionPhase.error, null),
+  ]) {
+    testWidgets(name, (tester) async {
+      final app = await _App.start(
+        tester,
+        status: MidiConnectionStatus(
+          phase: phase,
+          title: name,
+          deviceTransport: transport,
+        ),
+      );
+      await app.show(const Center(child: MidiStatusIcon()));
+      await app.capture(name, find.byType(MidiStatusIcon), radius: 24);
+      await app.close();
+    });
+  }
+}
+
+/// The app at a phone size in the light theme, played through a fake keyboard.
+class _App {
+  _App._(this.tester, this.container, this._midi);
+
+  final WidgetTester tester;
+  final ProviderContainer container;
+  final FakeMidiBleService _midi;
+  final _boundary = GlobalKey();
+
+  static Future<_App> start(
+    WidgetTester tester, {
+    MidiConnectionStatus? status,
+  }) async {
+    debugDisableShadows = false;
+    silenceDebugPrint();
+    tester.view
+      ..devicePixelRatio = _pixelRatio
+      ..physicalSize = _phone * _pixelRatio;
+    addTearDown(tester.view.reset);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('wakelock_plus_macos'),
+      (_) async => null,
+    );
+
+    // ignore: invalid_use_of_visible_for_testing_member
+    SharedPreferences.setMockInitialValues({'onboarding.hasSeenTour': true});
+    final midi = FakeMidiBleService();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(
+          await SharedPreferences.getInstance(),
+        ),
+        midiBleServiceProvider.overrideWithValue(midi),
+        bluetoothPermissionServiceProvider.overrideWithValue(
+          const FakeBluetoothPermissionService(),
+        ),
+        if (status != null)
+          midiConnectionStatusProvider.overrideWithValue(status),
+      ],
+    );
+    final app = _App._(tester, container, midi);
+    if (status == null) {
+      unawaited(connectInstrument(container, midi));
+      await app.settle();
+    }
+    return app;
+  }
+
+  Future<void> show(Widget page) async {
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: RepaintBoundary(
+          key: _boundary,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildAppTheme(
+              palette: AppPalette.blue,
+              brightness: Brightness.light,
+            ),
+            builder: (_, child) => MotionScope(child: child!),
+            home: Material(child: page),
+          ),
+        ),
+      ),
+    );
+    await settle();
+  }
+
+  Future<void> play(List<int> notes) => _notes(MidiMessageType.noteOn, notes);
+
+  Future<void> release(List<int> notes) =>
+      _notes(MidiMessageType.noteOff, notes);
+
+  Future<void> _notes(MidiMessageType type, List<int> notes) async {
+    for (final note in notes) {
+      _midi.emitMessage(
+        MidiMessage(
+          type: type,
+          channel: 0,
+          note: note,
+          velocity: type == MidiMessageType.noteOn ? 80 : 0,
+        ),
+      );
+    }
+    await settle();
+  }
+
+  void pedal({required bool down}) => _midi.emitMessage(
+    MidiMessage(
+      type: MidiMessageType.controlChange,
+      channel: 0,
+      ccNumber: 64,
+      ccValue: down ? 127 : 0,
+    ),
+  );
+
+  /// Pumps a fixed time: the connecting spinner never settles. Real async gaps
+  /// let SVGs decode.
+  Future<void> settle() async {
+    for (var i = 0; i < 30; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  /// Saves the area [target] covers plus [margin], clipped to corners of [radius], with
+  /// [badges] numbered in order.
+  Future<void> capture(
+    String name,
+    Finder target, {
+    double margin = 0,
+    double radius = 0,
+    List<(Finder, Alignment)> badges = const [],
+  }) async {
+    final area = tester.getRect(target).inflate(margin);
+    final centers = [
+      for (final (finder, alignment) in badges)
+        alignment.withinRect(tester.getRect(finder)) - area.topLeft,
+    ];
+    final boundary =
+        _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+
+    await tester.runAsync(() async {
+      final screen = await boundary.toImage(pixelRatio: _pixelRatio);
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)
+        ..scale(_pixelRatio)
+        ..clipRRect(
+          RRect.fromRectAndRadius(
+            Offset.zero & area.size,
+            Radius.circular(radius),
+          ),
+        );
+      canvas.drawImageRect(
+        screen,
+        Rect.fromLTWH(
+          area.left * _pixelRatio,
+          area.top * _pixelRatio,
+          area.width * _pixelRatio,
+          area.height * _pixelRatio,
+        ),
+        Offset.zero & area.size,
+        Paint(),
+      );
+      for (final (i, center) in centers.indexed) {
+        _paintBadge(canvas, area.size, center, '${i + 1}');
+      }
+      final image = await recorder.endRecording().toImage(
+        (area.width * _pixelRatio).round(),
+        (area.height * _pixelRatio).round(),
+      );
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      File('$_outDir/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+    });
+  }
+
+  Future<void> close() async {
+    await tester.pumpWidget(const SizedBox());
+    container.dispose();
+    _midi.dispose();
+    await tester.pump(const Duration(seconds: 5));
+    debugDisableShadows = true;
+  }
+}
+
+void _paintBadge(Canvas canvas, Size bounds, Offset center, String number) {
+  const radius = 11.0;
+  final at = Offset(
+    center.dx.clamp(radius + 3, bounds.width - radius - 3),
+    center.dy.clamp(radius + 3, bounds.height - radius - 3),
+  );
+  canvas
+    ..drawCircle(at, radius + 2, Paint()..color = const Color(0xFF0D0D13))
+    ..drawCircle(at, radius, Paint()..color = const Color(0xFFFFD166));
+  final text = TextPainter(
+    text: TextSpan(
+      text: number,
+      style: const TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        color: Color(0xFF0D0D13),
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  text.paint(canvas, at - text.size.center(Offset.zero));
+}
