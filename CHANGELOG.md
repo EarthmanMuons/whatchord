@@ -46,6 +46,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - Notes no longer get stuck when you release them while the app is in the
   background, and the on-screen sustain pedal no longer blocks your hardware
   pedal after a reconnection.
+- The sustain pedal no longer stays on after a MIDI device resets its
+  controllers.
 - Sound now comes back by itself after a call, an alarm, or an audio failure,
   and keeps playing while Control Center is open on iPhone and iPad.
 - Starting sound on iPhone and iPad no longer risks briefly freezing the screen.

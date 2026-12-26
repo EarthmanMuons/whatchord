@@ -54,6 +54,13 @@ void main() {
       ccValue: value,
     ),
   );
+  List<InputTemporalEvent> resetControllers() => send(
+    const MidiMessage(
+      type: MidiMessageType.controlChange,
+      ccNumber: MidiConstants.ccResetAllControllers,
+      ccValue: 0,
+    ),
+  );
   void touch(bool down) => reducer.setTouchPedal(down, timestampMs: 0);
 
   test('a release of a key nobody pressed changes nothing', () {
@@ -106,6 +113,32 @@ void main() {
     expect(reducer.state.isPedalDown, isFalse);
   });
 
+  test('resetting controllers lifts the pedal but keeps held keys', () {
+    pedal(127);
+    on(60);
+    on(64);
+    off(60);
+
+    expect(resetControllers(), [
+      isA<InputTemporalPedalEvent>().having((e) => e.down, 'down', isFalse),
+    ]);
+    expect(reducer.state.isPedalDown, isFalse);
+    expect(reducer.state.pressed, {64});
+    expect(reducer.state.sustained, isEmpty);
+    expect(resetControllers(), isEmpty);
+  });
+
+  test('a touch pedal outlasts a controller reset', () {
+    pedal(127);
+    touch(true);
+    on(60);
+    off(60);
+
+    expect(resetControllers(), isEmpty);
+    expect(reducer.state.isTouchPedalDown, isTrue);
+    expect(reducer.state.sustained, {60});
+  });
+
   test('losing the device releases the touch pedal', () {
     touch(true);
     reducer.adopt(null, timestampMs: 0);
@@ -149,7 +182,7 @@ void main() {
         final note = 60 + random.nextInt(4);
         final channel = random.nextInt(3);
         final from = random.nextInt(8) == 0 ? 'other' : 'piano';
-        replay(switch (random.nextInt(20)) {
+        replay(switch (random.nextInt(21)) {
           < 7 => on(note, channel: channel, from: from),
           < 14 => off(note, channel: channel, from: from),
           < 16 => pedal(random.nextInt(128), channel: channel),
@@ -162,6 +195,7 @@ void main() {
             ),
           ),
           18 => reducer.reset(timestampMs: 0),
+          19 => resetControllers(),
           _ => reducer.adopt(
             const ['piano', 'other', null][random.nextInt(3)],
             timestampMs: 0,
