@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -58,7 +59,7 @@ void main() {
       ],
     );
     await app.capture('search', find.byKey(keys.lookupButton), radius: 10);
-    await app.capture('pedal-up', find.byType(PedalIndicator), radius: 10);
+    await app.captureMark('pedal-up', find.byType(PedalIndicator));
     await app.capture(
       'note-held',
       find.byType(InputNoteChip).first,
@@ -68,7 +69,7 @@ void main() {
 
     app.pedal(down: true);
     await app.release([59, 62, 65, 69]);
-    await app.capture('pedal-down', find.byType(PedalIndicator), radius: 10);
+    await app.captureMark('pedal-down', find.byType(PedalIndicator));
     await app.capture(
       'note-sustained',
       find.byType(InputNoteChip).first,
@@ -79,20 +80,10 @@ void main() {
     app.pedal(down: false);
     app.sostenuto(down: true);
     await app.settle();
-    await app.capture(
-      'sostenuto-down',
-      find.byType(SostenutoIndicator),
-      margin: 5,
-      radius: 10,
-    );
+    await app.captureMark('sostenuto-down', find.byType(SostenutoIndicator));
     app.sostenuto(down: false);
     await app.settle();
-    await app.capture(
-      'sostenuto-up',
-      find.byType(SostenutoIndicator),
-      margin: 5,
-      radius: 10,
-    );
+    await app.captureMark('sostenuto-up', find.byType(SostenutoIndicator));
     await app.close();
   });
 
@@ -317,16 +308,32 @@ class _App {
     }
   }
 
-  /// Saves the area [target] covers plus [margin], clipped to corners of [radius], with
+  /// Saves a pedal mark in a square, so every mark appears at the same scale.
+  Future<void> captureMark(String name, Finder indicator) => capture(
+    name,
+    find.descendant(of: indicator, matching: find.byType(SvgPicture)),
+    size: const Size.square(48),
+    radius: 10,
+  );
+
+  /// Saves the area [target] covers plus [margin], or [size] around its center, clipped to corners of [radius], with
   /// [badges] numbered in order.
   Future<void> capture(
     String name,
     Finder target, {
     double margin = 0,
+    Size? size,
     double radius = 0,
     List<(Finder, Alignment)> badges = const [],
   }) async {
-    final area = tester.getRect(target).inflate(margin);
+    final rect = tester.getRect(target);
+    final area = size == null
+        ? rect.inflate(margin)
+        : Rect.fromCenter(
+            center: rect.center,
+            width: size.width,
+            height: size.height,
+          );
     final centers = [
       for (final (finder, alignment) in badges)
         alignment.withinRect(tester.getRect(finder)) - area.topLeft,
