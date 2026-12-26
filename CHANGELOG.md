@@ -15,6 +15,9 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - A new guide to connecting your keyboard over USB or Bluetooth, linked from the
   MIDI device list and Help & Support. Help & Support now also links to all of
   the guides and articles.
+- Two more website guides: "Get Better Results from WhatChord" covers setting
+  the key and playing mode and what to check when a name looks wrong, and
+  "Settings and Symbols" is an illustrated reference to every icon and setting.
 
 ### Changed
 
