@@ -88,6 +88,9 @@ class MidiInputReducer {
           _sustained.clear();
           return [snapshot(timestampMs: timestampMs)];
         }
+        if (message.ccNumber == MidiConstants.ccResetAllControllers) {
+          return _movePedal(timestampMs, () => _hardwarePedalDown = false);
+        }
         final value = message.ccValue;
         if (message.ccNumber != MidiConstants.ccSustainPedal || value == null) {
           return const [];
