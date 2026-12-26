@@ -79,6 +79,7 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  scroll-padding-top: var(--sticky-anchor-offset);
 }
 
 body {
@@ -889,7 +890,6 @@ section {
   line-height: 1.2;
   color: var(--text);
   letter-spacing: -0.022em;
-  scroll-margin-top: var(--sticky-anchor-offset);
   border-top: 1px solid var(--border);
 }
 
@@ -1045,7 +1045,6 @@ footer {
   line-height: 1.2;
   color: var(--text);
   letter-spacing: -0.022em;
-  scroll-margin-top: var(--sticky-anchor-offset);
   border-top: 1px solid var(--border);
 }
 
@@ -1060,6 +1059,7 @@ footer {
   font-size: 1.05rem;
   font-weight: 600;
   color: var(--text);
+  scroll-margin-top: 20px;
 }
 
 .article-body p {
