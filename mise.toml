@@ -37,6 +37,10 @@ run = "tool/build_web_demo.sh"
 description = "Verify that the committed website chord engine is current"
 run = "tool/build_web_demo.sh --check"
 
+[tasks."site:images"]
+description = "Render the website's app images from the current app"
+run = "node tool/site/generate_app_images.mjs"
+
 [tasks."site:check"]
 description = "Type-check the Astro website"
 run = "npm run site:check"

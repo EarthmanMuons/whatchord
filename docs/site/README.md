@@ -88,3 +88,20 @@ mise run site:engine:check
 ```
 
 `mise run site:build` runs this verification before building the site.
+
+## App Images
+
+The images in `public/images/app/` are committed generated artifacts. They are
+rendered from the app's own widgets, played through a fake MIDI keyboard, so
+they need no simulator or device. Regenerate them after changing how the app
+looks:
+
+```console
+mise run site:images
+```
+
+Images whose pixels did not change come out identical, so the diff shows what a
+design change affected. The screens, notes, and crops are defined in
+`tool/site/app_images/app_images_test.dart`. The numbered markers follow the
+widgets they point to. Middle C uses the system font, so run this on macOS to
+match the committed images.
