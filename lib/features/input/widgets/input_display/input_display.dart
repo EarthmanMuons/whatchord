@@ -18,6 +18,7 @@ import '../../providers/sounding_notes_provider.dart';
 import 'input_display_sizing.dart';
 import 'input_note_chip.dart';
 import 'pedal_indicator.dart';
+import 'sostenuto_indicator.dart';
 
 class InputDisplay extends ConsumerStatefulWidget {
   const InputDisplay({
@@ -349,6 +350,9 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
                 child: showPrompt
                     ? Row(
                         children: [
+                          SostenutoIndicator(
+                            visualScaleMultiplier: widget.visualScaleMultiplier,
+                          ),
                           SizedBox(
                             width: pedalSlotWidth,
                             child: _buildAnimatedPedal(),
@@ -447,6 +451,9 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
                       )
                     : Row(
                         children: [
+                          SostenutoIndicator(
+                            visualScaleMultiplier: widget.visualScaleMultiplier,
+                          ),
                           SizedBox(
                             width: pedalSlotWidth,
                             child: _buildAnimatedPedal(),

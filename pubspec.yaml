@@ -64,6 +64,7 @@ flutter:
 
   assets:
     - assets/glyphs/keyboard_pedal_ped.svg
+    - assets/glyphs/keyboard_pedal_sost.svg
     - assets/logos/whatchord_logo_circle.svg
     - assets/soundfonts/generaluser-gs-v2.0.2-grand-piano.sf2
 

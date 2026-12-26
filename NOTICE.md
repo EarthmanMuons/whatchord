@@ -27,16 +27,11 @@ Included assets:
 
 - `assets/fonts/WhatChordSymbols-Regular.otf`
 - `assets/fonts/WhatChordSymbols-Bold.otf`
-- `assets/glyphs/keyboard_pedal_ped.svg`
 
 This project includes the **WhatChord Symbols** fonts, which are modified
 derivative font software containing a small subset of musical symbol glyphs
 extracted from the **Leland** and **Leland Text** fonts. The derivative fonts
 are renamed and do not use the reserved Leland font name.
-
-This project also includes `assets/glyphs/keyboard_pedal_ped.svg`, a derivative
-SVG artwork extracted from the upstream **Leland Text** font. The SVG is not
-itself distributed as font software.
 
 The derivative assets were derived from the following upstream project:
 
@@ -48,6 +43,30 @@ Original font copyright:
 (<http://www.musescore.org/>), with Reserved Font Name "Leland".**
 
 Leland is distributed under the terms of the
+[SIL Open Font License (OFL) version 1.1](https://openfontlicense.org/open-font-license-official-text/).
+
+A copy of the license text is included below.
+
+## Bravura Derivatives
+
+Included assets:
+
+- `assets/glyphs/keyboard_pedal_ped.svg`
+- `assets/glyphs/keyboard_pedal_sost.svg`
+
+This project includes derivative SVG artwork extracted from the **Bravura**
+font. The SVGs are not themselves distributed as font software.
+
+The artwork was derived from the following upstream project:
+
+- [Bravura](https://github.com/steinbergmedia/bravura)
+
+Original font copyright:
+
+**Copyright © 2021, Steinberg Media Technologies GmbH  
+(<http://www.steinberg.net/>), with Reserved Font Name "Bravura".**
+
+Bravura is distributed under the terms of the
 [SIL Open Font License (OFL) version 1.1](https://openfontlicense.org/open-font-license-official-text/).
 
 A copy of the license text is included below.

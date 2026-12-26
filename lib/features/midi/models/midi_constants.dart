@@ -6,10 +6,11 @@ abstract class MidiConstants {
 
   /// Control Change (CC) numbers.
   static const int ccSustainPedal = 64;
+  static const int ccSostenutoPedal = 66;
   static const int ccAllSoundOff = 120;
   static const int ccResetAllControllers = 121;
   static const int ccAllNotesOff = 123;
-  static const int sustainPedalThreshold = 64; // >= 64 is "down"
+  static const int pedalThreshold = 64; // >= 64 is "down"
 
   /// Whether a CC ends every sounding note.
   ///

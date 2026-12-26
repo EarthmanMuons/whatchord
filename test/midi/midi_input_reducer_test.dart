@@ -54,6 +54,14 @@ void main() {
       ccValue: value,
     ),
   );
+  List<InputTemporalEvent> sostenuto(int value, {int? channel}) => send(
+    MidiMessage(
+      type: MidiMessageType.controlChange,
+      channel: channel,
+      ccNumber: MidiConstants.ccSostenutoPedal,
+      ccValue: value,
+    ),
+  );
   List<InputTemporalEvent> resetControllers() => send(
     const MidiMessage(
       type: MidiMessageType.controlChange,
@@ -145,6 +153,117 @@ void main() {
     expect(reducer.state.isPedalDown, isFalse);
   });
 
+  Matcher noteOff(int note) => isA<InputTemporalNoteOffEvent>().having(
+    (e) => e.noteNumber,
+    'noteNumber',
+    note,
+  );
+
+  test('sostenuto alone holds only the keys down when it was pressed', () {
+    on(48);
+    sostenuto(127);
+    on(64);
+
+    expect(off(64), hasLength(1));
+    expect(off(48), isEmpty);
+    expect(reducer.state.pressed, isEmpty);
+    expect(reducer.state.sustained, {48});
+
+    expect(sostenuto(0), [noteOff(48)]);
+    expect(reducer.state.soundingNoteNumbers, isEmpty);
+  });
+
+  test('sostenuto pressed over the sustain pedal holds every damper', () {
+    pedal(127);
+    on(60);
+    off(60);
+    sostenuto(127);
+    expect(pedal(0), isEmpty);
+    expect(reducer.state.isPedalDown, isFalse);
+
+    on(64);
+    off(64);
+    expect(reducer.state.sustained, {60, 64});
+
+    expect(sostenuto(0), [
+      isA<InputTemporalPedalEvent>().having((e) => e.down, 'down', isFalse),
+    ]);
+    expect(reducer.state.soundingNoteNumbers, isEmpty);
+  });
+
+  test('lifting sostenuto leaves the sustain pedal holding', () {
+    pedal(127);
+    sostenuto(127);
+    on(60);
+    off(60);
+    expect(sostenuto(0), isEmpty);
+    expect(reducer.state.sustained, {60});
+  });
+
+  test('a reset forgets that sostenuto held every damper', () {
+    pedal(127);
+    sostenuto(127);
+    reducer.reset(timestampMs: 0);
+    on(60);
+    off(60);
+    expect(reducer.state.soundingNoteNumbers, isEmpty);
+  });
+
+  test('each pedal keeps its notes when the other lifts', () {
+    on(48);
+    sostenuto(127);
+    pedal(127);
+    off(48);
+    pedal(0);
+    expect(reducer.state.sustained, {48});
+
+    pedal(127);
+    sostenuto(0);
+    expect(reducer.state.sustained, {48});
+    pedal(0);
+    expect(reducer.state.soundingNoteNumbers, isEmpty);
+  });
+
+  test('restriking a note held by sostenuto reports a new attack', () {
+    on(48);
+    sostenuto(127);
+    off(48);
+    expect(on(48), [noteOff(48), isA<InputTemporalNoteOnEvent>()]);
+    expect(reducer.state.pressed, {48});
+
+    off(48);
+    expect(reducer.state.sustained, {48}, reason: 'still caught');
+  });
+
+  test('lifting sostenuto keeps keys that are still down', () {
+    on(48);
+    sostenuto(127);
+    expect(sostenuto(0), isEmpty);
+    expect(reducer.state.pressed, {48});
+  });
+
+  test('resetting controllers lifts sostenuto too', () {
+    on(48);
+    sostenuto(127);
+    off(48);
+    expect(resetControllers(), [noteOff(48)]);
+    expect(reducer.state.isSostenutoDown, isFalse);
+  });
+
+  test('sostenuto is unknown until the device presses it', () {
+    expect(reducer.state.isSostenutoDown, isNull);
+    sostenuto(0);
+    expect(reducer.state.isSostenutoDown, isNull);
+
+    sostenuto(127);
+    expect(reducer.state.isSostenutoDown, isTrue);
+    reducer.reset(timestampMs: 0);
+    expect(reducer.state.isSostenutoDown, isFalse);
+
+    reducer.adopt('other', timestampMs: 0);
+    expect(reducer.state.isSostenutoDown, isNull);
+  });
+
   test('replaying the events always reproduces the state', () {
     for (var seed = 0; seed < 200; seed++) {
       final random = Random(seed);
@@ -182,7 +301,7 @@ void main() {
         final note = 60 + random.nextInt(4);
         final channel = random.nextInt(3);
         final from = random.nextInt(8) == 0 ? 'other' : 'piano';
-        replay(switch (random.nextInt(21)) {
+        replay(switch (random.nextInt(23)) {
           < 7 => on(note, channel: channel, from: from),
           < 14 => off(note, channel: channel, from: from),
           < 16 => pedal(random.nextInt(128), channel: channel),
@@ -196,16 +315,22 @@ void main() {
           ),
           18 => reducer.reset(timestampMs: 0),
           19 => resetControllers(),
+          20 || 21 => sostenuto(random.nextInt(128), channel: channel),
           _ => reducer.adopt(
             const ['piano', 'other', null][random.nextInt(3)],
             timestampMs: 0,
           ),
         });
-        final state = reducer.state;
+        final snapshot = reducer.snapshot(timestampMs: 0).snapshot;
         final reason = 'seed $seed step $step';
-        expect(pressed, state.pressed, reason: reason);
-        expect(sustained, state.sustained, reason: reason);
-        expect(pedalDown, state.isPedalDown, reason: reason);
+        expect(pressed, snapshot.pressedNoteNumbers, reason: reason);
+        expect(sustained, snapshot.sustainedNoteNumbers, reason: reason);
+        expect(pedalDown, snapshot.pedalDown, reason: reason);
+        expect(
+          {...pressed, ...sustained},
+          reducer.state.soundingNoteNumbers,
+          reason: reason,
+        );
       }
     }
   });

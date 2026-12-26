@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 ### Added
 
+- The sostenuto pedal now works. Notes it holds stay in the chord, and a "Sost."
+  mark appears to the left of "Ped." the first time you use it.
 - A new guide to connecting your keyboard over USB or Bluetooth, linked from the
   MIDI device list and Help & Support. Help & Support now also links to all of
   the guides and articles.
