@@ -25,6 +25,12 @@ final inputPedalStateProvider = Provider<InputPedalState>((ref) {
   );
 });
 
+/// Whether the sostenuto pedal is down, or null while there is none to show.
+final inputSostenutoDownProvider = Provider<bool?>((ref) {
+  if (ref.watch(demoModeProvider)) return null;
+  return ref.watch(midiNoteStateProvider.select((s) => s.isSostenutoDown));
+});
+
 final inputPedalControllerProvider = Provider<InputPedalController>((ref) {
   return InputPedalController(ref);
 });

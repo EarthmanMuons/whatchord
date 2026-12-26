@@ -70,6 +70,10 @@ The reducer's rules:
   controllers send it on a different channel than their notes.
 - The on-screen pedal is part of the same state. It holds through hardware
   releases and is released when the device is lost.
+- The sostenuto pedal holds up whichever dampers are raised when it is pressed,
+  as on an acoustic piano. Pressed alone, it catches the keys that are down, and
+  their release events wait until it lifts. Pressed while the sustain pedal is
+  down, it holds everything, and the sustain release event waits instead.
 - Held notes are dropped when the device changes and when the app is
   backgrounded or resumed, because their releases may never arrive.
 

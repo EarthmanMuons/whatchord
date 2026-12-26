@@ -14,43 +14,62 @@ import '../models/midi_source_message.dart';
 /// Notes are owned per channel, so releasing a pitch on one channel does not
 /// end the same pitch held on another. The pedal applies to the whole device,
 /// because MPE controllers send it on a different channel than their notes.
+///
+/// The sostenuto pedal holds up whichever dampers are raised when it is pressed,
+/// as on an acoustic piano: those of the keys that are down, or every damper if
+/// the sustain pedal is down. Events report that as the keys or the sustain
+/// pedal staying down, so consumers need no notion of a second pedal.
 class MidiInputReducer {
   final Map<int?, Set<int>> _pressedByChannel = {};
   final Set<int> _sustained = {};
+  final Set<int> _caughtBySostenuto = {};
+  bool? _sostenutoDown;
+  bool _sostenutoHoldsAll = false;
   bool _hardwarePedalDown = false;
   bool _touchPedalDown = false;
   String? _deviceId;
 
   bool get _pedalDown => _hardwarePedalDown || _touchPedalDown;
+  bool get _allDampersUp => _pedalDown || _sostenutoHoldsAll;
 
   Set<int> get _pressed => {
     for (final notes in _pressedByChannel.values) ...notes,
   };
 
-  MidiNoteState get state => MidiNoteState(
-    pressed: Set.unmodifiable(_pressed),
-    sustained: Set.unmodifiable(_sustained),
-    isPedalDown: _pedalDown,
-    isTouchPedalDown: _touchPedalDown,
-  );
+  MidiNoteState get state {
+    final pressed = _pressed;
+    return MidiNoteState(
+      pressed: Set.unmodifiable(pressed),
+      sustained: Set.unmodifiable({
+        ..._sustained,
+        ..._caughtBySostenuto.difference(pressed),
+      }),
+      isPedalDown: _pedalDown,
+      isTouchPedalDown: _touchPedalDown,
+      isSostenutoDown: _sostenutoDown,
+    );
+  }
 
   /// Admits input from [deviceId] only, or from nothing when null.
   ///
-  /// Losing the device also releases the touch pedal.
+  /// Losing the device also releases the touch pedal and forgets whether there
+  /// was a sostenuto pedal.
   List<InputTemporalEvent> adopt(String? deviceId, {required int timestampMs}) {
     if (deviceId == _deviceId) return const [];
     final hadDevice = _deviceId != null;
     _deviceId = deviceId;
     if (hadDevice) _touchPedalDown = false;
+    _sostenutoDown = null;
     return reset(timestampMs: timestampMs);
   }
 
   /// Forgets everything the device was holding, because its releases may never
   /// arrive. The touch pedal belongs to the screen, so it stays as it was.
   List<InputTemporalEvent> reset({required int timestampMs}) {
-    _pressedByChannel.clear();
-    _sustained.clear();
+    _clearNotes();
     _hardwarePedalDown = false;
+    if (_sostenutoDown != null) _sostenutoDown = false;
+    _sostenutoHoldsAll = false;
     return [snapshot(timestampMs: timestampMs)];
   }
 
@@ -59,9 +78,9 @@ class MidiInputReducer {
       InputTemporalResetEvent(
         timestampMs: timestampMs,
         snapshot: InputTemporalSnapshot(
-          pressedNoteNumbers: _pressed,
+          pressedNoteNumbers: {..._pressed, ..._caughtBySostenuto},
           sustainedNoteNumbers: _sustained,
-          pedalDown: _pedalDown,
+          pedalDown: _allDampersUp,
         ),
       );
 
@@ -84,20 +103,26 @@ class MidiInputReducer {
 
       case MidiMessageType.controlChange:
         if (MidiConstants.endsAllNotes(message.ccNumber)) {
-          _pressedByChannel.clear();
-          _sustained.clear();
+          _clearNotes();
           return [snapshot(timestampMs: timestampMs)];
         }
         if (message.ccNumber == MidiConstants.ccResetAllControllers) {
-          return _movePedal(timestampMs, () => _hardwarePedalDown = false);
+          return [
+            ..._moveSostenuto(false, timestampMs),
+            ..._movePedal(timestampMs, () => _hardwarePedalDown = false),
+          ];
         }
         final value = message.ccValue;
-        if (message.ccNumber != MidiConstants.ccSustainPedal || value == null) {
-          return const [];
-        }
-        return _movePedal(timestampMs, () {
-          _hardwarePedalDown = value >= MidiConstants.sustainPedalThreshold;
-        });
+        if (value == null) return const [];
+        final down = value >= MidiConstants.pedalThreshold;
+        return switch (message.ccNumber) {
+          MidiConstants.ccSustainPedal => _movePedal(
+            timestampMs,
+            () => _hardwarePedalDown = down,
+          ),
+          MidiConstants.ccSostenutoPedal => _moveSostenuto(down, timestampMs),
+          _ => const [],
+        };
 
       case MidiMessageType.programChange:
       case MidiMessageType.pitchBend:
@@ -129,6 +154,13 @@ class MidiInputReducer {
     _sustained.remove(note);
     if (wasPressed) return const [];
     return [
+      // The note is still held as far as events go, so a restrike ends it first.
+      if (_caughtBySostenuto.contains(note))
+        InputTemporalNoteOffEvent(
+          timestampMs: timestampMs,
+          noteNumber: note,
+          velocity: 0,
+        ),
       InputTemporalNoteOnEvent(
         timestampMs: timestampMs,
         noteNumber: note,
@@ -145,7 +177,8 @@ class MidiInputReducer {
   ) {
     final wasPressed = _pressedByChannel[channel]?.remove(note) ?? false;
     if (!wasPressed || _pressed.contains(note)) return const [];
-    if (_pedalDown) _sustained.add(note);
+    if (_caughtBySostenuto.contains(note)) return const [];
+    if (_allDampersUp) _sustained.add(note);
     return [
       InputTemporalNoteOffEvent(
         timestampMs: timestampMs,
@@ -156,13 +189,46 @@ class MidiInputReducer {
   }
 
   List<InputTemporalEvent> _movePedal(int timestampMs, void Function() move) {
-    final wasDown = _pedalDown;
+    final wasUp = _allDampersUp;
     move();
-    if (_pedalDown == wasDown) return const [];
-    if (!_pedalDown) _sustained.clear();
+    if (_allDampersUp == wasUp) return const [];
+    if (!_allDampersUp) _sustained.clear();
     return [
-      InputTemporalPedalEvent(timestampMs: timestampMs, down: _pedalDown),
+      InputTemporalPedalEvent(timestampMs: timestampMs, down: _allDampersUp),
     ];
+  }
+
+  List<InputTemporalEvent> _moveSostenuto(bool down, int timestampMs) {
+    if (down == (_sostenutoDown ?? false)) return const [];
+    _sostenutoDown = down;
+    if (down) {
+      if (_pedalDown) {
+        _sostenutoHoldsAll = true;
+      } else {
+        _caughtBySostenuto.addAll(_pressed);
+      }
+      return const [];
+    }
+    if (_sostenutoHoldsAll) {
+      return _movePedal(timestampMs, () => _sostenutoHoldsAll = false);
+    }
+    final released = _caughtBySostenuto.difference(_pressed).toList()..sort();
+    _caughtBySostenuto.clear();
+    if (_pedalDown) _sustained.addAll(released);
+    return [
+      for (final note in released)
+        InputTemporalNoteOffEvent(
+          timestampMs: timestampMs,
+          noteNumber: note,
+          velocity: 0,
+        ),
+    ];
+  }
+
+  void _clearNotes() {
+    _pressedByChannel.clear();
+    _sustained.clear();
+    _caughtBySostenuto.clear();
   }
 
   static bool _isDataByte(int value) => value >= 0 && value <= 127;

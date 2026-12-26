@@ -17,6 +17,7 @@ import 'package:whatchord_app/features/demo/demo.dart';
 import 'package:whatchord_app/features/home/home.dart';
 import 'package:whatchord_app/features/input/widgets/input_display/input_note_chip.dart';
 import 'package:whatchord_app/features/input/widgets/input_display/pedal_indicator.dart';
+import 'package:whatchord_app/features/input/widgets/input_display/sostenuto_indicator.dart';
 import 'package:whatchord_app/features/key/key.dart';
 import 'package:whatchord_app/features/midi/midi.dart';
 import 'package:whatchord_app/features/midi/models/midi_device.dart';
@@ -71,6 +72,24 @@ void main() {
     await app.capture(
       'note-sustained',
       find.byType(InputNoteChip).first,
+      margin: 5,
+      radius: 10,
+    );
+
+    app.pedal(down: false);
+    app.sostenuto(down: true);
+    await app.settle();
+    await app.capture(
+      'sostenuto-down',
+      find.byType(SostenutoIndicator),
+      margin: 5,
+      radius: 10,
+    );
+    app.sostenuto(down: false);
+    await app.settle();
+    await app.capture(
+      'sostenuto-up',
+      find.byType(SostenutoIndicator),
       margin: 5,
       radius: 10,
     );
@@ -276,11 +295,15 @@ class _App {
     await settle();
   }
 
-  void pedal({required bool down}) => _midi.emitMessage(
+  void pedal({required bool down}) => _controller(64, down: down);
+
+  void sostenuto({required bool down}) => _controller(66, down: down);
+
+  void _controller(int number, {required bool down}) => _midi.emitMessage(
     MidiMessage(
       type: MidiMessageType.controlChange,
       channel: 0,
-      ccNumber: 64,
+      ccNumber: number,
       ccValue: down ? 127 : 0,
     ),
   );
