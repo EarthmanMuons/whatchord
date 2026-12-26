@@ -36,9 +36,9 @@ title: "Settings and Symbols"
 
 1. [Chord card](#chord-card)
 2. [Alternatives](#alternatives)
-3. [Sustain pedal](#notes-and-pedal)
-4. [Notes you are playing](#notes-and-pedal)
-5. [Note pad](#notes-and-pedal)
+3. [Pedals](#notes-and-pedals)
+4. [Notes you are playing](#notes-and-pedals)
+5. [Note pad](#notes-and-pedals)
 6. [Key](#key-bar)
 7. [Scale degrees](#key-bar)
 8. [Connection](#connection-icon)
@@ -63,7 +63,7 @@ no close alternatives, a small numbered-list icon opens the same page.
 If your notes form two clear chords, one above the other, a **Polychord** label
 appears with the upper chord written over the lower one.
 
-### Notes and Pedal
+### Notes and Pedals
 
 <table class="article-table"><thead><tr><th scope="col">What you see</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><img class="app-icon" src="/images/app/note-held.webp" alt="" width="43" height="48" /><br />Note with a thin outline</td><td>You are holding the key down.</td></tr><tr><td><img class="app-icon" src="/images/app/note-sustained.webp" alt="" width="43" height="48" /><br />Note with a heavier outline</td><td>You have let go, and a pedal is holding the note.</td></tr><tr><td><img class="app-icon" src="/images/app/pedal-up.webp" alt="" width="48" height="48" /><img class="app-icon" src="/images/app/pedal-down.webp" alt="" width="48" height="48" /><br /><strong>Ped.</strong></td><td>The sustain pedal. It stands out more while the pedal is down. Tap it to hold or release the pedal on screen, which adds an outline around it.</td></tr><tr><td><img class="app-icon" src="/images/app/sostenuto-up.webp" alt="" width="48" height="48" /><img class="app-icon" src="/images/app/sostenuto-down.webp" alt="" width="48" height="48" /><br /><strong>Sost.</strong></td><td>The sostenuto pedal, which holds only the keys that were down when you pressed it. As on an acoustic piano, it holds everything if the sustain pedal is already down. It appears the first time you use that pedal, and stands out more while the pedal is down.</td></tr><tr><td><img class="app-icon" src="/images/app/search.webp" alt="" width="48" height="48" /><br />Search icon</td><td>Opens the note pad, so you can enter notes by hand. Tap it again to go back to the keyboard.</td></tr></tbody></table>
 
