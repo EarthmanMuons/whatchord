@@ -59,6 +59,8 @@ void main() {
       ],
     );
     await app.capture('search', find.byKey(keys.lookupButton), radius: 10);
+    await app.capture('share', find.byTooltip('Share chord'), radius: 24);
+    await app.capture('settings', find.byTooltip('Settings'), radius: 24);
     await app.captureMark('pedal-up', find.byType(PedalIndicator));
     await app.capture(
       'note-held',
