@@ -41,7 +41,7 @@ title: "Settings and Symbols"
 5. [Note pad](#notes-and-pedals)
 6. [Key](#key-bar)
 7. [Scale degrees](#key-bar)
-8. [Connection](#connection-icon)
+8. [Top bar](#top-bar)
 9. [Keyboard](#on-screen-keyboard)
 
 ### Chord Card
@@ -77,13 +77,13 @@ degrees on the right.
 Tap the Roman numerals to open Explore Scales. The
 [Scale Degree Guide](scale-degrees.html) explains what they mean.
 
-### Connection Icon
+### Top Bar
 
-<table class="article-table"><thead><tr><th scope="col">What you see</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><img class="app-icon" src="/images/app/midi-bluetooth.webp" alt="" width="48" height="48" /><img class="app-icon" src="/images/app/midi-usb.webp" alt="" width="48" height="48" /><img class="app-icon" src="/images/app/midi-wifi.webp" alt="" width="48" height="48" /><br />Bluetooth, USB, or Wi-Fi icon</td><td>Connected, and how.</td></tr><tr><td><img class="app-icon" src="/images/app/midi-connecting.webp" alt="" width="48" height="48" /><br />Spinner</td><td>Connecting or reconnecting.</td></tr><tr><td><img class="app-icon" src="/images/app/midi-off.webp" alt="" width="48" height="48" /><br />Crossed-out Bluetooth icon</td><td>Not connected.</td></tr><tr><td><img class="app-icon" src="/images/app/midi-attention.webp" alt="" width="48" height="48" /><br />Crossed-out Bluetooth icon with an exclamation mark</td><td>Something needs attention. Tap for details.</td></tr></tbody></table>
+<table class="article-table"><thead><tr><th scope="col">What you see</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><img class="app-icon" src="/images/app/share.webp" alt="" width="48" height="48" /><br />Share icon</td><td>Shares a link to the notes you are playing. It is faded when nothing is sounding.</td></tr><tr><td><img class="app-icon" src="/images/app/midi-bluetooth.webp" alt="" width="48" height="48" /><img class="app-icon" src="/images/app/midi-usb.webp" alt="" width="48" height="48" /><img class="app-icon" src="/images/app/midi-wifi.webp" alt="" width="48" height="48" /><br />Bluetooth, USB, or Wi-Fi icon</td><td>Connected, and how.</td></tr><tr><td><img class="app-icon" src="/images/app/midi-connecting.webp" alt="" width="48" height="48" /><br />Spinner</td><td>Connecting or reconnecting.</td></tr><tr><td><img class="app-icon" src="/images/app/midi-off.webp" alt="" width="48" height="48" /><br />Crossed-out Bluetooth icon</td><td>Not connected.</td></tr><tr><td><img class="app-icon" src="/images/app/midi-attention.webp" alt="" width="48" height="48" /><br />Crossed-out Bluetooth icon with an exclamation mark</td><td>Something needs attention. Tap for details.</td></tr><tr><td><img class="app-icon" src="/images/app/settings.webp" alt="" width="48" height="48" /><br />Gear icon</td><td>Opens <a href="#settings">Settings</a>.</td></tr></tbody></table>
 
-Tap the icon to open MIDI Settings. While a keyboard is connected, WhatChord
-keeps your device awake. After two minutes without playing or touching the
-screen, the app turns black. Play a note or tap the screen to bring it back.
+Tap the connection icon to open MIDI Settings. While a keyboard is connected,
+WhatChord keeps your device awake. After two minutes without playing or touching
+the screen, the app turns black. Play a note or tap the screen to bring it back.
 
 ## On-Screen Keyboard
 
