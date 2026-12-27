@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 ## [Unreleased]
 
+## [2026.12.27] - 2026-12-27
+
 ### Added
 
 - The sostenuto pedal now works. Notes it holds stay in the chord, and a "Sost."
@@ -1063,7 +1065,9 @@ This is a pre-1.0 release intended as a stable public preview.
 - Signed Android APK distribution via GitHub Releases.
 
 [Unreleased]:
-  https://github.com/EarthmanMuons/whatchord/compare/v2026.10.6...HEAD
+  https://github.com/EarthmanMuons/whatchord/compare/v2026.12.27...HEAD
+[2026.12.27]:
+  https://github.com/EarthmanMuons/whatchord/compare/v2026.10.6...v2026.12.27
 [2026.10.6]:
   https://github.com/EarthmanMuons/whatchord/compare/v2026.8.28...v2026.10.6
 [2026.8.28]:

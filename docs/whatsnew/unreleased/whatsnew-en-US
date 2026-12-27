@@ -1,5 +1,0 @@
-- New pedal support: the middle (sostenuto) pedal now holds notes in the chord and appears next to the sustain pedal.
-- Pressed keys have a stronger, easier-to-see color in every palette.
-- Chord names follow your playing instantly and hold steady as you let go.
-- MIDI devices reconnect more reliably, and USB works with Bluetooth off.
-- Sound returns by itself after calls and alarms, and fewer notes get stuck.
