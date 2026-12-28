@@ -66,7 +66,7 @@ void main() {
     noteCount: pcs.length,
   );
 
-  final candidates = ChordAnalyzer.analyze(input, context: context);
+  final candidates = ChordAnalyzer().analyze(input, context: context);
   final symbol = ChordSymbolBuilder.formatIdentity(
     identity: candidates.first.identity,
     tonality: tonality,
