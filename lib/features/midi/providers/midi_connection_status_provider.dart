@@ -14,14 +14,10 @@ import 'midi_connection_notifier.dart';
 /// Provides UI-friendly presentation of MIDI connection information.
 final midiConnectionStatusProvider = Provider<MidiConnectionStatus>((ref) {
   final demoEnabled = ref.watch(demoModeProvider);
-  final demoVariant = ref.watch(demoModeVariantProvider);
   // The key page screenshot seed poses as live play, so it shows the same
-  // demo connection the screenshot variants do.
+  // demo connection.
   final showDemoConnection =
-      ref.watch(keyScreenshotSeedProvider) ||
-      (demoEnabled &&
-          (demoVariant == DemoModeVariant.screenshot ||
-              demoVariant == DemoModeVariant.animation));
+      ref.watch(keyScreenshotSeedProvider) || demoEnabled;
   if (showDemoConnection) {
     return const MidiConnectionStatus(
       phase: MidiConnectionPhase.connected,

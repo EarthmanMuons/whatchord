@@ -9,6 +9,7 @@ import 'package:whatchord_app/features/chords/chords.dart';
 import 'package:whatchord_app/features/input/input.dart';
 import 'package:whatchord_app/features/layout/layout.dart';
 import 'package:whatchord_app/features/lookup/lookup.dart';
+import 'package:whatchord_app/features/onboarding/onboarding.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import 'analysis_details_sheet.dart';
@@ -211,11 +212,13 @@ class _Idle extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
+    final guiding = ref.watch(firstChordGuideActiveProvider);
     final entering = ref.watch(lookupActiveProvider);
-    final title = entering ? 'Tap some notes' : 'Play a chord';
-    final hint = entering
-        ? 'Start with the lowest one.'
-        : 'Or enter the notes by hand.';
+    final (title, hint) = guiding
+        ? ('Build your first chord', null)
+        : entering
+        ? ('Tap some notes', 'Start with the lowest one.')
+        : ('Play a chord', 'Or enter the notes by hand.');
     final base = _nameStyle(context, config);
     final scaler = readoutTextScaler(context);
     final logoSize = 52 * config.readoutTextScale;
@@ -258,16 +261,18 @@ class _Idle extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, textScaler: scaler, style: base),
-        const SizedBox(height: 4),
-        Text(
-          hint,
-          textScaler: scaler,
-          style: base.copyWith(
-            fontSize: base.fontSize! * 0.85,
-            fontWeight: FontWeight.w400,
-            color: cs.onSurfaceVariant,
+        if (hint != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            hint,
+            textScaler: scaler,
+            style: base.copyWith(
+              fontSize: base.fontSize! * 0.85,
+              fontWeight: FontWeight.w400,
+              color: cs.onSurfaceVariant,
+            ),
           ),
-        ),
+        ],
       ],
     );
 
@@ -296,6 +301,7 @@ class _Idle extends ConsumerWidget {
         child: Padding(padding: const EdgeInsets.only(bottom: 14), child: logo),
       ),
       name: prompt,
+      showOtherReadings: guiding,
     );
   }
 }

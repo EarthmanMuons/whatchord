@@ -8,9 +8,9 @@ import 'package:whatchord_app/features/midi/midi_input_source.dart';
 import '../lookup_voicing.dart';
 
 /// Manual chord-lookup mode: the user taps note names to identify a chord
-/// without a MIDI device. Opening the pad leaves a running tour (demo) in place
-/// so it keeps driving the card; tapping the first note is real input and ends
-/// the tour. Live MIDI input also turns lookup off.
+/// without a MIDI device. Opening the pad leaves a running demo in place so it
+/// keeps driving the page; tapping the first note is real input and ends the
+/// demo. Live MIDI input also turns lookup off.
 @immutable
 class LookupState {
   const LookupState({required this.active, required this.pitchClasses});
@@ -87,8 +87,8 @@ class LookupModeNotifier extends Notifier<LookupState> {
       pitchClasses: [...state.pitchClasses, pitchClass % 12],
     );
 
-    // Tapping a note is real input: it ends a running tour (demo), which would
-    // otherwise keep driving the card while the empty pad sits open. Commit the
+    // Tapping a note is real input: it ends a running demo, which would
+    // otherwise keep driving the page while the empty pad sits open. Commit the
     // lookup note first so soundingNoteNumbersProvider switches directly from
     // demo to lookup instead of rebuilding through an empty intermediate state.
     if (ref.read(demoModeProvider)) {

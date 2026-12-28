@@ -20,7 +20,6 @@ import 'package:whatchord_app/features/settings/settings.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import '../widgets/chord_readout.dart';
-import '../widgets/demo_mode_explanation.dart';
 import '../widgets/edge_to_edge_controller.dart';
 import '../widgets/home_actions.dart';
 import '../widgets/other_readings.dart';
@@ -46,32 +45,17 @@ class _HomePageState extends ConsumerState<HomePage> {
   void initState() {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeStartTour());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeStartGuide());
 
     _midiSub = ref.listenManual(midiConnectionStateProvider, (prev, next) {
       if (!mounted) return;
       if (prev?.phase != MidiConnectionPhase.connected &&
           next.phase == MidiConnectionPhase.connected) {
-        final demoEnabled = ref.read(demoModeProvider);
-        final demoVariant = ref.read(demoModeVariantProvider);
-        final disableInteractiveDemo =
-            demoEnabled && demoVariant == DemoModeVariant.interactive;
-        if (disableInteractiveDemo) {
-          ref
-              .read(demoModeProvider.notifier)
-              .setEnabledFor(
-                enabled: false,
-                variant: DemoModeVariant.interactive,
-              );
-        }
+        // A connected instrument is what the guide was standing in for.
+        ref.read(firstChordGuideActiveProvider.notifier).end();
 
         final name = next.device?.displayName;
-        final baseText = name != null
-            ? 'MIDI connected: $name'
-            : 'MIDI connected';
-        final text = disableInteractiveDemo
-            ? '$baseText\nTour ended'
-            : baseText;
+        final text = name != null ? 'MIDI connected: $name' : 'MIDI connected';
 
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(text)));
@@ -85,22 +69,16 @@ class _HomePageState extends ConsumerState<HomePage> {
     super.dispose();
   }
 
-  /// On first launch only, auto-start the guided tour so its walkthrough is
-  /// visible right here on the home screen. Skipped if a MIDI device is already
-  /// connected, since live input would immediately end it.
-  void _maybeStartTour() {
-    if (!mounted) return;
-    if (!ref.read(onboardingTourProvider).shouldStartTour) return;
+  /// Starts the first-chord guide on the first launch, unless an instrument is
+  /// already connected.
+  void _maybeStartGuide() {
+    if (!mounted || ref.read(guideSeenProvider)) return;
 
+    unawaited(ref.read(guideSeenProvider.notifier).markSeen());
     final connected =
         ref.read(midiConnectionStateProvider).phase ==
         MidiConnectionPhase.connected;
-    unawaited(ref.read(onboardingTourProvider.notifier).markSeen());
-    if (connected) return;
-
-    ref
-        .read(demoModeProvider.notifier)
-        .setEnabledFor(enabled: true, variant: DemoModeVariant.interactive);
+    if (!connected) ref.read(firstChordGuideActiveProvider.notifier).start();
   }
 
   void _openMidiSettings() {
@@ -180,7 +158,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                     ],
                   ),
-                  const DemoCalloutOverlay(),
                 ],
               ),
             ),
@@ -206,11 +183,7 @@ class _HomeTopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final demoVariant = ref.watch(demoModeVariantProvider);
-    final touring =
-        ref.watch(demoModeProvider) &&
-        demoVariant == DemoModeVariant.interactive;
-    final tourKeys = ref.watch(demoTourKeysProvider);
+    final guide = ref.watch(firstChordGuideProvider);
     final stage = demoGesturesEnabled ? _StageGestures(ref) : null;
 
     return SizedBox(
@@ -230,19 +203,16 @@ class _HomeTopBar extends ConsumerWidget {
                   maxWidth:
                       MediaQuery.sizeOf(context).width -
                       horizontalInset * 2 -
-                      (touring ? 190 : 104),
+                      (guide != null ? 150 : 104),
                 ),
-                child: KeyedSubtree(
-                  key: tourKeys.midiIcon,
-                  child: MidiStatusButton(
-                    onPressed: () {
-                      if (stage?.next() ?? false) return;
-                      onOpenMidiSettings();
-                    },
-                    onLongPress: stage == null
-                        ? null
-                        : () => stage.toggle(DemoModeVariant.screenshot),
-                  ),
+                child: MidiStatusButton(
+                  onPressed: () {
+                    if (stage?.next() ?? false) return;
+                    onOpenMidiSettings();
+                  },
+                  onLongPress: stage == null
+                      ? null
+                      : () => stage.toggle(DemoModeVariant.screenshot),
                 ),
               ),
             ),
@@ -262,16 +232,29 @@ class _HomeTopBar extends ConsumerWidget {
                 ),
               ),
             ),
-            if (touring)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: _DemoModePill(
-                  onPressed: () => ref
-                      .read(demoModeProvider.notifier)
-                      .setEnabledFor(enabled: false, variant: demoVariant),
+            if (guide != null)
+              FadeIn(
+                visible: !guide.canFinish,
+                child: Tooltip(
+                  message: 'Skip the guide',
+                  child: TextButton(
+                    onPressed: ref
+                        .read(firstChordGuideActiveProvider.notifier)
+                        .end,
+                    child: Text(
+                      'Skip',
+                      textScaler: MediaQuery.textScalerOf(context)
+                          .clamp(maxScaleFactor: 1.6),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            if (!touring) const _ShareButton(),
+              )
+            else
+              const _ShareButton(),
             IconButton(
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               icon: const Icon(Icons.tune),
@@ -377,10 +360,10 @@ class _HomeLandscape extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tourKeys = ref.watch(demoTourKeysProvider);
     final highlightedNotes = ref.watch(liveSoundingNoteNumbersProvider);
     final impliedNotes = ref.watch(impliedRootNoteNumbersProvider);
     final lookupActive = ref.watch(lookupActiveProvider);
+    final guiding = ref.watch(firstChordGuideActiveProvider);
 
     return LayoutBuilder(
       builder: (context, bodyConstraints) {
@@ -412,13 +395,12 @@ class _HomeLandscape extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          const DemoModeExplanation(),
                           HomeActions(config: config),
                           InputDisplay(
                             padding: EdgeInsets.zero,
                             visualScaleMultiplier:
                                 config.inputDisplayVisualScale,
-                            lookupButtonKey: tourKeys.lookupButton,
+                            showModeToggle: !guiding,
                           ),
                         ],
                       ),
@@ -439,7 +421,6 @@ class _HomeLandscape extends ConsumerWidget {
               overlay: _LookupOverlay(active: lookupActive),
               hasTonalityBar: true,
               topBar: TonalityBar(
-                scaleDegreesKey: tourKeys.scaleDegrees,
                 height: _tonalityBarHeight,
                 horizontalInset: horizontalInset,
                 textScaleMultiplier: config.tonalityBarTextScale,
@@ -467,10 +448,10 @@ class _HomePortrait extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tourKeys = ref.watch(demoTourKeysProvider);
     final highlightedNotes = ref.watch(liveSoundingNoteNumbersProvider);
     final impliedNotes = ref.watch(impliedRootNoteNumbersProvider);
     final lookupActive = ref.watch(lookupActiveProvider);
+    final guiding = ref.watch(firstChordGuideActiveProvider);
 
     return LayoutBuilder(
       builder: (context, bodyConstraints) {
@@ -487,7 +468,6 @@ class _HomePortrait extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const DemoModeExplanation(),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: horizontalInset),
                   child: HomeActions(config: config),
@@ -500,7 +480,7 @@ class _HomePortrait extends ConsumerWidget {
                     8,
                   ),
                   visualScaleMultiplier: config.inputDisplayVisualScale,
-                  lookupButtonKey: tourKeys.lookupButton,
+                  showModeToggle: !guiding,
                 ),
                 ResizableKeyboardArea(
                   config: config,
@@ -521,7 +501,6 @@ class _HomePortrait extends ConsumerWidget {
                   overlay: _LookupOverlay(active: lookupActive),
                   hasTonalityBar: true,
                   topBar: TonalityBar(
-                    scaleDegreesKey: tourKeys.scaleDegrees,
                     height: _tonalityBarHeight,
                     horizontalInset: horizontalInset,
                     textScaleMultiplier: config.tonalityBarTextScale,
@@ -543,55 +522,24 @@ class _HomePortrait extends ConsumerWidget {
 /// down from above to cover it (and back up to reveal it). Keeping the keyboard
 /// mounted means it never re-centers on the toggle. Sized by the keyboard area
 /// it fills.
-class _LookupOverlay extends StatelessWidget {
+class _LookupOverlay extends ConsumerWidget {
   const _LookupOverlay({required this.active});
 
   final bool active;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return IgnorePointer(
       ignoring: !active,
       child: AnimatedSlide(
         offset: active ? Offset.zero : const Offset(0, -1),
         duration: Motion.of(context).travel(const Duration(milliseconds: 260)),
         curve: Curves.easeOutCubic,
-        child: const LookupPad(),
-      ),
-    );
-  }
-}
-
-class _DemoModePill extends StatelessWidget {
-  const _DemoModePill({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final textStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
-      fontSize: 13,
-      letterSpacing: 0.25,
-      fontWeight: FontWeight.w700,
-      color: cs.onSurface,
-    );
-    final scaler = TextScaler.linear(
-      MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.35),
-    );
-
-    return Tooltip(
-      message: 'Exit tour',
-      child: ActionChip(
-        onPressed: onPressed,
-        visualDensity: VisualDensity.compact,
-        materialTapTargetSize: MaterialTapTargetSize.padded,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        backgroundColor: cs.surface,
-        side: BorderSide(color: cs.outlineVariant),
-        avatar: Icon(Icons.close, size: 16, color: cs.onSurface),
-        labelPadding: const EdgeInsets.only(right: 8),
-        label: Text('Exit tour', textScaler: scaler, style: textStyle),
+        child: LookupPad(
+          nextPitchClass: ref.watch(
+            firstChordGuideProvider.select((guide) => guide?.nextPitchClass),
+          ),
+        ),
       ),
     );
   }

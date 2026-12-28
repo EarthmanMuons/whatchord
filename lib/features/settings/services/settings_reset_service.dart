@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/demo/demo.dart';
 import 'package:whatchord_app/features/midi/midi.dart';
+import 'package:whatchord_app/features/onboarding/onboarding.dart';
 
 final settingsResetProvider = Provider<SettingsResetService>((ref) {
   return SettingsResetService(ref);
@@ -13,10 +14,10 @@ class SettingsResetService {
   final Ref _ref;
 
   Future<void> resetAllToDefaults() async {
-    // Exit the demo first so its previews end before settings are cleared.
-    _ref
-        .read(demoModeProvider.notifier)
-        .setEnabledFor(enabled: false, variant: DemoModeVariant.interactive);
+    // Exit the demo and guide first so their previews end before settings are
+    // cleared.
+    _ref.read(demoModeProvider.notifier).setEnabled(false);
+    _ref.read(firstChordGuideActiveProvider.notifier).end();
 
     // Cancel any reconnect/backoff workflow before forgetting its device. This
     // immediately normalizes connection UI to "Not connected" when idle.

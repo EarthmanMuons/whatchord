@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum DemoModeVariant { interactive, screenshot, animation }
+enum DemoModeVariant { screenshot, animation }
 
 final demoModeVariantProvider =
     NotifierProvider<DemoModeVariantNotifier, DemoModeVariant>(
@@ -9,7 +9,7 @@ final demoModeVariantProvider =
 
 class DemoModeVariantNotifier extends Notifier<DemoModeVariant> {
   @override
-  DemoModeVariant build() => DemoModeVariant.interactive;
+  DemoModeVariant build() => DemoModeVariant.screenshot;
 
   void setVariant(DemoModeVariant variant) {
     if (variant == state) return;

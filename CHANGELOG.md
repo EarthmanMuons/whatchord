@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- A first-chord guide replaces the tour. It walks you through building C major
+  one note at a time. You can replay it from Help & Support.
+
 ### Changed
 
 - The main page has a new look. The chord takes the place of the card in large
