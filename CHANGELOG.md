@@ -22,6 +22,10 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   play, and long names shrink before moving to a second line.
 - Labeled Explore and Why buttons replace the hidden taps on the chord card.
   "Why" compares the possible names even when no alternative is listed.
+- Tablets explain each chord as you play it, beside the chord in landscape and
+  below it in portrait. Close the explanation for a larger chord, and the app
+  remembers your choice.
+- The reasons in "Why this chord?" are shorter and easier to scan.
 - Other possible names for a chord are lettered like the chord itself, so they
   stand apart from its full name.
 - Two notes now show their names in the same large lettering, such as "C → E",

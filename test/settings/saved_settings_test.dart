@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/audio/audio.dart';
 import 'package:whatchord_app/features/chords/chords.dart';
+import 'package:whatchord_app/features/home/home.dart';
 import 'package:whatchord_app/features/key/key.dart';
 import 'package:whatchord_app/features/midi/midi.dart';
 import 'package:whatchord_app/features/midi/providers/bluetooth_permission_service_provider.dart';
@@ -41,6 +42,7 @@ const _saved = <String, Object>{
   'midi.lastConnectedAtMs': 1000,
   'midi.autoReconnect': false,
   'onboarding.hasSeenTour': true,
+  'home.whyPanelOpen': false,
 };
 
 Map<String, Object?> _settingsIn(ProviderContainer container) {
@@ -68,6 +70,7 @@ Map<String, Object?> _settingsIn(ProviderContainer container) {
     'connectedAt': midi.lastConnectedAtMs,
     'autoReconnect': midi.autoReconnect,
     'hasSeenTour': container.read(guideSeenProvider),
+    'whyPanelOpen': container.read(whyPanelOpenProvider),
   };
 }
 
@@ -117,6 +120,7 @@ void main() {
       'connectedAt': 1000,
       'autoReconnect': false,
       'hasSeenTour': true,
+      'whyPanelOpen': false,
     });
   });
 

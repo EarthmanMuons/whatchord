@@ -33,6 +33,10 @@ class AppLayoutConfig {
   /// Whether there is room beside the essentials for extra context.
   bool get isRoomy => sizeClass != WindowSizeClass.compact;
 
+  /// Whether the chord sits above its other names and buttons. Only landscape
+  /// phones, which are short, put them side by side.
+  bool get isStacked => !isLandscape || isRoomy;
+
   // Readout
 
   /// Space between the page content and the side of the safe area.
@@ -64,6 +68,21 @@ class AppLayoutConfig {
     this.whiteKeyAspectRatio = 7.0,
     required this.firstMidiNote,
   });
+
+  AppLayoutConfig copyWith({double? chordSymbolSize, int? whiteKeyCount}) =>
+      AppLayoutConfig(
+        sizeClass: sizeClass,
+        isLandscape: isLandscape,
+        pageInset: pageInset,
+        chordSymbolSize: chordSymbolSize ?? this.chordSymbolSize,
+        readoutTextScale: readoutTextScale,
+        inputDisplayVisualScale: inputDisplayVisualScale,
+        tonalityBarTextScale: tonalityBarTextScale,
+        middleCLabelTextScale: middleCLabelTextScale,
+        whiteKeyCount: whiteKeyCount ?? this.whiteKeyCount,
+        whiteKeyAspectRatio: whiteKeyAspectRatio,
+        firstMidiNote: firstMidiNote,
+      );
 }
 
 /// Largest height the resizable keyboard may occupy in the current layout.
@@ -77,7 +96,7 @@ class AppLayoutConfig {
 ///
 /// [minContent] is the floor reserved for the page content above the keyboard;
 /// when null it defaults per orientation. Home passes
-/// [portraitReadoutMinHeight] to keep its chord readable.
+/// [stackedReadoutMinHeight] to keep its chord readable.
 ///
 /// The resize handle is overlaid on the keyboard's top edge, so it is not
 /// reserved here. The result may be small or negative on short screens; callers
@@ -98,9 +117,9 @@ double maxKeyboardHeightForLayout({
 /// space, so the keyboard's felt stays visible below it.
 const double kPianoSeparatorLineHeight = 7.0;
 
-/// Portrait height kept for the chord, its name, and one line of other readings
+/// Height kept for the chord, its name, and one line of other readings
 /// however large the keyboard grows.
-double portraitReadoutMinHeight(AppLayoutConfig config) =>
+double stackedReadoutMinHeight(AppLayoutConfig config) =>
     config.chordSymbolSize + 110 * config.readoutTextScale;
 
 /// Where the portrait chord symbol's box ends, from the top of the page. It
@@ -145,19 +164,7 @@ AppLayoutConfig resolveAppLayoutConfig(BoxConstraints constraints) {
 
   if (base.whiteKeyCount == whiteKeyCount) return base;
 
-  return AppLayoutConfig(
-    sizeClass: base.sizeClass,
-    isLandscape: base.isLandscape,
-    pageInset: base.pageInset,
-    chordSymbolSize: base.chordSymbolSize,
-    readoutTextScale: base.readoutTextScale,
-    inputDisplayVisualScale: base.inputDisplayVisualScale,
-    tonalityBarTextScale: base.tonalityBarTextScale,
-    middleCLabelTextScale: base.middleCLabelTextScale,
-    whiteKeyCount: whiteKeyCount,
-    whiteKeyAspectRatio: base.whiteKeyAspectRatio,
-    firstMidiNote: base.firstMidiNote,
-  );
+  return base.copyWith(whiteKeyCount: whiteKeyCount);
 }
 
 int _resolveVisibleWhiteKeyCount({
