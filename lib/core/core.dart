@@ -31,6 +31,7 @@ export 'widgets/chip_flip_transition.dart';
 export 'widgets/circular_play_button.dart';
 export 'widgets/copy_choice_dialog.dart';
 export 'widgets/cyclic_wheel.dart';
+export 'widgets/fade_in.dart';
 export 'widgets/faded_scroll_view.dart';
 export 'widgets/idle_blackout_overlay.dart';
 export 'widgets/motion.dart';

@@ -436,7 +436,7 @@ class _KeyTopBar extends ConsumerWidget {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.settings),
+                  icon: const Icon(Icons.tune),
                 ),
               ),
             ],

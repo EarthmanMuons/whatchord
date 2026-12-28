@@ -68,6 +68,30 @@ final inputIdleEligibleProvider = Provider<bool>((ref) {
   return ref.watch(inputIdleProvider).isEligible;
 });
 
+/// Quiet time after the last release before the page invites playing again.
+/// Shorter than [inputIdleCooldownProvider], which also moves the piano, but
+/// long enough that the prompt stays away between chords.
+const playPromptDelay = Duration(seconds: 3);
+
+/// Whether the page should show its opening prompt.
+final playPromptVisibleProvider = NotifierProvider<PlayPromptNotifier, bool>(
+  PlayPromptNotifier.new,
+);
+
+class PlayPromptNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    final (idle, engaged) = ref.watch(
+      inputIdleProvider.select((s) => (s.isEligible, s.isEngagedNow)),
+    );
+    if (idle || engaged) return idle;
+
+    final timer = Timer(playPromptDelay, () => state = true);
+    ref.onDispose(timer.cancel);
+    return false;
+  }
+}
+
 class InputIdleNotifier extends Notifier<InputIdleState> {
   Timer? _timer;
 

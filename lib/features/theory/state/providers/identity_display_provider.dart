@@ -10,6 +10,7 @@ import '../../presentation/models/identity_display.dart';
 import '../../presentation/services/analysis_details_formatter.dart';
 import 'analysis_context_provider.dart';
 import 'analysis_mode_provider.dart';
+import 'chord_member_spellings_providers.dart';
 import 'chord_presentation_provider.dart';
 import 'displayed_chord_provider.dart';
 import 'theory_preferences_notifier.dart';
@@ -71,16 +72,15 @@ final identityDisplayProvider = Provider<IdentityDisplay?>((ref) {
           direction: IntervalLabelDirection.fromBass,
         );
 
-        final bassPc = bassMidi % 12;
-        final root = noteNameForPitchClass(bassPc, tonality: tonality);
-        final displayRoot = noteDisplayLabel(
-          root,
-          noteNameSystem: noteNameSystem,
-        );
+        final spelling = ref.watch(intervalSpellingProvider);
+        if (spelling == null) return null;
+        String display(String name) =>
+            noteDisplayLabel(name, noteNameSystem: noteNameSystem);
+        final displayRoot = display(spelling.lower);
 
         return IntervalDisplay(
-          referenceName: displayRoot,
-          intervalLabel: interval.long,
+          lowerName: displayRoot,
+          upperName: display(spelling.upper),
           longLabel: interval.long,
           secondaryLabel: 'Interval · above $displayRoot',
           debugText: analysisDetailsForInterval(
@@ -117,11 +117,7 @@ final identityDisplayProvider = Provider<IdentityDisplay?>((ref) {
             .toList(growable: false);
 
         final inversion = InversionFormatter.format(id);
-        final secondaryLabel = id.hasImpliedRoot
-            ? 'Chord · rootless'
-            : (inversion == null || inversion.trim().isEmpty)
-            ? 'Chord'
-            : 'Chord · $inversion';
+        final secondaryLabel = id.hasImpliedRoot ? 'rootless' : inversion;
 
         final qualityLabel = id.quality.label(ChordQualityLabelForm.academic);
 
@@ -157,7 +153,15 @@ final identityDisplayProvider = Provider<IdentityDisplay?>((ref) {
           },
         );
 
+        final nameParts = ChordLongFormFormatter.formatParts(
+          identity: id,
+          tonality: tonality,
+          noteNameSystem: noteNameSystem,
+        );
+
         return ChordDisplay(
+          chordName: nameParts.chord,
+          bassName: nameParts.bass,
           symbol: presentation.symbol,
           longLabel: presentation.longLabel,
           semanticLabel: presentation.semanticLabel,

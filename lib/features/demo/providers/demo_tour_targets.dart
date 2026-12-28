@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// A home-screen element a guided-tour step can outline.
 enum DemoTarget {
-  chordCard,
+  exploreButton,
   alternatives,
   scaleDegrees,
   lookupButton,
@@ -17,20 +17,20 @@ enum DemoTarget {
 /// so a single shared key per role is safe.
 class DemoTourKeys {
   DemoTourKeys()
-    : chordCard = GlobalKey(debugLabel: 'demoTour.chordCard'),
+    : exploreButton = GlobalKey(debugLabel: 'demoTour.exploreButton'),
       alternatives = GlobalKey(debugLabel: 'demoTour.alternatives'),
       scaleDegrees = GlobalKey(debugLabel: 'demoTour.scaleDegrees'),
       lookupButton = GlobalKey(debugLabel: 'demoTour.lookupButton'),
       midiIcon = GlobalKey(debugLabel: 'demoTour.midiIcon');
 
-  final GlobalKey chordCard;
+  final GlobalKey exploreButton;
   final GlobalKey alternatives;
   final GlobalKey scaleDegrees;
   final GlobalKey lookupButton;
   final GlobalKey midiIcon;
 
   GlobalKey forTarget(DemoTarget target) => switch (target) {
-    DemoTarget.chordCard => chordCard,
+    DemoTarget.exploreButton => exploreButton,
     DemoTarget.alternatives => alternatives,
     DemoTarget.scaleDegrees => scaleDegrees,
     DemoTarget.lookupButton => lookupButton,

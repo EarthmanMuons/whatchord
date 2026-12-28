@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/demo/demo.dart';
 import 'package:whatchord_app/features/home/home.dart';
+import 'package:whatchord_app/features/home/widgets/chord_readout.dart';
 import 'package:whatchord_app/features/input/widgets/input_display/input_note_chip.dart';
 import 'package:whatchord_app/features/input/widgets/input_display/pedal_indicator.dart';
 import 'package:whatchord_app/features/input/widgets/input_display/sostenuto_indicator.dart';
@@ -34,6 +35,7 @@ import '../../../test/midi/fake_midi_ble_service.dart';
 const _outDir = String.fromEnvironment('OUT');
 const _pixelRatio = 3.0;
 const _phone = Size(393, 700);
+const _keyTooltip = 'Choose a key or detection mode';
 
 void main() {
   testWidgets('main screen', (tester) async {
@@ -47,12 +49,12 @@ void main() {
       find.byType(HomePage),
       // Numbered in the order the article describes them.
       badges: [
-        (find.byKey(keys.chordCard), Alignment.topLeft),
+        (find.byType(ChordReadout), Alignment.topLeft),
         (find.byKey(keys.alternatives), Alignment.centerLeft),
         (find.byType(PedalIndicator), Alignment.topCenter),
         (find.byType(InputNoteChip).last, Alignment.topRight),
         (find.byKey(keys.lookupButton), Alignment.topRight),
-        (find.byType(FilledButton), Alignment.topRight),
+        (find.byTooltip(_keyTooltip), Alignment.topRight),
         (find.byKey(keys.scaleDegrees), Alignment.topLeft),
         (find.byKey(keys.midiIcon), Alignment.bottomLeft),
         (find.byType(ScrollablePianoKeyboard), Alignment.centerLeft),
@@ -127,7 +129,7 @@ void main() {
     await app.show(const HomePage());
     await app.play([60, 64, 67]);
     await tester.tap(
-      find.byKey(app.container.read(demoTourKeysProvider).chordCard),
+      find.byKey(app.container.read(demoTourKeysProvider).exploreButton),
     );
     await app.settle();
     await app.release([60, 64, 67]);
@@ -171,7 +173,7 @@ void main() {
           onOpenPicker: () {},
         ),
       );
-      await app.capture(name, find.byType(FilledButton), radius: 24);
+      await app.capture(name, find.byTooltip(_keyTooltip), radius: 8);
       await app.close();
     });
   }

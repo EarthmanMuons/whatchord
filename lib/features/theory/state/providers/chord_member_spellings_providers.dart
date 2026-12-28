@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatchord/whatchord.dart';
 
+import 'package:whatchord_app/features/input/input.dart';
+
 import 'analysis_context_provider.dart';
+import 'analysis_mode_provider.dart';
 import 'chord_presentation_provider.dart';
 
 /// Role-aware spelled chord members for the current voicing (unique pitch classes).
@@ -47,4 +50,20 @@ final chordMemberSpellingsByPcProvider = Provider<Map<int, String>>((ref) {
   }
 
   return Map<int, String>.unmodifiable(map);
+});
+
+/// The two notes of the interval being played, or null unless exactly two notes
+/// sound.
+final intervalSpellingProvider = Provider<({String lower, String upper})?>((
+  ref,
+) {
+  if (ref.watch(analysisModeProvider) != AnalysisMode.dyad) return null;
+  final midis = ref.watch(soundingNoteNumbersSortedProvider);
+  if (midis.length != 2) return null;
+
+  return spellInterval(
+    lowerPc: midis.first % 12,
+    upperPc: midis.last % 12,
+    tonality: ref.watch(analysisContextProvider.select((c) => c.tonality)),
+  );
 });

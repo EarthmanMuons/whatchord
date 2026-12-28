@@ -1,0 +1,178 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:whatchord_app/core/core.dart';
+import 'package:whatchord_app/features/chords/chords.dart';
+import 'package:whatchord_app/features/demo/demo.dart';
+import 'package:whatchord_app/features/input/input.dart';
+import 'package:whatchord_app/features/layout/layout.dart';
+import 'package:whatchord_app/features/theory/theory.dart';
+
+import 'chord_ranking_details_sheet.dart';
+
+/// What can be done with the chord. The row holds still: Explore is always on
+/// the left, and Why appears on the right once notes are played.
+class HomeActions extends ConsumerWidget {
+  const HomeActions({super.key, required this.config});
+
+  final AppLayoutConfig config;
+
+  static const _gap = 20.0;
+  static const _buttonPadding = 8.0;
+
+  /// A button's width besides its word: the icon, the gap, and the padding.
+  static const _buttonChrome = 36.0 + _buttonPadding * 2;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasChord = ref.watch(heldIdentityDisplayProvider) is ChordDisplay;
+    final idle = ref.watch(playPromptVisibleProvider);
+    final seed = ref.watch(exploreSeedIdentityProvider);
+
+    final style = Theme.of(context).textTheme.labelLarge!.copyWith(
+      fontSize: 16 * math.min(config.readoutTextScale, 1.15),
+      fontWeight: FontWeight.w600,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final showWords =
+            _wordWidth(context, 'Explore', style) +
+                _wordWidth(context, 'Why', style) +
+                _buttonChrome * 2 +
+                _gap <=
+            constraints.maxWidth;
+
+        return Row(
+          children: [
+            _ActionButton(
+              key: ref.watch(demoTourKeysProvider).exploreButton,
+              icon: const Icon(Icons.dashboard_customize_outlined),
+              word: 'Explore',
+              tooltip: 'Explore chords',
+              showWord: showWords,
+              style: style,
+              onPressed: () => unawaited(
+                Navigator.of(context)
+                    .push(ExploreChordPage.route(seedIdentity: seed)),
+              ),
+            ),
+            const Spacer(),
+            FadeIn(
+              visible: hasChord || !idle,
+              dimmed: !hasChord,
+              child: _ActionButton(
+                icon: const Icon(Icons.help_outline),
+                word: 'Why',
+                iconLast: true,
+                tooltip: 'Why this chord?',
+                showWord: showWords,
+                style: style,
+                onPressed: !hasChord
+                    ? null
+                    : () => unawaited(
+                        showChordRankingDetailsSheet(
+                          context,
+                          snapshot: ChordRankingDetailsSnapshot.capture(ref),
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  double _wordWidth(BuildContext context, String word, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: word, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({
+    super.key,
+    required this.icon,
+    required this.word,
+    this.tooltip,
+    this.iconLast = false,
+    required this.showWord,
+    required this.style,
+    required this.onPressed,
+  });
+
+  final Widget icon;
+  final String word;
+  final String? tooltip;
+
+  /// Puts the icon after the word, for a button on the right edge.
+  final bool iconLast;
+  final bool showWord;
+  final TextStyle style;
+  final VoidCallback? onPressed;
+
+  static double _iconScale(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.4);
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final label = tooltip ?? word;
+
+    // The padding hangs past the row, so each icon meets its edge. The last one
+    // centers over the larger icon in the row below.
+    return Transform.translate(
+      offset: Offset(iconLast ? 6 : -HomeActions._buttonPadding, 0),
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: TextButton(
+          onPressed: onPressed,
+          style: TextButton.styleFrom(
+            foregroundColor: cs.onSurface,
+            // The row fades the whole button instead.
+            disabledForegroundColor: cs.onSurface,
+            iconSize: showWord ? 20 * _iconScale(context) : 26,
+            minimumSize: const Size.square(48),
+            padding: const EdgeInsets.symmetric(
+              horizontal: HomeActions._buttonPadding,
+            ),
+            textStyle: style,
+          ),
+          child: Semantics(
+            label: label,
+            excludeSemantics: true,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (showWord && iconLast) ...[
+                  Text(word, maxLines: 1),
+                  const SizedBox(width: 8),
+                ],
+                IconTheme.merge(
+                  data: IconThemeData(color: cs.primary),
+                  child: icon,
+                ),
+                if (showWord && !iconLast) ...[
+                  const SizedBox(width: 8),
+                  Text(word, maxLines: 1),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

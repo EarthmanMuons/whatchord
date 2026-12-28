@@ -13,10 +13,8 @@ const _fullKeyboardWhiteKeyCount = PianoGeometry.fullKeyboardWhiteKeyCount;
 const _keyboardLowestMidiNote = 21; // A0
 const _adaptiveMinWhiteKeyWidth = 18.0;
 
-const _mediumIdentityCardTextScale = 1.2;
-const _expandedIdentityTextScale = 1.6;
-const _mediumAlternativeTextScale = 1.15;
-const _expandedAlternativeTextScale = 1.3;
+const _mediumReadoutTextScale = 1.15;
+const _expandedReadoutTextScale = 1.3;
 const _mediumInputDisplayVisualScale = 1.15;
 const _expandedInputDisplayVisualScale = 1.28;
 const _mediumTonalityBarTextScale = 1.1;
@@ -35,19 +33,15 @@ class AppLayoutConfig {
   /// Whether there is room beside the essentials for extra context.
   bool get isRoomy => sizeClass != WindowSizeClass.compact;
 
-  // Analysis
-  final EdgeInsets analysisPadding;
-  final double chordCardMaxWidth;
-  final EdgeInsets detailsSectionPadding; // right panel (landscape)
-  final EdgeInsets inputDisplayPadding;
-  final double analysisCardPreferredWidth;
-  final double analysisCardHeight;
-  final double analysisCardMaxHeight;
-  final double analysisTopPadMin;
-  final double analysisTopPadMax;
-  final double analysisListGap;
-  final double identityCardTextScale;
-  final double alternativeTextScale;
+  // Readout
+
+  /// Space between the page content and the side of the safe area.
+  final double pageInset;
+
+  /// Size of the main chord symbol. Most names fit at this size; longer ones
+  /// step down or break onto a second line within the same height.
+  final double chordSymbolSize;
+  final double readoutTextScale;
   final double inputDisplayVisualScale;
   final double tonalityBarTextScale;
   final double middleCLabelTextScale;
@@ -60,18 +54,9 @@ class AppLayoutConfig {
   const AppLayoutConfig({
     required this.sizeClass,
     required this.isLandscape,
-    required this.analysisPadding,
-    required this.chordCardMaxWidth,
-    required this.detailsSectionPadding,
-    required this.inputDisplayPadding,
-    required this.analysisCardPreferredWidth,
-    required this.analysisCardHeight,
-    required this.analysisCardMaxHeight,
-    required this.analysisTopPadMin,
-    required this.analysisTopPadMax,
-    required this.analysisListGap,
-    required this.identityCardTextScale,
-    required this.alternativeTextScale,
+    required this.pageInset,
+    required this.chordSymbolSize,
+    required this.readoutTextScale,
     required this.inputDisplayVisualScale,
     required this.tonalityBarTextScale,
     required this.middleCLabelTextScale,
@@ -91,9 +76,8 @@ class AppLayoutConfig {
 /// growing the keyboard can never starve the content above it.
 ///
 /// [minContent] is the floor reserved for the page content above the keyboard;
-/// when null it defaults per orientation. Pages with a fixed-size hero element
-/// (the home identity card) should pass a value large enough to keep it intact,
-/// e.g. via [portraitAnalysisMinContent].
+/// when null it defaults per orientation. Home passes
+/// [portraitReadoutMinHeight] to keep its chord readable.
 ///
 /// The resize handle is overlaid on the keyboard's top edge, so it is not
 /// reserved here. The result may be small or negative on short screens; callers
@@ -109,70 +93,26 @@ double maxKeyboardHeightForLayout({
   return availableHeight - reservedChrome - resolvedMinContent;
 }
 
-/// Room reserved below the identity card (portrait) for the alternative list.
-/// The card rises into its top padding as the keyboard grows
-/// so this stays visible; once the top padding bottoms out, the list yields.
-const double kPortraitAlternativeListReserve = 60.0;
-
 /// Height of the separator band drawn above the keyboard (the resize splitter
 /// sits on it just above the 1px felt line, reading as one splitter line). Layout
 /// space, so the keyboard's felt stays visible below it.
 const double kPianoSeparatorLineHeight = 7.0;
 
-/// Minimum portrait analysis-lane height that keeps the identity card fully
-/// visible with its smallest top padding and room for the alternatives
-/// list, so an enlarged keyboard can never squeeze the card into the input
-/// chips below it.
-double portraitAnalysisMinContent(AppLayoutConfig config) {
-  return config.analysisPadding.vertical +
-      config.analysisCardHeight +
-      config.analysisTopPadMin +
-      config.analysisListGap +
-      kPortraitAlternativeListReserve;
-}
+/// Portrait height kept for the chord, its name, and one line of other readings
+/// however large the keyboard grows.
+double portraitReadoutMinHeight(AppLayoutConfig config) =>
+    config.chordSymbolSize + 110 * config.readoutTextScale;
 
-/// Smallest portrait identity card, reached only when the lane is crowded.
-const double kMinIdentityCardHeight = 132.0;
-
-typedef PortraitAnalysisLane = ({
-  double topPad,
-  double cardHeight,
-  double listMaxHeight,
-});
-
-/// Divides the portrait analysis lane between the identity card and the list
-/// of alternatives below it.
-///
-/// As the lane shrinks, the space above the card goes first, down to its
-/// minimum, then the card itself, then the rest of the space above it. That
-/// keeps [kPortraitAlternativeListReserve] for the list as long as possible.
-PortraitAnalysisLane resolvePortraitAnalysisLane({
-  required AppLayoutConfig config,
+/// Where the portrait chord symbol's box ends, from the top of the page. It
+/// depends only on the space and the text below it, never on the chord, so the
+/// symbol and name hold still.
+double resolveReadoutHeroHeight({
   required double laneHeight,
-  required double textScale,
-}) {
-  final forCardAndPad =
-      laneHeight - config.analysisListGap - kPortraitAlternativeListReserve;
-  final cardHeight = clampDouble(
-    forCardAndPad - config.analysisTopPadMin,
-    kMinIdentityCardHeight,
-    config.analysisCardHeight,
-  );
-  final roomyTopPad = clampDouble(
-    config.analysisTopPadMax - (textScale - 1.0) * 28.0,
-    config.analysisTopPadMin,
-    config.analysisTopPadMax,
-  );
-  final topPad = clampDouble(forCardAndPad - cardHeight, 0.0, roomyTopPad);
-  return (
-    topPad: topPad,
-    cardHeight: cardHeight,
-    listMaxHeight: math.max(
-      0.0,
-      laneHeight - topPad - cardHeight - config.analysisListGap,
-    ),
-  );
-}
+  required double detailHeight,
+}) => math.max(
+  laneHeight * 0.35,
+  math.min(laneHeight * 0.48, laneHeight - detailHeight),
+);
 
 WindowSizeClass windowSizeClassForSize(Size size) {
   final shortestSide = size.shortestSide;
@@ -208,18 +148,9 @@ AppLayoutConfig resolveAppLayoutConfig(BoxConstraints constraints) {
   return AppLayoutConfig(
     sizeClass: base.sizeClass,
     isLandscape: base.isLandscape,
-    analysisPadding: base.analysisPadding,
-    chordCardMaxWidth: base.chordCardMaxWidth,
-    detailsSectionPadding: base.detailsSectionPadding,
-    inputDisplayPadding: base.inputDisplayPadding,
-    analysisCardPreferredWidth: base.analysisCardPreferredWidth,
-    analysisCardHeight: base.analysisCardHeight,
-    analysisCardMaxHeight: base.analysisCardMaxHeight,
-    analysisTopPadMin: base.analysisTopPadMin,
-    analysisTopPadMax: base.analysisTopPadMax,
-    analysisListGap: base.analysisListGap,
-    identityCardTextScale: base.identityCardTextScale,
-    alternativeTextScale: base.alternativeTextScale,
+    pageInset: base.pageInset,
+    chordSymbolSize: base.chordSymbolSize,
+    readoutTextScale: base.readoutTextScale,
     inputDisplayVisualScale: base.inputDisplayVisualScale,
     tonalityBarTextScale: base.tonalityBarTextScale,
     middleCLabelTextScale: base.middleCLabelTextScale,
@@ -248,18 +179,9 @@ int _resolveVisibleWhiteKeyCount({
 const portraitCompactLayoutConfig = AppLayoutConfig(
   sizeClass: WindowSizeClass.compact,
   isLandscape: false,
-  analysisPadding: EdgeInsets.fromLTRB(16, 16, 16, 16),
-  chordCardMaxWidth: 520,
-  detailsSectionPadding: EdgeInsets.zero,
-  inputDisplayPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-  analysisCardPreferredWidth: 320,
-  analysisCardHeight: 180,
-  analysisCardMaxHeight: 172,
-  analysisTopPadMin: 32,
-  analysisTopPadMax: 82,
-  analysisListGap: 18,
-  identityCardTextScale: 1.0,
-  alternativeTextScale: 1.0,
+  pageInset: 20,
+  chordSymbolSize: 140,
+  readoutTextScale: 1.0,
   inputDisplayVisualScale: 1.0,
   tonalityBarTextScale: 1.0,
   middleCLabelTextScale: 1.0,
@@ -271,18 +193,9 @@ const portraitCompactLayoutConfig = AppLayoutConfig(
 const portraitMediumLayoutConfig = AppLayoutConfig(
   sizeClass: WindowSizeClass.medium,
   isLandscape: false,
-  analysisPadding: EdgeInsets.fromLTRB(24, 20, 24, 20),
-  chordCardMaxWidth: 680,
-  detailsSectionPadding: EdgeInsets.zero,
-  inputDisplayPadding: EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-  analysisCardPreferredWidth: 440,
-  analysisCardHeight: 240,
-  analysisCardMaxHeight: 240,
-  analysisTopPadMin: 40,
-  analysisTopPadMax: 92,
-  analysisListGap: 20,
-  identityCardTextScale: _mediumIdentityCardTextScale,
-  alternativeTextScale: _mediumAlternativeTextScale,
+  pageInset: 28,
+  chordSymbolSize: 200,
+  readoutTextScale: _mediumReadoutTextScale,
   inputDisplayVisualScale: _mediumInputDisplayVisualScale,
   tonalityBarTextScale: _mediumTonalityBarTextScale,
   middleCLabelTextScale: _mediumMiddleCLabelTextScale,
@@ -294,18 +207,9 @@ const portraitMediumLayoutConfig = AppLayoutConfig(
 const portraitExpandedLayoutConfig = AppLayoutConfig(
   sizeClass: WindowSizeClass.expanded,
   isLandscape: false,
-  analysisPadding: EdgeInsets.fromLTRB(32, 24, 32, 24),
-  chordCardMaxWidth: 860,
-  detailsSectionPadding: EdgeInsets.zero,
-  inputDisplayPadding: EdgeInsets.symmetric(horizontal: 32, vertical: 10),
-  analysisCardPreferredWidth: 620,
-  analysisCardHeight: 340,
-  analysisCardMaxHeight: 340,
-  analysisTopPadMin: 48,
-  analysisTopPadMax: 108,
-  analysisListGap: 24,
-  identityCardTextScale: 1.55,
-  alternativeTextScale: _expandedAlternativeTextScale,
+  pageInset: 36,
+  chordSymbolSize: 250,
+  readoutTextScale: _expandedReadoutTextScale,
   inputDisplayVisualScale: _expandedInputDisplayVisualScale,
   tonalityBarTextScale: _expandedTonalityBarTextScale,
   middleCLabelTextScale: _expandedMiddleCLabelTextScale,
@@ -317,18 +221,9 @@ const portraitExpandedLayoutConfig = AppLayoutConfig(
 const landscapeCompactLayoutConfig = AppLayoutConfig(
   sizeClass: WindowSizeClass.compact,
   isLandscape: true,
-  analysisPadding: EdgeInsets.fromLTRB(16, 8, 8, 8),
-  chordCardMaxWidth: 520,
-  detailsSectionPadding: EdgeInsets.fromLTRB(8, 12, 16, 12),
-  inputDisplayPadding: EdgeInsets.zero,
-  analysisCardPreferredWidth: 320,
-  analysisCardHeight: 132,
-  analysisCardMaxHeight: 172,
-  analysisTopPadMin: 0,
-  analysisTopPadMax: 0,
-  analysisListGap: 18,
-  identityCardTextScale: 1.0,
-  alternativeTextScale: 1.0,
+  pageInset: 20,
+  chordSymbolSize: 116,
+  readoutTextScale: 1.0,
   inputDisplayVisualScale: 1.0,
   tonalityBarTextScale: 1.0,
   middleCLabelTextScale: 1.0,
@@ -341,18 +236,9 @@ const landscapeCompactLayoutConfig = AppLayoutConfig(
 const landscapeMediumLayoutConfig = AppLayoutConfig(
   sizeClass: WindowSizeClass.medium,
   isLandscape: true,
-  analysisPadding: EdgeInsets.fromLTRB(24, 12, 12, 12),
-  chordCardMaxWidth: 680,
-  detailsSectionPadding: EdgeInsets.fromLTRB(12, 16, 24, 16),
-  inputDisplayPadding: EdgeInsets.zero,
-  analysisCardPreferredWidth: 460,
-  analysisCardHeight: 220,
-  analysisCardMaxHeight: 240,
-  analysisTopPadMin: 0,
-  analysisTopPadMax: 0,
-  analysisListGap: 20,
-  identityCardTextScale: _mediumIdentityCardTextScale,
-  alternativeTextScale: _mediumAlternativeTextScale,
+  pageInset: 28,
+  chordSymbolSize: 190,
+  readoutTextScale: _mediumReadoutTextScale,
   inputDisplayVisualScale: _mediumInputDisplayVisualScale,
   tonalityBarTextScale: _mediumTonalityBarTextScale,
   middleCLabelTextScale: _mediumMiddleCLabelTextScale,
@@ -364,18 +250,9 @@ const landscapeMediumLayoutConfig = AppLayoutConfig(
 const landscapeExpandedLayoutConfig = AppLayoutConfig(
   sizeClass: WindowSizeClass.expanded,
   isLandscape: true,
-  analysisPadding: EdgeInsets.fromLTRB(32, 16, 16, 16),
-  chordCardMaxWidth: 860,
-  detailsSectionPadding: EdgeInsets.fromLTRB(16, 20, 32, 20),
-  inputDisplayPadding: EdgeInsets.zero,
-  analysisCardPreferredWidth: 640,
-  analysisCardHeight: 300,
-  analysisCardMaxHeight: 320,
-  analysisTopPadMin: 0,
-  analysisTopPadMax: 0,
-  analysisListGap: 24,
-  identityCardTextScale: _expandedIdentityTextScale,
-  alternativeTextScale: _expandedAlternativeTextScale,
+  pageInset: 36,
+  chordSymbolSize: 240,
+  readoutTextScale: _expandedReadoutTextScale,
   inputDisplayVisualScale: _expandedInputDisplayVisualScale,
   tonalityBarTextScale: _expandedTonalityBarTextScale,
   middleCLabelTextScale: _expandedMiddleCLabelTextScale,

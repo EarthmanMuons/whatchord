@@ -84,7 +84,7 @@ class ExploreTopBar extends StatelessWidget {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.settings),
+                  icon: const Icon(Icons.tune),
                 ),
               ),
             ],

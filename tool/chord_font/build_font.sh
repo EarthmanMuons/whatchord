@@ -18,3 +18,18 @@ pyftsubset "$work_dir/limited.ttf" \
   --unicodes="U+0020-007E,U+00A0-00FF,U+2192" \
   --layout-features="kern,mark,mkmk,ccmp,locl" \
   --output-file="assets/fonts/SofiaSansCondensed.ttf"
+
+# The arrow is set at about half the size of the letters beside it. Raising it
+# centers it between them.
+python - assets/fonts/SofiaSansCondensed.ttf <<'PY'
+import sys
+
+from fontTools.ttLib import TTFont
+
+path = sys.argv[1]
+font = TTFont(path)
+glyph = font["glyf"][font.getBestCmap()[0x2192]]
+glyph.coordinates.translate((0, 215))
+glyph.recalcBounds(font["glyf"])
+font.save(path)
+PY
