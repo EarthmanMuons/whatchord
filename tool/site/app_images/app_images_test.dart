@@ -14,7 +14,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:whatchord_app/core/core.dart';
-import 'package:whatchord_app/features/demo/demo.dart';
 import 'package:whatchord_app/features/home/home.dart';
 import 'package:whatchord_app/features/home/widgets/chord_readout.dart';
 import 'package:whatchord_app/features/input/widgets/input_display/input_note_chip.dart';
@@ -37,30 +36,35 @@ const _pixelRatio = 3.0;
 const _phone = Size(393, 700);
 const _keyTooltip = 'Choose a key or detection mode';
 
+/// Finds tooltips that are hidden from screen readers, which
+/// [CommonFinders.byTooltip] skips.
+Finder _byTooltip(String message) => find.byWidgetPredicate(
+  (widget) => widget is Tooltip && widget.message == message,
+);
+
 void main() {
   testWidgets('main screen', (tester) async {
     final app = await _App.start(tester);
     await app.show(const HomePage());
     await app.play([59, 62, 65, 69]);
 
-    final keys = app.container.read(demoTourKeysProvider);
     await app.capture(
       'main-screen',
       find.byType(HomePage),
       // Numbered in the order the article describes them.
       badges: [
         (find.byType(ChordReadout), Alignment.topLeft),
-        (find.byKey(keys.alternatives), Alignment.centerLeft),
+        (_byTooltip('Compare names'), Alignment.centerLeft),
         (find.byType(PedalIndicator), Alignment.topCenter),
         (find.byType(InputNoteChip).last, Alignment.topRight),
-        (find.byKey(keys.lookupButton), Alignment.topRight),
+        (_byTooltip('Enter notes'), Alignment.topRight),
         (find.byTooltip(_keyTooltip), Alignment.topRight),
-        (find.byKey(keys.scaleDegrees), Alignment.topLeft),
-        (find.byKey(keys.midiIcon), Alignment.bottomLeft),
+        (_byTooltip('Open scale explorer'), Alignment.topLeft),
+        (find.byType(MidiStatusButton), Alignment.bottomLeft),
         (find.byType(ScrollablePianoKeyboard), Alignment.centerLeft),
       ],
     );
-    await app.capture('search', find.byKey(keys.lookupButton), radius: 10);
+    await app.capture('search', _byTooltip('Enter notes'), radius: 10);
     await app.capture('share', find.byTooltip('Share chord'), radius: 24);
     await app.capture('settings', find.byTooltip('Settings'), radius: 24);
     await app.captureMark('pedal-up', find.byType(PedalIndicator));
@@ -95,9 +99,7 @@ void main() {
     final app = await _App.start(tester);
     await app.show(const HomePage());
     await app.play([59, 62, 65, 69]);
-    await tester.tap(
-      find.byKey(app.container.read(demoTourKeysProvider).alternatives),
-    );
+    await tester.tap(_byTooltip('Compare names'));
     await app.settle();
     await app.capture('why-this-chord', find.byType(BottomSheet), radius: 28);
     await app.close();
@@ -128,9 +130,7 @@ void main() {
     final app = await _App.start(tester);
     await app.show(const HomePage());
     await app.play([60, 64, 67]);
-    await tester.tap(
-      find.byKey(app.container.read(demoTourKeysProvider).exploreButton),
-    );
+    await tester.tap(_byTooltip('Explore chords'));
     await app.settle();
     await app.release([60, 64, 67]);
     await app.play([60, 64, 69]);

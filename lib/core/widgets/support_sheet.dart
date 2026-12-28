@@ -10,7 +10,7 @@ enum SupportSheetContext { general, analysisDetails }
 Future<void> showSupportSheet(
   BuildContext context, {
   SupportSheetContext supportContext = SupportSheetContext.general,
-  VoidCallback? onReplayTour,
+  VoidCallback? onReplayGuide,
 }) async {
   final shortestSide = MediaQuery.sizeOf(context).shortestSide;
   final isCompact = shortestSide < 600;
@@ -28,7 +28,7 @@ Future<void> showSupportSheet(
           ),
           child: _SupportSheetContent(
             supportContext: supportContext,
-            onReplayTour: onReplayTour,
+            onReplayGuide: onReplayGuide,
           ),
         );
       },
@@ -50,7 +50,7 @@ Future<void> showSupportSheet(
           ),
           child: _SupportSheetContent(
             supportContext: supportContext,
-            onReplayTour: onReplayTour,
+            onReplayGuide: onReplayGuide,
             showCloseButton: true,
           ),
         ),
@@ -62,12 +62,12 @@ Future<void> showSupportSheet(
 class _SupportSheetContent extends StatelessWidget {
   const _SupportSheetContent({
     required this.supportContext,
-    this.onReplayTour,
+    this.onReplayGuide,
     this.showCloseButton = false,
   });
 
   final SupportSheetContext supportContext;
-  final VoidCallback? onReplayTour;
+  final VoidCallback? onReplayGuide;
   final bool showCloseButton;
 
   @override
@@ -98,18 +98,20 @@ class _SupportSheetContent extends StatelessWidget {
                     'For chord identification reports, copy Analysis Details first when possible. It includes the exact notes, key context, and app version needed to reproduce the result.',
                   )
                 else ...[
-                  if (onReplayTour != null) ...[
+                  if (onReplayGuide != null) ...[
                     Semantics(
-                      onTapHint: 'Start the guided tour',
+                      onTapHint: 'Start the first-chord guide',
                       child: ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.play_circle_outline),
-                        title: const Text('Take a Tour'),
-                        subtitle: const Text('Replay the guided walkthrough'),
+                        title: const Text('Build Your First Chord'),
+                        subtitle: const Text(
+                          'Replay the guide from the first launch',
+                        ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () {
                           Navigator.of(context).pop();
-                          onReplayTour!();
+                          onReplayGuide!();
                         },
                       ),
                     ),
@@ -118,23 +120,23 @@ class _SupportSheetContent extends StatelessWidget {
                     const SizedBox(height: 12),
                   ],
                   const _SupportInstruction(
-                    action: 'Tap the chord card',
-                    description: 'to explore chords with different roots, qualities, extensions, and bass notes.',
+                    action: 'Tap Explore',
+                    description: 'to try the chord with different roots, qualities, extensions, and bass notes.',
                   ),
                   const SizedBox(height: 8),
                   const _SupportInstruction(
-                    action: 'Tap an alternative',
+                    action: 'Tap Why',
                     description:
                         'to see why WhatChord ranked the current chord first.',
                   ),
                   const SizedBox(height: 8),
                   const _SupportInstruction(
-                    action: 'Tap the scale-degree strip',
+                    action: 'Tap Scale',
                     description: 'to explore scale tones, keyboard patterns, and diatonic chords.',
                   ),
                   const SizedBox(height: 8),
                   const _SupportInstruction(
-                    action: 'Long-press the chord card',
+                    action: 'Hold the chord',
                     description: 'to show diagnostic details for reporting a chord result.',
                   ),
                   const SizedBox(height: 16),

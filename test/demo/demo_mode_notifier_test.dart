@@ -34,7 +34,7 @@ void main() {
 
   Future<void> setDemo({
     required bool enabled,
-    DemoModeVariant variant = DemoModeVariant.interactive,
+    DemoModeVariant variant = DemoModeVariant.screenshot,
   }) async {
     container
         .read(demoModeProvider.notifier)
@@ -52,14 +52,14 @@ void main() {
     container.listen(keyModeProvider, (_, _) {});
   });
 
-  test('the tour shows its own key without saving it', () async {
+  test('the demo shows its own key without saving it', () async {
     await setDemo(enabled: true);
 
     expect(container.read(selectedTonalityProvider), _cMajor);
     expect(stored(), _saved);
   });
 
-  test('leaving the tour restores the key and automatic detection', () async {
+  test('leaving the demo restores the key and automatic detection', () async {
     await setDemo(enabled: true);
     await setDemo(enabled: false);
 
@@ -68,7 +68,7 @@ void main() {
     expect(stored(), _saved);
   });
 
-  test('a key picked during the tour is kept', () async {
+  test('a key picked during the demo is kept', () async {
     await setDemo(enabled: true);
     await container
         .read(selectedTonalityProvider.notifier)

@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import 'demo_mode_variant_notifier.dart';
-import 'demo_tour_targets.dart';
 
 final demoSequenceProvider =
     NotifierProvider<DemoSequenceNotifier, DemoSequenceState>(
@@ -24,7 +23,6 @@ final demoStepsProvider = Provider<List<DemoStep>>((ref) {
   final variant = ref.watch(demoModeVariantProvider);
   return switch (variant) {
     DemoModeVariant.animation => DemoSequenceNotifier.animationSteps,
-    DemoModeVariant.interactive => DemoSequenceNotifier.interactiveSteps,
     DemoModeVariant.screenshot => DemoSequenceNotifier.screenshotSteps,
   };
 });
@@ -42,10 +40,6 @@ class DemoStep {
   final Tonality? tonality;
   final bool? showChordMemberDegrees;
   final bool? showScaleDegrees;
-  final String? promptText;
-
-  /// Home-screen elements this step outlines.
-  final List<DemoTarget> targets;
 
   const DemoStep({
     this.notes,
@@ -54,8 +48,6 @@ class DemoStep {
     this.tonality,
     this.showChordMemberDegrees,
     this.showScaleDegrees,
-    this.promptText,
-    this.targets = const [],
   });
 }
 
@@ -144,52 +136,6 @@ class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
     ),
   ];
 
-  static final List<DemoStep> interactiveSteps = <DemoStep>[
-    // 1) Welcome / orientation.
-    const DemoStep(
-      notes: {},
-      tonality: Tonality(Tonic.c, TonalityMode.major),
-      promptText: 'Take a quick tour by tapping the arrows.\nConnect a MIDI device anytime to start playing.',
-    ),
-    // 2) C major -- a chord is named instantly.
-    const DemoStep(
-      notes: {60, 64, 67},
-      tonality: Tonality(Tonic.c, TonalityMode.major),
-      // Trailing newline keeps this at two lines so the prompt height matches
-      // the other steps and the layout does not shift when it appears.
-      promptText: 'Play notes and WhatChord names the chord instantly.\n',
-    ),
-    // 3) C6/9 -- inversions and extensions; tap Explore to vary it.
-    const DemoStep(
-      notes: {60, 64, 67, 69, 74},
-      tonality: Tonality(Tonic.c, TonalityMode.major),
-      promptText: 'Inversions and extensions are recognized too.\nTap Explore to try variations.',
-      targets: [DemoTarget.exploreButton],
-    ),
-    // 4) Bm7(b5) -- alternative readings.
-    const DemoStep(
-      notes: {59, 62, 65, 69},
-      tonality: Tonality(Tonic.c, TonalityMode.major),
-      promptText: 'Some voicings have more than one reading.\nTap an alternative to see why.',
-      targets: [DemoTarget.alternatives],
-    ),
-    // 5) Key context and scales. Dm is the ii of C major, so the scale-degree
-    // strip highlights ii -- the key context drives what the display shows.
-    const DemoStep(
-      notes: {62, 65, 69},
-      tonality: Tonality(Tonic.c, TonalityMode.major),
-      promptText: 'Set your key so chords are named in context.\nTap Scale to explore its chords.',
-      targets: [DemoTarget.scaleDegrees],
-    ),
-    // 6) No MIDI -- manual lookup.
-    const DemoStep(
-      notes: {},
-      tonality: Tonality(Tonic.c, TonalityMode.major),
-      promptText: 'No MIDI device? Tap the note to enter notes.\nConnect a device anytime to play.',
-      targets: [DemoTarget.lookupButton, DemoTarget.midiIcon],
-    ),
-  ];
-
   @override
   DemoSequenceState build() {
     ref.listen<DemoModeVariant>(demoModeVariantProvider, (previous, next) {
@@ -210,13 +156,6 @@ class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
     final len = ref.read(demoStepsProvider).length;
     if (len == 0) return;
 
-    // The user-facing tour has a clear start and end; only the dev-only
-    // screenshot/animation variants wrap around.
-    final interactive =
-        ref.read(demoModeVariantProvider) == DemoModeVariant.interactive;
-    final nextIndex = interactive
-        ? index.clamp(0, len - 1)
-        : ((index % len) + len) % len;
-    state = DemoSequenceState(index: nextIndex);
+    state = DemoSequenceState(index: index % len);
   }
 }

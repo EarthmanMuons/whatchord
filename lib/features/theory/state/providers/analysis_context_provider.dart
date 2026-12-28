@@ -17,7 +17,7 @@ final analysisContextProvider = Provider<AnalysisContext>((ref) {
   );
 
   // Demo sequences are authored as solo voicings; pinning them keeps the
-  // scripted tour stable regardless of the user's playing-context setting.
+  // scripted chords stable regardless of the user's playing-context setting.
   final playingContext = ref.watch(demoModeProvider)
       ? PlayingContext.solo
       : ref.watch(playingContextProvider);

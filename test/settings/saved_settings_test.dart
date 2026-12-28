@@ -67,7 +67,7 @@ Map<String, Object?> _settingsIn(ProviderContainer container) {
     'deviceId': midi.lastConnectedDeviceId,
     'connectedAt': midi.lastConnectedAtMs,
     'autoReconnect': midi.autoReconnect,
-    'hasSeenTour': container.read(onboardingTourProvider).hasSeenTour,
+    'hasSeenTour': container.read(guideSeenProvider),
   };
 }
 

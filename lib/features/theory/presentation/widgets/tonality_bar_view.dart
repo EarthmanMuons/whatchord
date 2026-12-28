@@ -25,7 +25,6 @@ class TonalityBarView extends ConsumerWidget {
     required this.scaleDegreeAnalysis,
     required this.onOpenPicker,
     this.onScaleDegreesTap,
-    this.scaleDegreesKey,
     this.horizontalInset = 16,
     this.textScaleMultiplier = 1.0,
     this.showAllDegrees = false,
@@ -40,7 +39,6 @@ class TonalityBarView extends ConsumerWidget {
   final ScaleDegreeAnalysis? scaleDegreeAnalysis;
   final VoidCallback onOpenPicker;
   final VoidCallback? onScaleDegreesTap;
-  final Key? scaleDegreesKey;
   final double horizontalInset;
   final double textScaleMultiplier;
 
@@ -135,7 +133,6 @@ class TonalityBarView extends ConsumerWidget {
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: math.max(room, 120)),
                     child: _ScaleButton(
-                      key: scaleDegreesKey,
                       analysis: scaleDegreeAnalysis,
                       mode: tonality.mode,
                       keyName: tonalitySemanticLabel(
@@ -303,7 +300,6 @@ class _AutoMark extends StatelessWidget {
 /// before the numeral does when space runs out.
 class _ScaleButton extends StatelessWidget {
   const _ScaleButton({
-    super.key,
     required this.analysis,
     required this.mode,
     required this.keyName,

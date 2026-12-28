@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/core/core.dart';
-import 'package:whatchord_app/features/demo/demo.dart';
+import 'package:whatchord_app/features/onboarding/onboarding.dart';
 
 import '../pages/debug_log_page.dart';
 import '../services/settings_reset_service.dart';
@@ -64,13 +64,8 @@ class AboutSection extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => showSupportSheet(
               context,
-              onReplayTour: () {
-                ref
-                    .read(demoModeProvider.notifier)
-                    .setEnabledFor(
-                      enabled: true,
-                      variant: DemoModeVariant.interactive,
-                    );
+              onReplayGuide: () {
+                ref.read(firstChordGuideActiveProvider.notifier).start();
                 Navigator.of(context).pop();
               },
             ),
@@ -180,9 +175,7 @@ class AboutSection extends ConsumerWidget {
       await HapticFeedback.lightImpact();
       if (!context.mounted) return;
 
-      ref
-          .read(demoModeProvider.notifier)
-          .setEnabledFor(enabled: true, variant: DemoModeVariant.interactive);
+      ref.read(firstChordGuideActiveProvider.notifier).start();
       Navigator.of(context).popUntil((route) => route.isFirst);
     }
   }

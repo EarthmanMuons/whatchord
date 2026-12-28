@@ -4,18 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/core/core.dart';
-import 'package:whatchord_app/features/demo/demo.dart';
 import 'package:whatchord_app/features/layout/layout.dart';
+import 'package:whatchord_app/features/onboarding/onboarding.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import 'chord_ranking_details_sheet.dart';
+import 'guide_step.dart';
 
 /// The readout's text already starts large, so it follows the system setting
 /// only part of the way.
 TextScaler readoutTextScaler(BuildContext context) =>
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5);
 
-/// Other names for the chord being played, and its polychord reading.
+/// Other names for the chord being played, and its polychord reading. While the
+/// first-chord guide runs, its instructions go here instead.
 class OtherReadings extends ConsumerWidget {
   const OtherReadings({super.key, required this.config});
 
@@ -26,6 +28,10 @@ class OtherReadings extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(firstChordGuideProvider) case final guide?) {
+      return GuideStep(guide: guide, config: config);
+    }
+
     final alternatives = ref
         .watch(displayedAlternativeCandidatesProvider)
         .take(_maxNames)
@@ -78,7 +84,6 @@ class _Alternatives extends ConsumerWidget {
     );
     final notation = ref.watch(chordNotationStyleProvider);
     final noteNameSystem = ref.watch(noteNameSystemProvider);
-    final tourKeys = ref.watch(demoTourKeysProvider);
 
     final colors = ChordColors.of(context);
     final size = 28 * config.readoutTextScale;
@@ -128,7 +133,6 @@ class _Alternatives extends ConsumerWidget {
       child: Tooltip(
         message: 'Compare names',
         child: InkWell(
-          key: tourKeys.alternatives,
           borderRadius: BorderRadius.circular(8),
           onTap: showWhy,
           child: ConstrainedBox(

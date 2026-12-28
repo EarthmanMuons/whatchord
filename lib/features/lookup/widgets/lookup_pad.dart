@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,7 +16,10 @@ import '../providers/lookup_mode_notifier.dart';
 /// allowed); the first note added is the bass. Note names follow the current
 /// key.
 class LookupPad extends ConsumerWidget {
-  const LookupPad({super.key});
+  const LookupPad({super.key, this.nextPitchClass});
+
+  /// A note to point out as the one to tap next.
+  final int? nextPitchClass;
 
   // (x position in button-widths, pitch class).
   static const List<(double, int)> _naturals = [
@@ -46,11 +51,6 @@ class LookupPad extends ConsumerWidget {
   // bottom safe-area inset are the real limiters.
   static const double _maxCellHeight = 120;
 
-  // Soft top shadow so the pad reads as a raised panel and adds a little
-  // thickness to the separator as it slides down over the keyboard.
-  static const double _topShadowHeight = 10;
-  static const double _topShadowOpacity = 0.12;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
@@ -81,94 +81,63 @@ class LookupPad extends ConsumerWidget {
 
     return ColoredBox(
       color: cs.surfaceContainerLow,
-      child: Stack(
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              sideInset,
-              6,
-              sideInset,
-              bottomPadding,
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // Rows grow with available height (capped), vertically
-                // centered; shrink below the floor only if the slot is too
-                // short to fit them.
-                final cellHeight = (constraints.maxHeight / 2).clamp(
-                  _minCellHeight,
-                  _maxCellHeight,
-                );
-                final blockHeight = (cellHeight * 2).clamp(
-                  0.0,
-                  constraints.maxHeight,
-                );
-                final rowHeight = blockHeight / 2;
-                final buttonWidth = constraints.maxWidth / _naturals.length;
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(sideInset, 6, sideInset, bottomPadding),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Rows grow with available height (capped), vertically
+            // centered; shrink below the floor only if the slot is too
+            // short to fit them.
+            final cellHeight = (constraints.maxHeight / 2).clamp(
+              _minCellHeight,
+              _maxCellHeight,
+            );
+            final blockHeight = (cellHeight * 2).clamp(
+              0.0,
+              constraints.maxHeight,
+            );
+            final rowHeight = blockHeight / 2;
+            final buttonWidth = constraints.maxWidth / _naturals.length;
+            // Large text stops growing where short rows would crop it.
+            final maxTextScale = math.max(
+              1.0,
+              (rowHeight - 4) / (_NoteButton.fontSize * 1.35),
+            );
 
-                Widget rowOf(List<(double, int)> keys) => SizedBox(
-                  height: rowHeight,
-                  child: Stack(
-                    children: [
-                      for (final (x, pc) in keys)
-                        Positioned(
-                          left: x * buttonWidth,
-                          top: 0,
-                          bottom: 0,
-                          width: buttonWidth,
-                          child: _NoteButton(
-                            label: labelFor(pc),
-                            count: counts[pc] ?? 0,
-                            isBass: pc == bassPc,
-                            onTap: () => notifier.addNote(pc),
-                          ),
-                        ),
-                    ],
-                  ),
-                );
-
-                final naturals = rowOf(_naturals);
-                final accidentals = rowOf(_accidentals);
-
-                return Center(
-                  child: SizedBox(
-                    height: blockHeight,
-                    child: Column(children: [accidentals, naturals]),
-                  ),
-                );
-              },
-            ),
-          ),
-          // A line matching the separator above (so it reads as a slightly
-          // thicker divider once the pad slides down) plus a soft shadow so the
-          // pad reads as a raised panel.
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: IgnorePointer(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+            Widget rowOf(List<(double, int)> keys) => SizedBox(
+              height: rowHeight,
+              child: Stack(
                 children: [
-                  const Divider(height: 1),
-                  Container(
-                    height: _topShadowHeight,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.black.withValues(alpha: _topShadowOpacity),
-                          Colors.black.withValues(alpha: 0),
-                        ],
+                  for (final (x, pc) in keys)
+                    Positioned(
+                      left: x * buttonWidth,
+                      top: 0,
+                      bottom: 0,
+                      width: buttonWidth,
+                      child: _NoteButton(
+                        label: labelFor(pc),
+                        count: counts[pc] ?? 0,
+                        isBass: pc == bassPc,
+                        isNext: pc == nextPitchClass,
+                        maxTextScale: maxTextScale,
+                        onTap: () => notifier.addNote(pc),
                       ),
                     ),
-                  ),
                 ],
               ),
-            ),
-          ),
-        ],
+            );
+
+            final naturals = rowOf(_naturals);
+            final accidentals = rowOf(_accidentals);
+
+            return Center(
+              child: SizedBox(
+                height: blockHeight,
+                child: Column(children: [accidentals, naturals]),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -179,14 +148,20 @@ class _NoteButton extends StatelessWidget {
     required this.label,
     required this.count,
     required this.isBass,
+    required this.isNext,
+    required this.maxTextScale,
     required this.onTap,
   });
+
+  static const fontSize = 15.0;
 
   final String label;
 
   /// How many times this pitch class is in the selection (0 if unselected).
   final int count;
   final bool isBass;
+  final bool isNext;
+  final double maxTextScale;
   final VoidCallback onTap;
 
   @override
@@ -208,7 +183,9 @@ class _NoteButton extends StatelessWidget {
     } else {
       bg = cs.surfaceContainerLowest;
       fg = cs.onSurface;
-      side = SelectionColors.restChipBorder(cs);
+      side = isNext
+          ? BorderSide(color: cs.primary, width: 3)
+          : SelectionColors.restChipBorder(cs);
     }
 
     final semanticLabel = isBass
@@ -217,6 +194,8 @@ class _NoteButton extends StatelessWidget {
         ? '$label, added $count times'
         : selected
         ? '$label, selected'
+        : isNext
+        ? '$label, tap next'
         : label;
 
     // The gaps between buttons take taps too, so each target is a full cell.
@@ -246,10 +225,12 @@ class _NoteButton extends StatelessWidget {
                   Center(
                     child: Text(
                       label,
+                      textScaler: MediaQuery.textScalerOf(context)
+                          .clamp(maxScaleFactor: maxTextScale),
                       style: TextStyle(
                         color: fg,
                         fontWeight: FontWeight.w600,
-                        fontSize: 15,
+                        fontSize: fontSize,
                       ),
                     ),
                   ),

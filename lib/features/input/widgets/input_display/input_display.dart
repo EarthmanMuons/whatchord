@@ -23,13 +23,13 @@ class InputDisplay extends ConsumerStatefulWidget {
     super.key,
     required this.padding,
     this.visualScaleMultiplier = 1.0,
-    this.lookupButtonKey,
+    this.showModeToggle = true,
   });
   final EdgeInsets padding;
   final double visualScaleMultiplier;
 
-  /// Optional key on the note entry button, used as a tour callout target.
-  final Key? lookupButtonKey;
+  /// Whether to offer switching between playing and entering notes.
+  final bool showModeToggle;
 
   @override
   ConsumerState<InputDisplay> createState() => _InputDisplayState();
@@ -393,7 +393,8 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
                 ),
               ),
               if (lookupActive && _notes.isNotEmpty) ..._buildLookupEdits(),
-              _buildModeToggle(lookupActive: lookupActive),
+              if (widget.showModeToggle)
+                _buildModeToggle(lookupActive: lookupActive),
             ],
           ),
         ),
@@ -421,7 +422,8 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
   }
 
   /// Switches between playing and entering notes. The button says what it does
-  /// while there are no notes, then folds down to its icon to make room.
+  /// while there are no notes, then folds down to its icon to make room. The
+  /// words return only after a pause, so clearing notes does not flash them.
   Widget _buildModeToggle({required bool lookupActive}) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
@@ -429,7 +431,11 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
     final label = lookupActive ? 'Show piano' : 'Enter notes';
     final notifier = ref.read(lookupModeProvider.notifier);
 
+    const afterPause = Interval(5 / 7, 1, curve: Curves.easeInOut);
+
     return Transform.translate(
+      // Keeps its place, and its fade, as the edit buttons come and go.
+      key: const ValueKey('mode'),
       offset: const Offset(_toggleOverhang, 0),
       child: Tooltip(
         message: label,
@@ -440,7 +446,6 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
           excludeSemantics: true,
           onTap: lookupActive ? notifier.exit : notifier.enter,
           child: TextButton(
-            key: widget.lookupButtonKey,
             onPressed: lookupActive ? notifier.exit : notifier.enter,
             style: TextButton.styleFrom(
               foregroundColor: cs.onSurface,
@@ -461,11 +466,12 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
                     alignment: Alignment.centerRight,
                     widthFactor: showLabel ? 1 : 0,
                     duration: Motion.of(context)
-                        .travel(const Duration(milliseconds: 220)),
-                    curve: Curves.easeOutCubic,
+                        .travel(Duration(milliseconds: showLabel ? 1400 : 220)),
+                    curve: showLabel ? afterPause : Curves.easeOutCubic,
                     child: AnimatedOpacity(
                       opacity: showLabel ? 1 : 0,
-                      duration: const Duration(milliseconds: 140),
+                      duration: Duration(milliseconds: showLabel ? 1400 : 140),
+                      curve: showLabel ? afterPause : Curves.linear,
                       child: Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: Text(

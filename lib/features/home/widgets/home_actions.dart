@@ -6,9 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/chords/chords.dart';
-import 'package:whatchord_app/features/demo/demo.dart';
 import 'package:whatchord_app/features/input/input.dart';
 import 'package:whatchord_app/features/layout/layout.dart';
+import 'package:whatchord_app/features/onboarding/onboarding.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import 'chord_ranking_details_sheet.dart';
@@ -37,6 +37,34 @@ class HomeActions extends ConsumerWidget {
       fontWeight: FontWeight.w600,
     );
 
+    // The guide's one button takes this row, so nothing shifts when it appears.
+    if (ref.watch(firstChordGuideProvider) case final guide?) {
+      final short = config.isLandscape && !config.isRoomy;
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: FadeIn(
+          visible: guide.canFinish,
+          child: FilledButton(
+            onPressed: ref.read(firstChordGuideActiveProvider.notifier).end,
+            style: FilledButton.styleFrom(
+              // Slimmer than the 48 high area that takes taps.
+              minimumSize: Size(48, short ? 36 : 40),
+              tapTargetSize: MaterialTapTargetSize.padded,
+              visualDensity: VisualDensity.standard,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              textStyle: style,
+            ),
+            child: Text(
+              'Start playing',
+              maxLines: 1,
+              textScaler: MediaQuery.textScalerOf(context)
+                  .clamp(maxScaleFactor: short ? 1.3 : double.infinity),
+            ),
+          ),
+        ),
+      );
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final showWords =
@@ -49,7 +77,6 @@ class HomeActions extends ConsumerWidget {
         return Row(
           children: [
             _ActionButton(
-              key: ref.watch(demoTourKeysProvider).exploreButton,
               icon: const Icon(Icons.dashboard_customize_outlined),
               word: 'Explore',
               tooltip: 'Explore chords',
@@ -102,7 +129,6 @@ class HomeActions extends ConsumerWidget {
 
 class _ActionButton extends StatelessWidget {
   const _ActionButton({
-    super.key,
     required this.icon,
     required this.word,
     this.tooltip,
