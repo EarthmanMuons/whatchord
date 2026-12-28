@@ -78,3 +78,7 @@ flutter:
     - family: Inter
       fonts:
         - asset: assets/fonts/InterVariable.ttf
+
+    - family: Sofia Sans Condensed
+      fonts:
+        - asset: assets/fonts/SofiaSansCondensed.ttf

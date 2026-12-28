@@ -3,9 +3,11 @@ export 'package:whatchord/whatchord.dart';
 export 'presentation/models/identity_display.dart';
 export 'presentation/models/chord_ranking_explanations.dart';
 
+export 'presentation/services/chord_symbol_layout.dart';
 export 'presentation/services/tone_ledger.dart';
 
 export 'presentation/widgets/alternative_chord_candidates_list.dart';
+export 'presentation/widgets/chord_symbol_text.dart';
 export 'presentation/widgets/key_signature_staff_preview.dart';
 export 'presentation/widgets/polychord_annotation.dart';
 export 'presentation/widgets/scale_degree_roman_text.dart';

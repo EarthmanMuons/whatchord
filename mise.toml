@@ -332,6 +332,11 @@ run = "python tool/whatkey/prepare_data.py \"$@\""
 description = "Install Python dependencies for regenerating WhatChord Symbols fonts"
 run = "uv pip install -r tool/whatchord_symbols/requirements.txt"
 
+[tasks."chord-font:build"]
+description = "Regenerate the trimmed Sofia Sans Condensed chord font"
+depends = ["symbols:install"]
+run = "tool/chord_font/build_font.sh"
+
 [tasks."symbols:build"]
 description = "Regenerate the WhatChord Symbols font assets"
 depends = ["symbols:install"]
