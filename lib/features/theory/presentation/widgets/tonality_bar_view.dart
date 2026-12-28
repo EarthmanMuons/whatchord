@@ -1,13 +1,13 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:whatchord/whatchord.dart';
 
-import 'package:whatchord_app/core/core.dart';
-
 import '../../state/providers/analysis_context_provider.dart';
 import '../../state/providers/theory_preferences_notifier.dart';
+import 'scale_degree_roman_text.dart';
 import 'scale_degrees.dart';
 import 'tonality_picker_sheet.dart';
 
@@ -27,11 +27,11 @@ class TonalityBarView extends ConsumerWidget {
     this.onScaleDegreesTap,
     this.scaleDegreesKey,
     this.horizontalInset = 16,
-    this.keyTextScaleMultiplier = 1.0,
-    this.scaleDegreesTextScaleMultiplier = 1.0,
+    this.textScaleMultiplier = 1.0,
+    this.showAllDegrees = false,
     this.autoKey = false,
     this.autoKeyTonality,
-    this.autoKeyDimmed = false,
+    this.autoKeyUncertain = false,
     this.onEnsembleTap,
   });
 
@@ -42,17 +42,18 @@ class TonalityBarView extends ConsumerWidget {
   final VoidCallback? onScaleDegreesTap;
   final Key? scaleDegreesKey;
   final double horizontalInset;
-  final double keyTextScaleMultiplier;
-  final double scaleDegreesTextScaleMultiplier;
+  final double textScaleMultiplier;
 
-  /// When true the key button renders auto-mode detection state instead of
-  /// the selected tonality: [autoKeyTonality] (or an unknown marker when
-  /// null), dimmed per [autoKeyDimmed], with an auto glyph in place of the
-  /// note icon. Passed as plain values so this view stays independent of the
-  /// key-detection feature.
+  /// Shows every degree of the key rather than only the current one, where
+  /// there is room.
+  final bool showAllDegrees;
+
+  /// Whether the key follows the playing, in which case the button shows
+  /// [autoKeyTonality] (or that there is no key yet) instead of [tonality].
+  /// Plain values keep this view independent of the key-detection feature.
   final bool autoKey;
   final Tonality? autoKeyTonality;
-  final bool autoKeyDimmed;
+  final bool autoKeyUncertain;
 
   /// Invoked when the ensemble badge is tapped; typically opens the playing
   /// mode setting. The badge is not tappable when null.
@@ -61,7 +62,6 @@ class TonalityBarView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final noteNameSystem = ref.watch(noteNameSystemProvider);
     // Effective context, not the raw setting, so the badge disappears while
     // demo mode pins analysis to solo.
@@ -69,137 +69,90 @@ class TonalityBarView extends ConsumerWidget {
         ref.watch(analysisContextProvider.select((c) => c.playingContext)) ==
         PlayingContext.ensemble;
 
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    final verticalPadding = textScale > 1.2 ? 4.0 : 12.0;
-    final minButtonHeight = textScale > 1.2 ? height : 48.0;
-    final effectiveMinButtonHeight = minButtonHeight < 48.0
-        ? 48.0
-        : minButtonHeight;
     final displayTonality = autoKey ? autoKeyTonality : tonality;
     final keySemanticLabel = autoKey
         ? (displayTonality == null
               ? 'Detected key: not enough evidence yet'
               : 'Detected key: '
                     '${tonalitySemanticLabel(displayTonality, noteNameSystem: noteNameSystem)}'
-                    '${autoKeyDimmed ? ', uncertain' : ''}')
+                    '${autoKeyUncertain ? ', uncertain' : ''}')
         : 'Key: ${tonalitySemanticLabel(tonality, noteNameSystem: noteNameSystem)}';
     final keyLabel = displayTonality == null
-        ? 'Unknown'
-        : tonalityDisplayLabel(displayTonality, noteNameSystem: noteNameSystem);
+        ? 'No key yet'
+        : '${tonalityDisplayLabel(displayTonality, noteNameSystem: noteNameSystem)}'
+              '${autoKey && autoKeyUncertain ? '?' : ''}';
 
-    TextStyle? scaledKeyLabelStyle(TextStyle? baseStyle) {
-      final fontSize = baseStyle?.fontSize;
-      if (fontSize == null) return baseStyle;
-      return baseStyle?.copyWith(
-        fontSize: fontSize * keyTextScaleMultiplier.clamp(1.0, 1.3),
-      );
-    }
-
-    TextScaler clampLabelScaler(TextStyle? baseStyle) {
-      final scaledBase = scaledKeyLabelStyle(baseStyle);
-      final fontSize = scaledBase?.fontSize ?? 14;
-      final lineHeight = fontSize * (baseStyle?.height ?? 1.2);
-      final availableHeight = height - (verticalPadding * 2);
-      final maxScale = (availableHeight / lineHeight).clamp(1.0, 2.8);
-      return TextScaler.linear(textScale.clamp(1.0, maxScale));
-    }
+    final fontSize = 16.0 * textScaleMultiplier.clamp(1.0, 1.3);
+    final style = Theme.of(context).textTheme.labelLarge!.copyWith(
+      fontSize: fontSize,
+      fontWeight: FontWeight.w600,
+      color: cs.onSurface,
+    );
+    // Text grows with the system setting only as far as the bar's height.
+    final scaler = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: (height - 16) / (fontSize * 1.3));
 
     return Material(
       color: cs.surfaceContainerLow,
       child: SizedBox(
         height: height,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: horizontalInset),
-          child: Row(
-            children: [
-              Semantics(
-                container: true,
-                button: true,
-                label: keySemanticLabel,
-                hint: 'Choose a key or detection mode.',
-                onTap: onOpenPicker,
-                onTapHint: 'Open key and detection settings',
-                excludeSemantics: true,
-                child: Tooltip(
-                  message: 'Choose a key or detection mode',
-                  child: FilledButton.tonalIcon(
-                    onPressed: onOpenPicker,
-                    style: ButtonStyle(
-                      minimumSize: WidgetStatePropertyAll(
-                        Size(0, effectiveMinButtonHeight),
-                      ),
-                      padding: const WidgetStatePropertyAll(
-                        EdgeInsetsDirectional.fromSTEB(10, 0, 12, 0),
-                      ),
-                      visualDensity: VisualDensity.standard,
-                    ),
-                    icon: _KeyModeIcon(auto: autoKey),
-                    label: AnimatedOpacity(
-                      opacity: autoKey && autoKeyDimmed ? 0.55 : 1.0,
-                      duration: const Duration(milliseconds: 400),
-                      curve: Curves.easeInOut,
-                      child: AnimatedSize(
-                        duration: Motion.of(context)
-                            .travel(const Duration(milliseconds: 400)),
-                        curve: Curves.easeInOut,
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 400),
-                          child: Text(
-                            keyLabel,
-                            key: ValueKey(keyLabel),
-                            style: scaledKeyLabelStyle(textTheme.labelLarge),
-                            textScaler: clampLabelScaler(textTheme.labelLarge),
-                            maxLines: 1,
-                            overflow: TextOverflow.clip,
-                            softWrap: false,
+          // The buttons carry their own padding up to the bar's inset.
+          padding: EdgeInsets.symmetric(
+            horizontal: math.max(0, horizontalInset - _buttonPadding),
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final keyWidth =
+                  _textWidth(context, TextSpan(text: keyLabel), style, scaler) +
+                  (autoKey ? _autoMarkWidth : 0) +
+                  _buttonPadding * 2;
+              final room =
+                  constraints.maxWidth -
+                  keyWidth -
+                  (ensembleActive ? _ensembleBadgeWidth : 0);
+
+              return Row(
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: _KeyButton(
+                            label: keyLabel,
+                            semanticLabel: keySemanticLabel,
+                            style: style,
+                            textScaler: scaler,
+                            auto: autoKey,
+                            onTap: onOpenPicker,
                           ),
                         ),
-                      ),
+                        if (ensembleActive)
+                          _EnsembleBadge(onTap: onEnsembleTap),
+                      ],
                     ),
                   ),
-                ),
-              ),
-              if (ensembleActive) ...[
-                const SizedBox(width: 8),
-                _EnsembleBadge(onTap: onEnsembleTap),
-              ],
-              const SizedBox(width: 10),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Builder(
-                    builder: (context) {
-                      final scaleDegrees = ScaleDegrees(
-                        key: scaleDegreesKey,
-                        current: scaleDegreeAnalysis,
-                        mode: tonality.mode,
-                        tonalityDisplayName: tonalitySemanticLabel(
-                          tonality,
-                          noteNameSystem: noteNameSystem,
-                        ),
-                        maxHeight: height,
-                        fadeColor: cs.surfaceContainerLow,
-                        textScaleMultiplier: scaleDegreesTextScaleMultiplier,
-                      );
-
-                      final onTap = onScaleDegreesTap;
-                      if (onTap == null) return scaleDegrees;
-
-                      return Semantics(
-                        button: true,
-                        onTap: onTap,
-                        hint: 'Open scale explorer',
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(8),
-                          onTap: onTap,
-                          child: scaleDegrees,
-                        ),
-                      );
-                    },
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: math.max(room, 120)),
+                    child: _ScaleButton(
+                      key: scaleDegreesKey,
+                      analysis: scaleDegreeAnalysis,
+                      mode: tonality.mode,
+                      keyName: tonalitySemanticLabel(
+                        tonality,
+                        noteNameSystem: noteNameSystem,
+                      ),
+                      showAllDegrees: showAllDegrees,
+                      availableWidth: room,
+                      style: style,
+                      textScaler: scaler,
+                      textScaleMultiplier: textScaleMultiplier,
+                      onTap: onScaleDegreesTap,
+                    ),
                   ),
-                ),
-              ),
-            ],
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -207,42 +160,255 @@ class TonalityBarView extends ConsumerWidget {
   }
 }
 
-/// Identifies the key control while marking automatic detection in-place.
-class _KeyModeIcon extends StatelessWidget {
-  const _KeyModeIcon({required this.auto});
+const _buttonPadding = 8.0;
+const _buttonHeight = 48.0;
 
+/// One height for every button, so their highlights match.
+const _buttonConstraints = BoxConstraints(
+  minWidth: 48,
+  minHeight: _buttonHeight,
+  maxHeight: _buttonHeight,
+);
+const _autoMarkWidth = 28.0;
+const _ensembleBadgeWidth = 48.0;
+const _chevronWidth = 20.0;
+
+double _textWidth(
+  BuildContext context,
+  TextSpan span,
+  TextStyle style,
+  TextScaler scaler,
+) {
+  final painter = TextPainter(
+    text: TextSpan(style: style, children: [span]),
+    textDirection: Directionality.of(context),
+    textScaler: scaler,
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width.ceilToDouble();
+}
+
+/// The key name, marked with a circled A while the key follows the playing.
+class _KeyButton extends StatelessWidget {
+  const _KeyButton({
+    required this.label,
+    required this.semanticLabel,
+    required this.style,
+    required this.textScaler,
+    required this.auto,
+    required this.onTap,
+  });
+
+  final String label;
+  final String semanticLabel;
+  final TextStyle style;
+  final TextScaler textScaler;
   final bool auto;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final foreground =
-        IconTheme.of(context).color ?? DefaultTextStyle.of(context).style.color;
-
-    return SizedBox(
-      // Automatic mode uses the trailing edge for its A. Avoid reserving that
-      // otherwise-empty space between the key and label in manual mode.
-      width: auto ? 24 : 20,
-      height: 24,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          const Align(alignment: Alignment.center, child: Icon(Icons.key)),
-          if (auto)
-            PositionedDirectional(
-              top: -1,
-              end: 0,
-              child: Text(
-                'A',
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(
-                  color: foreground,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  height: 1,
-                ),
+    return Semantics(
+      container: true,
+      button: true,
+      label: semanticLabel,
+      hint: 'Choose a key or detection mode.',
+      onTap: onTap,
+      onTapHint: 'Open key and detection settings',
+      excludeSemantics: true,
+      child: Tooltip(
+        message: 'Choose a key or detection mode',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: _buttonConstraints,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _buttonPadding),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (auto)
+                    const SizedBox(
+                      width: _autoMarkWidth,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: _AutoMark(),
+                      ),
+                    ),
+                  Flexible(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 400),
+                      layoutBuilder: (current, previous) => Stack(
+                        alignment: Alignment.centerLeft,
+                        children: [...previous, ?current],
+                      ),
+                      child: Text(
+                        label,
+                        key: ValueKey(label),
+                        style: style,
+                        textScaler: textScaler,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        softWrap: false,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AutoMark extends StatelessWidget {
+  const _AutoMark();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurface;
+    return Container(
+      width: 20,
+      height: 20,
+      alignment: Alignment.center,
+      // Centers the capital itself, which sits low in its line.
+      padding: const EdgeInsets.only(bottom: 2),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: color, width: 1.5),
+      ),
+      child: Text(
+        'A',
+        textScaler: TextScaler.noScaling,
+        // The inherited symbol font would set the line's height and push the
+        // letter down.
+        style: TextStyle(
+          fontFamily: 'Inter',
+          color: color,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          height: 1,
+        ),
+      ),
+    );
+  }
+}
+
+/// The chord's place in the key and the way into the scale. The word gives way
+/// before the numeral does when space runs out.
+class _ScaleButton extends StatelessWidget {
+  const _ScaleButton({
+    super.key,
+    required this.analysis,
+    required this.mode,
+    required this.keyName,
+    required this.showAllDegrees,
+    required this.availableWidth,
+    required this.style,
+    required this.textScaler,
+    required this.textScaleMultiplier,
+    required this.onTap,
+  });
+
+  final ScaleDegreeAnalysis? analysis;
+  final TonalityMode mode;
+  final String keyName;
+  final bool showAllDegrees;
+  final double availableWidth;
+  final TextStyle style;
+  final TextScaler textScaler;
+  final double textScaleMultiplier;
+  final VoidCallback? onTap;
+
+  static const _gap = 10.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final numeral = analysis == null
+        ? null
+        : TextSpan(children: scaleDegreeRomanSpans(analysis!.romanNumeral));
+    final numeralWidth = numeral == null
+        ? 0.0
+        : _textWidth(context, numeral, style, textScaler) + _gap;
+    final wordWidth = _textWidth(
+      context,
+      const TextSpan(text: 'Scale'),
+      style,
+      textScaler,
+    );
+    final showWord =
+        numeralWidth + wordWidth + _chevronWidth + _buttonPadding * 2 <=
+        availableWidth;
+
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (showAllDegrees)
+          Flexible(
+            child: ScaleDegrees(
+              current: analysis,
+              mode: mode,
+              tonalityDisplayName: keyName,
+              maxHeight: _buttonHeight,
+              textScaleMultiplier: textScaleMultiplier,
+            ),
+          )
+        else if (numeral != null)
+          Tooltip(
+            richMessage: scaleDegreeTooltip(analysis),
+            child: Text.rich(
+              numeral,
+              style: style.copyWith(color: cs.primary),
+              textScaler: textScaler,
+              maxLines: 1,
+            ),
+          ),
+        if (onTap != null) ...[
+          if (showWord) ...[
+            const SizedBox(width: _gap),
+            Text('Scale', style: style, textScaler: textScaler, maxLines: 1),
+          ],
+          Icon(
+            Icons.chevron_right,
+            size: _chevronWidth,
+            color: cs.onSurfaceVariant,
+          ),
         ],
+      ],
+    );
+
+    return Semantics(
+      container: true,
+      label: 'Scale degree',
+      value: scaleDegreeSemanticsValue(analysis, keyName: keyName),
+      button: onTap != null,
+      hint: onTap == null ? null : 'Open scale explorer',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: onTap == null ? '' : 'Open scale explorer',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: _buttonConstraints,
+            child: Padding(
+              padding: const EdgeInsets.only(left: _buttonPadding),
+              child: Align(
+                alignment: Alignment.centerRight,
+                widthFactor: 1,
+                heightFactor: 1,
+                child: content,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -281,13 +447,15 @@ class _EnsembleBadge extends StatelessWidget {
         button: onTap != null,
         onTap: onTap,
         onTapHint: onTap == null ? null : 'Open playing mode setting',
-        child: onTap == null
-            ? badge
-            : InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: onTap,
-                child: badge,
-              ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: onTap,
+          child: SizedBox(
+            width: _ensembleBadgeWidth,
+            height: _buttonHeight,
+            child: Center(child: badge),
+          ),
+        ),
       ),
     );
   }

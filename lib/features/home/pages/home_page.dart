@@ -365,8 +365,8 @@ class _HomeLandscape extends ConsumerWidget {
                 scaleDegreesKey: tourKeys.scaleDegrees,
                 height: _tonalityBarHeight,
                 horizontalInset: horizontalInset,
-                keyTextScaleMultiplier: config.tonalityButtonTextScale,
-                scaleDegreesTextScaleMultiplier: config.scaleDegreesTextScale,
+                textScaleMultiplier: config.tonalityBarTextScale,
+                showAllDegrees: config.isRoomy,
                 onScaleDegreesTap: () =>
                     Navigator.of(context).push(ScaleExplorerPage.route()),
               ),
@@ -418,13 +418,10 @@ class _HomePortrait extends ConsumerWidget {
                   maxKeyboardHeight: maxKeyboardHeightForLayout(
                     availableHeight: bodyConstraints.maxHeight,
                     isLandscape: false,
-                    // Tonality bar + separator band + 1px felt line, plus the
+                    // Tonality bar + 1px felt line, plus the
                     // input display / demo prompt above.
                     reservedChrome:
-                        _tonalityBarHeight +
-                        kPianoSeparatorLineHeight +
-                        1 +
-                        _portraitInputReserve,
+                        _tonalityBarHeight + 1 + _portraitInputReserve,
                     // Keep the identity card fully visible above the keyboard.
                     minContent: portraitAnalysisMinContent(config),
                   ),
@@ -436,9 +433,8 @@ class _HomePortrait extends ConsumerWidget {
                     scaleDegreesKey: tourKeys.scaleDegrees,
                     height: _tonalityBarHeight,
                     horizontalInset: horizontalInset,
-                    keyTextScaleMultiplier: config.tonalityButtonTextScale,
-                    scaleDegreesTextScaleMultiplier:
-                        config.scaleDegreesTextScale,
+                    textScaleMultiplier: config.tonalityBarTextScale,
+                    showAllDegrees: config.isRoomy,
                     onScaleDegreesTap: () =>
                         Navigator.of(context).push(ScaleExplorerPage.route()),
                   ),
