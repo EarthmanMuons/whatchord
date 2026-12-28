@@ -35,6 +35,7 @@ export 'widgets/faded_scroll_view.dart';
 export 'widgets/idle_blackout_overlay.dart';
 export 'widgets/motion.dart';
 export 'widgets/name_degree_toggle_button.dart';
+export 'widgets/note_add_icon.dart';
 export 'widgets/note_chip.dart';
 export 'widgets/palette_swatch.dart';
 export 'widgets/picker_list.dart';

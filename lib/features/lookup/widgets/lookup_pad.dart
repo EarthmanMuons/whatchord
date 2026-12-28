@@ -45,7 +45,6 @@ class LookupPad extends ConsumerWidget {
   // rather than centering with a gap; the keyboard's 200px ceiling and the
   // bottom safe-area inset are the real limiters.
   static const double _maxCellHeight = 120;
-  static const double _actionWidth = minTapTarget + 4;
 
   // Soft top shadow so the pad reads as a raised panel and adds a little
   // thickness to the separator as it slides down over the keyboard.
@@ -105,8 +104,7 @@ class LookupPad extends ConsumerWidget {
                   constraints.maxHeight,
                 );
                 final rowHeight = blockHeight / 2;
-                final gridWidth = constraints.maxWidth - _actionWidth - 8;
-                final buttonWidth = gridWidth / _naturals.length;
+                final buttonWidth = constraints.maxWidth / _naturals.length;
 
                 Widget rowOf(List<(double, int)> keys) => SizedBox(
                   height: rowHeight,
@@ -135,23 +133,7 @@ class LookupPad extends ConsumerWidget {
                 return Center(
                   child: SizedBox(
                     height: blockHeight,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [accidentals, naturals],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        _PadActions(
-                          enabled: pcs.isNotEmpty,
-                          onUndo: notifier.removeLast,
-                          onClear: notifier.clear,
-                        ),
-                      ],
-                    ),
+                    child: Column(children: [accidentals, naturals]),
                   ),
                 );
               },
@@ -237,99 +219,58 @@ class _NoteButton extends StatelessWidget {
         ? '$label, selected'
         : label;
 
-    return Padding(
-      padding: const EdgeInsets.all(2),
+    // The gaps between buttons take taps too, so each target is a full cell.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: onTap,
       child: Semantics(
         button: true,
         selected: selected,
         label: semanticLabel,
         onTap: onTap,
         excludeSemantics: true,
-        child: Material(
-          color: bg,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-            side: side,
-          ),
-          child: InkWell(
-            onTap: onTap,
-            child: Stack(
-              children: [
-                Center(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      color: fg,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 15,
-                    ),
-                  ),
-                ),
-                if (count > 1)
-                  Positioned(
-                    top: 3,
-                    right: 4,
+        child: Padding(
+          padding: const EdgeInsets.all(2),
+          child: Material(
+            color: bg,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+              side: side,
+            ),
+            child: InkWell(
+              onTap: onTap,
+              child: Stack(
+                children: [
+                  Center(
                     child: Text(
-                      '×$count',
+                      label,
                       style: TextStyle(
-                        color: fg.withValues(alpha: 0.75),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
+                        color: fg,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
                       ),
                     ),
                   ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PadActions extends StatelessWidget {
-  const _PadActions({
-    required this.enabled,
-    required this.onUndo,
-    required this.onClear,
-  });
-
-  final bool enabled;
-  final VoidCallback onUndo;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget action(IconData icon, String tooltip, VoidCallback onPressed) {
-      return Expanded(
-        child: Padding(
-          padding: const EdgeInsets.all(2),
-          child: Tooltip(
-            message: tooltip,
-            child: OutlinedButton(
-              onPressed: enabled ? onPressed : null,
-              style: OutlinedButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: const Size.square(LookupPad.minTapTarget),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
+                  if (count > 1)
+                    Positioned(
+                      top: 3,
+                      right: 4,
+                      child: Text(
+                        '×$count',
+                        style: TextStyle(
+                          color: fg.withValues(alpha: 0.75),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                ],
               ),
-              child: Icon(icon, size: 20, semanticLabel: tooltip),
             ),
           ),
         ),
-      );
-    }
-
-    return SizedBox(
-      width: LookupPad.minTapTarget + 4,
-      child: Column(
-        children: [
-          action(Icons.backspace_outlined, 'Undo', onUndo),
-          action(Icons.clear, 'Clear', onClear),
-        ],
       ),
     );
   }
