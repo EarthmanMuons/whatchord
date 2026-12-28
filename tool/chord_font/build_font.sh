@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Trims Sofia Sans Condensed to the characters and weights chord symbols use.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+source_url="https://github.com/google/fonts/raw/main/ofl/sofiasanscondensed/SofiaSansCondensed%5Bwght%5D.ttf"
+source_font="tool/chord_font/SofiaSansCondensed.ttf"
+work_dir="$(mktemp -d)"
+trap 'rm -rf "$work_dir"' EXIT
+
+if [[ ! -f "$source_font" ]]; then
+  curl -sfL "$source_url" -o "$source_font"
+fi
+
+fonttools varLib.instancer "$source_font" wght=400:700 \
+  --output "$work_dir/limited.ttf"
+pyftsubset "$work_dir/limited.ttf" \
+  --unicodes="U+0020-007E,U+00A0-00FF,U+2192" \
+  --layout-features="kern,mark,mkmk,ccmp,locl" \
+  --output-file="assets/fonts/SofiaSansCondensed.ttf"

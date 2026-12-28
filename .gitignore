@@ -67,6 +67,9 @@ tool/whatchord_symbols/Leland.otf
 tool/whatchord_symbols/LelandText.otf
 tool/whatchord_symbols/specimen.svg
 
+# Upstream source for the trimmed chord font
+tool/chord_font/SofiaSansCondensed.ttf
+
 # Flutter diagnostics
 bugreport-*.zip
 flutter_*.png

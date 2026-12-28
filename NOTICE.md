@@ -21,6 +21,26 @@ Inter is distributed under the terms of the
 
 A copy of the license text is included below.
 
+## assets/fonts/SofiaSansCondensed.ttf
+
+This project includes a modified subset of the **Sofia Sans Condensed** variable
+font, which is distributed as font software and is used for chord symbols. The
+subset keeps only Latin characters, one arrow, and the weights from 400 to 700.
+
+The font was derived from the following upstream project:
+
+- [Sofia Sans](https://github.com/lettersoup/Sofia-Sans)
+
+Original font copyright:
+
+**Copyright 2019 The Sofia Sans Project Authors  
+(<https://github.com/lettersoup/Sofia-Sans>)**
+
+Sofia Sans is distributed under the terms of the
+[SIL Open Font License (OFL) version 1.1](https://openfontlicense.org/open-font-license-official-text/).
+
+A copy of the license text is included below.
+
 ## Leland Text Derivatives
 
 Included assets:
