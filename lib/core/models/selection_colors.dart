@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Shared treatment for a selected full-width list row, so row selection looks
-/// identical wherever it appears (the Scale Explorer chord and scale lists, the
+/// identical wherever it appears (Explore's list of scale chords, the
 /// key signature picker). Compact toggles, segments, and chips fill solidly with
 /// [ColorScheme.primaryContainer]; full-width rows take this lighter primary
 /// wash instead so a whole row never reads as a heavy block.

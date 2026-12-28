@@ -42,10 +42,10 @@ ThemeData buildAppTheme({
   );
 
   return base.copyWith(
-    // Selection accent lives here so every SegmentedButton (the Scale Explorer's
-    // Chords/Scales toggle, the settings theme toggle) shares the app's
+    // Selection accent lives here so every SegmentedButton (such as the
+    // settings theme toggle) shares the app's
     // primaryContainer selection accent rather than M3's default
-    // secondaryContainer. The custom scrubbers and note chips already use the
+    // secondaryContainer. The note chips already use the
     // same accent.
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(

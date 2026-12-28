@@ -26,7 +26,7 @@ import 'package:whatchord_app/features/midi/models/midi_message.dart';
 import 'package:whatchord_app/features/midi/providers/bluetooth_permission_service_provider.dart';
 import 'package:whatchord_app/features/midi/providers/midi_ble_service_provider.dart';
 import 'package:whatchord_app/features/piano/piano.dart';
-import 'package:whatchord_app/features/scales/scales.dart';
+import 'package:whatchord_app/features/explore/explore.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import '../../../test/midi/fake_midi_ble_service.dart';
@@ -140,7 +140,7 @@ void main() {
 
   testWidgets('scale keyboard', (tester) async {
     final app = await _App.start(tester);
-    await app.show(const ScaleExplorerPage());
+    await app.show(const ExplorePage(initialTab: ExploreTab.scale));
     await app.capture('keyboard-scale', find.byType(ScrollablePianoKeyboard));
     await app.close();
   });

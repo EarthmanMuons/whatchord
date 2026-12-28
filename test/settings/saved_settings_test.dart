@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/audio/audio.dart';
-import 'package:whatchord_app/features/chords/chords.dart';
 import 'package:whatchord_app/features/home/home.dart';
 import 'package:whatchord_app/features/key/key.dart';
 import 'package:whatchord_app/features/midi/midi.dart';
@@ -14,7 +13,6 @@ import 'package:whatchord_app/features/midi/providers/midi_ble_service_provider.
 import 'package:whatchord_app/features/midi/providers/midi_preferences_notifier.dart';
 import 'package:whatchord_app/features/onboarding/onboarding.dart';
 import 'package:whatchord_app/features/piano/piano.dart';
-import 'package:whatchord_app/features/scales/scales.dart';
 import 'package:whatchord_app/features/settings/services/settings_reset_service.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
@@ -28,8 +26,6 @@ const _saved = <String, Object>{
   'theory.noteNameSystem': 'fixedDo',
   'theory.playingContext': 'ensemble',
   'theory.selectedTonality': 'F#|minor',
-  'explore.showChordMemberDegrees': true,
-  'explore_scales.showScaleDegrees': true,
   'key.autoModeEnabled': true,
   'key.behavior': 'reactive',
   'audio.monitor.mode': 'midiOut',
@@ -56,8 +52,6 @@ Map<String, Object?> _settingsIn(ProviderContainer container) {
     'noteNames': container.read(noteNameSystemProvider),
     'playingContext': container.read(playingContextProvider),
     'tonality': container.read(selectedTonalityProvider),
-    'chordDegrees': container.read(exploreChordMemberDegreesProvider),
-    'scaleDegrees': container.read(showScaleDegreesProvider),
     'keyMode': container.read(keyModeProvider),
     'keyBehavior': container.read(keyBehaviorProvider),
     'audioMode': audio.mode,
@@ -106,8 +100,6 @@ void main() {
       'noteNames': NoteNameSystem.fixedDo,
       'playingContext': PlayingContext.ensemble,
       'tonality': const Tonality(Tonic.fSharp, TonalityMode.minor),
-      'chordDegrees': true,
-      'scaleDegrees': true,
       'keyMode': KeyMode.auto,
       'keyBehavior': KeyBehavior.reactive,
       'audioMode': AudioMonitorMode.midiOut,

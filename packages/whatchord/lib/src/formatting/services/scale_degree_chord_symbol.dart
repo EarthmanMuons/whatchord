@@ -15,6 +15,21 @@ String scaleDegreeChordSymbol({
   required Tonality tonality,
   required ChordNotationStyle notation,
   required NoteNameSystem noteNameSystem,
+}) => scaleDegreeChordSymbolParts(
+  degree: degree,
+  showSevenths: showSevenths,
+  tonality: tonality,
+  notation: notation,
+  noteNameSystem: noteNameSystem,
+).toString();
+
+/// The parts of [scaleDegreeChordSymbol], for lettering the root on its own.
+ChordSymbolDisplayParts scaleDegreeChordSymbolParts({
+  required ScaleDegreeHarmony degree,
+  required bool showSevenths,
+  required Tonality tonality,
+  required ChordNotationStyle notation,
+  required NoteNameSystem noteNameSystem,
 }) {
   final quality = showSevenths ? degree.seventhQuality : degree.triadQuality;
   final identity = ChordIdentity(
@@ -29,8 +44,5 @@ String scaleDegreeChordSymbol({
     notation: notation,
     rootName: degree.rootName,
   );
-  return chordSymbolDisplayParts(
-    symbol,
-    noteNameSystem: noteNameSystem,
-  ).toString();
+  return chordSymbolDisplayParts(symbol, noteNameSystem: noteNameSystem);
 }

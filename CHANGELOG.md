@@ -38,6 +38,19 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - Entering notes by hand is easier. The button is now a labeled note with a plus
   instead of a magnifying glass, Undo and Clear sit beside the notes they
   change, and the note buttons are wider.
+- Explore is now one page with Chord and Scale tabs that share the keyboard.
+  Every note shows its degree underneath, so there is no switch between the two.
+- Tap the large symbol in Explore to hear it, or hold it to copy. Play and Copy
+  buttons sit beside it.
+- Press a chord option and slide to try the others. The name, notes, and
+  keyboard follow your finger, and sliding back restores the chord you started
+  with. The recipe lists each part of the chord with its current choice.
+- Roots and tonics are picked the same way, as a letter and an accidental. In a
+  scale, tap a chord to highlight its notes, then Play to hear it, or tap its
+  arrow to explore it.
+- Each bass note in Explore shows its degree, matching the notes above it.
+- Tablets show the whole chord recipe beside the chord, and a scale's tonic,
+  family, and chords together.
 - The key bar is simpler. It shows the key, the current chord's place in it, and
   a labeled way into the scale. A circled "A" marks a key that follows your
   playing, and a question mark means it is still unsure. Tablets still show

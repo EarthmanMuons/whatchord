@@ -8,7 +8,7 @@ import 'package:whatchord_app/features/piano/piano.dart';
 
 import '../models/app_layout_config.dart';
 
-/// Keyboard region shared by Home, Explore Chords, and Explore Scales. Renders
+/// Keyboard region shared by Home, Key, and Explore. Renders
 /// the keyboard sized from the user's [PianoViewSettings] plus the drag-to-resize
 /// affordance, whose placement adapts to the available space:
 ///
@@ -99,7 +99,7 @@ class ResizableKeyboardArea extends ConsumerWidget {
         );
 
         final canResize = metrics.maxHeight > metrics.baseHeight + 0.5;
-        // Landscape Home / Explore Chords host the splitter low in the tonality
+        // Landscape Home and the Chord tab host the splitter low in the tonality
         // bar (just above the felt); everywhere else a solid separator band sits
         // above the keys with the splitter on it. Either way the splitter's visual
         // is just above the felt and its touch target reaches down over the keys.

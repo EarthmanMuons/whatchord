@@ -29,7 +29,7 @@ class TonalityBar extends ConsumerWidget {
   final VoidCallback? onScaleDegreesTap;
 
   /// Scale degrees to render when [useDetectedScaleDegrees] is false; the
-  /// Explore pages pass their example chord's analysis instead of the live
+  /// Explore page passes its example chord's analysis instead of the live
   /// detection.
   final ScaleDegreeAnalysis? scaleDegreeAnalysis;
   final bool useDetectedScaleDegrees;
