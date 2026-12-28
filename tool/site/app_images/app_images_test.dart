@@ -166,7 +166,7 @@ void main() {
           tonality: tonality,
           autoKey: auto,
           autoKeyTonality: tonality,
-          autoKeyDimmed: dimmed,
+          autoKeyUncertain: dimmed,
           scaleDegreeAnalysis: null,
           onOpenPicker: () {},
         ),

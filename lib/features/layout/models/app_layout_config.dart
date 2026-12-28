@@ -19,10 +19,8 @@ const _mediumAlternativeTextScale = 1.15;
 const _expandedAlternativeTextScale = 1.3;
 const _mediumInputDisplayVisualScale = 1.15;
 const _expandedInputDisplayVisualScale = 1.28;
-const _mediumTonalityButtonTextScale = 1.08;
-const _expandedTonalityButtonTextScale = 1.16;
-const _mediumScaleDegreesTextScale = 1.1;
-const _expandedScaleDegreesTextScale = 1.18;
+const _mediumTonalityBarTextScale = 1.1;
+const _expandedTonalityBarTextScale = 1.18;
 const _mediumMiddleCLabelTextScale = 1.12;
 const _expandedMiddleCLabelTextScale = 1.2;
 
@@ -33,6 +31,9 @@ class AppLayoutConfig {
 
   bool get tightenForStatusBar =>
       isLandscape && defaultTargetPlatform == TargetPlatform.android;
+
+  /// Whether there is room beside the essentials for extra context.
+  bool get isRoomy => sizeClass != WindowSizeClass.compact;
 
   // Analysis
   final EdgeInsets analysisPadding;
@@ -48,8 +49,7 @@ class AppLayoutConfig {
   final double identityCardTextScale;
   final double alternativeTextScale;
   final double inputDisplayVisualScale;
-  final double tonalityButtonTextScale;
-  final double scaleDegreesTextScale;
+  final double tonalityBarTextScale;
   final double middleCLabelTextScale;
 
   // Keyboard
@@ -73,8 +73,7 @@ class AppLayoutConfig {
     required this.identityCardTextScale,
     required this.alternativeTextScale,
     required this.inputDisplayVisualScale,
-    required this.tonalityButtonTextScale,
-    required this.scaleDegreesTextScale,
+    required this.tonalityBarTextScale,
     required this.middleCLabelTextScale,
     required this.whiteKeyCount,
     this.whiteKeyAspectRatio = 7.0,
@@ -222,8 +221,7 @@ AppLayoutConfig resolveAppLayoutConfig(BoxConstraints constraints) {
     identityCardTextScale: base.identityCardTextScale,
     alternativeTextScale: base.alternativeTextScale,
     inputDisplayVisualScale: base.inputDisplayVisualScale,
-    tonalityButtonTextScale: base.tonalityButtonTextScale,
-    scaleDegreesTextScale: base.scaleDegreesTextScale,
+    tonalityBarTextScale: base.tonalityBarTextScale,
     middleCLabelTextScale: base.middleCLabelTextScale,
     whiteKeyCount: whiteKeyCount,
     whiteKeyAspectRatio: base.whiteKeyAspectRatio,
@@ -263,8 +261,7 @@ const portraitCompactLayoutConfig = AppLayoutConfig(
   identityCardTextScale: 1.0,
   alternativeTextScale: 1.0,
   inputDisplayVisualScale: 1.0,
-  tonalityButtonTextScale: 1.0,
-  scaleDegreesTextScale: 1.0,
+  tonalityBarTextScale: 1.0,
   middleCLabelTextScale: 1.0,
   whiteKeyCount: _compactVisibleWhiteKeyCount,
   whiteKeyAspectRatio: 7.0,
@@ -287,8 +284,7 @@ const portraitMediumLayoutConfig = AppLayoutConfig(
   identityCardTextScale: _mediumIdentityCardTextScale,
   alternativeTextScale: _mediumAlternativeTextScale,
   inputDisplayVisualScale: _mediumInputDisplayVisualScale,
-  tonalityButtonTextScale: _mediumTonalityButtonTextScale,
-  scaleDegreesTextScale: _mediumScaleDegreesTextScale,
+  tonalityBarTextScale: _mediumTonalityBarTextScale,
   middleCLabelTextScale: _mediumMiddleCLabelTextScale,
   whiteKeyCount: _compactVisibleWhiteKeyCount,
   whiteKeyAspectRatio: 7.0,
@@ -311,8 +307,7 @@ const portraitExpandedLayoutConfig = AppLayoutConfig(
   identityCardTextScale: 1.55,
   alternativeTextScale: _expandedAlternativeTextScale,
   inputDisplayVisualScale: _expandedInputDisplayVisualScale,
-  tonalityButtonTextScale: _expandedTonalityButtonTextScale,
-  scaleDegreesTextScale: _expandedScaleDegreesTextScale,
+  tonalityBarTextScale: _expandedTonalityBarTextScale,
   middleCLabelTextScale: _expandedMiddleCLabelTextScale,
   whiteKeyCount: _compactVisibleWhiteKeyCount,
   whiteKeyAspectRatio: 7.0,
@@ -335,8 +330,7 @@ const landscapeCompactLayoutConfig = AppLayoutConfig(
   identityCardTextScale: 1.0,
   alternativeTextScale: 1.0,
   inputDisplayVisualScale: 1.0,
-  tonalityButtonTextScale: 1.0,
-  scaleDegreesTextScale: 1.0,
+  tonalityBarTextScale: 1.0,
   middleCLabelTextScale: 1.0,
   // Full 88-key view: 52 white keys from A0 (MIDI 21) to C8.
   whiteKeyCount: _fullKeyboardWhiteKeyCount,
@@ -360,8 +354,7 @@ const landscapeMediumLayoutConfig = AppLayoutConfig(
   identityCardTextScale: _mediumIdentityCardTextScale,
   alternativeTextScale: _mediumAlternativeTextScale,
   inputDisplayVisualScale: _mediumInputDisplayVisualScale,
-  tonalityButtonTextScale: _mediumTonalityButtonTextScale,
-  scaleDegreesTextScale: _mediumScaleDegreesTextScale,
+  tonalityBarTextScale: _mediumTonalityBarTextScale,
   middleCLabelTextScale: _mediumMiddleCLabelTextScale,
   whiteKeyCount: _fullKeyboardWhiteKeyCount,
   whiteKeyAspectRatio: 7.0,
@@ -384,8 +377,7 @@ const landscapeExpandedLayoutConfig = AppLayoutConfig(
   identityCardTextScale: _expandedIdentityTextScale,
   alternativeTextScale: _expandedAlternativeTextScale,
   inputDisplayVisualScale: _expandedInputDisplayVisualScale,
-  tonalityButtonTextScale: _expandedTonalityButtonTextScale,
-  scaleDegreesTextScale: _expandedScaleDegreesTextScale,
+  tonalityBarTextScale: _expandedTonalityBarTextScale,
   middleCLabelTextScale: _expandedMiddleCLabelTextScale,
   whiteKeyCount: _fullKeyboardWhiteKeyCount,
   whiteKeyAspectRatio: 7.0,

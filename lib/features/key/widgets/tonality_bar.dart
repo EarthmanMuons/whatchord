@@ -15,8 +15,8 @@ class TonalityBar extends ConsumerWidget {
     super.key,
     required this.height,
     this.horizontalInset = 16,
-    this.keyTextScaleMultiplier = 1.0,
-    this.scaleDegreesTextScaleMultiplier = 1.0,
+    this.textScaleMultiplier = 1.0,
+    this.showAllDegrees = false,
     this.onScaleDegreesTap,
     this.scaleDegreesKey,
     this.scaleDegreeAnalysis,
@@ -25,11 +25,11 @@ class TonalityBar extends ConsumerWidget {
 
   final double height;
   final double horizontalInset;
-  final double keyTextScaleMultiplier;
-  final double scaleDegreesTextScaleMultiplier;
+  final double textScaleMultiplier;
+  final bool showAllDegrees;
   final VoidCallback? onScaleDegreesTap;
 
-  /// Locates the scale-degree strip within the bar.
+  /// Locates the scale button within the bar.
   final Key? scaleDegreesKey;
 
   /// Scale degrees to render when [useDetectedScaleDegrees] is false; the
@@ -47,8 +47,8 @@ class TonalityBar extends ConsumerWidget {
     return TonalityBarView(
       height: height,
       horizontalInset: horizontalInset,
-      keyTextScaleMultiplier: keyTextScaleMultiplier,
-      scaleDegreesTextScaleMultiplier: scaleDegreesTextScaleMultiplier,
+      textScaleMultiplier: textScaleMultiplier,
+      showAllDegrees: showAllDegrees,
       tonality: ref.watch(selectedTonalityProvider),
       scaleDegreeAnalysis: useDetectedScaleDegrees
           ? ref.watch(detectedScaleDegreeAnalysisProvider)
@@ -57,7 +57,7 @@ class TonalityBar extends ConsumerWidget {
       scaleDegreesKey: scaleDegreesKey,
       autoKey: autoKey,
       autoKeyTonality: inferred.displayKey?.tonality,
-      autoKeyDimmed: inferred.displayKey != null && !inferred.emphasized,
+      autoKeyUncertain: inferred.displayKey != null && !inferred.emphasized,
       onOpenPicker: () =>
           unawaited(Navigator.of(context).push(KeyPage.route())),
       onEnsembleTap: () => unawaited(

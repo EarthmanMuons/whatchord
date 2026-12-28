@@ -176,11 +176,7 @@ class _ExploreChordPageState extends ConsumerState<ExploreChordPage> {
                             maxKeyboardHeight: maxKeyboardHeightForLayout(
                               availableHeight: bodyConstraints.maxHeight,
                               isLandscape: isLandscape,
-                              reservedChrome:
-                                  kToolbarHeight +
-                                  (isLandscape
-                                      ? 1
-                                      : kPianoSeparatorLineHeight + 1),
+                              reservedChrome: kToolbarHeight + 1,
                             ),
                             highlightedNotes: displayedKeyboardNotes,
                             normalHighlightPitchClasses:
@@ -194,10 +190,8 @@ class _ExploreChordPageState extends ConsumerState<ExploreChordPage> {
                               onScaleDegreesTap: () =>
                                   _openScaleExplorer(presentation),
                               horizontalInset: horizontalInset,
-                              keyTextScaleMultiplier:
-                                  config.tonalityButtonTextScale,
-                              scaleDegreesTextScaleMultiplier:
-                                  config.scaleDegreesTextScale,
+                              textScaleMultiplier: config.tonalityBarTextScale,
+                              showAllDegrees: config.isRoomy,
                             ),
                           ),
                         ],

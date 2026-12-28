@@ -5,6 +5,46 @@ import 'package:whatchord/whatchord.dart';
 
 import 'scale_degree_roman_text.dart';
 
+/// What a screen reader says about [analysis] in the key named [keyName].
+String scaleDegreeSemanticsValue(
+  ScaleDegreeAnalysis? analysis, {
+  required String keyName,
+}) {
+  if (analysis == null) return 'No scale-degree match in $keyName';
+
+  final source = analysis.source == ScaleDegreeSource.major
+      ? ''
+      : ', ${analysis.source.displayLabel}';
+  return '${analysis.spokenScaleDegree} '
+      '(${analysis.functionName}$source) in $keyName';
+}
+
+InlineSpan scaleDegreeTooltip(ScaleDegreeAnalysis? analysis) {
+  if (analysis == null) {
+    return const TextSpan(text: 'Scale degree\nNo match');
+  }
+
+  final function = _titleCase(analysis.functionName);
+  final source = analysis.source == ScaleDegreeSource.major
+      ? ''
+      : ' · ${analysis.source.displayLabel}';
+  return TextSpan(
+    children: [
+      const TextSpan(text: 'Scale degree\n'),
+      ...scaleDegreeRomanSpans(analysis.romanNumeral),
+      TextSpan(text: ' ($function$source)'),
+    ],
+  );
+}
+
+String _titleCase(String value) => value
+    .split(' ')
+    .map(
+      (word) =>
+          word.isEmpty ? word : '${word[0].toUpperCase()}${word.substring(1)}',
+    )
+    .join(' ');
+
 class ScaleDegrees extends StatefulWidget {
   final ScaleDegreeAnalysis? current;
   final TonalityMode mode;
@@ -83,17 +123,17 @@ class _ScaleDegreesState extends State<ScaleDegrees> {
     final fadeColor =
         widget.fadeColor ?? Theme.of(context).colorScheme.surfaceContainerLow;
     final maxHeight = widget.maxHeight ?? _defaultIndicatorHeight;
-    final tooltipMessage = _tooltipMessageForCurrent(widget.current);
-    final tooltipRichMessage = _tooltipRichMessageForCurrent(widget.current);
 
     return Semantics(
       container: true,
       label: 'Scale degree',
-      value: _semanticsValueForCurrent(widget.current),
+      value: scaleDegreeSemanticsValue(
+        widget.current,
+        keyName: widget.tonalityDisplayName,
+      ),
       child: ExcludeSemantics(
         child: Tooltip(
-          message: tooltipRichMessage == null ? tooltipMessage : null,
-          richMessage: tooltipRichMessage,
+          richMessage: scaleDegreeTooltip(widget.current),
           showDuration: _tooltipShowDuration,
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -210,47 +250,6 @@ class _ScaleDegreesState extends State<ScaleDegrees> {
     return 6;
   }
 
-  String _semanticsValueForCurrent(ScaleDegreeAnalysis? analysis) {
-    final keyName = widget.tonalityDisplayName;
-    if (analysis == null) {
-      return 'No scale-degree match in $keyName';
-    }
-
-    final source = analysis.source == ScaleDegreeSource.major
-        ? ''
-        : ', ${analysis.source.displayLabel}';
-    return '${analysis.spokenScaleDegree} '
-        '(${analysis.functionName}$source) in $keyName';
-  }
-
-  String _tooltipMessageForCurrent(ScaleDegreeAnalysis? analysis) {
-    if (analysis == null) {
-      return 'Scale degree\nNo match';
-    }
-
-    final function = _titleCase(analysis.functionName);
-    final source = analysis.source == ScaleDegreeSource.major
-        ? ''
-        : ' · ${analysis.source.displayLabel}';
-    return 'Scale degree\n${analysis.romanNumeral} ($function$source)';
-  }
-
-  InlineSpan? _tooltipRichMessageForCurrent(ScaleDegreeAnalysis? analysis) {
-    if (analysis == null) return null;
-
-    final function = _titleCase(analysis.functionName);
-    final source = analysis.source == ScaleDegreeSource.major
-        ? ''
-        : ' · ${analysis.source.displayLabel}';
-    return TextSpan(
-      children: [
-        const TextSpan(text: 'Scale degree\n'),
-        ...scaleDegreeRomanSpans(analysis.romanNumeral),
-        TextSpan(text: ' ($function$source)'),
-      ],
-    );
-  }
-
   String _labelForDegree(ScaleDegree degree) {
     final current = widget.current;
     if (current?.degree == degree) return current!.romanNumeral;
@@ -264,18 +263,6 @@ class _ScaleDegreesState extends State<ScaleDegrees> {
     }
     if (widget.mode == TonalityMode.major) return ScaleDegreeSource.major;
     return ScaleDegreeSource.naturalMinor;
-  }
-
-  String _titleCase(String value) {
-    final words = value.split(' ');
-    return words
-        .map((word) {
-          if (word.isEmpty) return word;
-          final first = word[0].toUpperCase();
-          final rest = word.substring(1);
-          return '$first$rest';
-        })
-        .join(' ');
   }
 }
 
