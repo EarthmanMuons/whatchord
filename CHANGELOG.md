@@ -12,9 +12,23 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 ### Changed
 
-- Entering notes by hand is easier. The button is now a note with a plus instead
-  of a magnifying glass, Undo and Clear sit beside the notes they change, and
-  the note buttons are wider.
+- The main page has a new look. The chord takes the place of the card in large
+  condensed lettering with its full name below. It holds its position as you
+  play, and long names shrink before moving to a second line.
+- Labeled Explore and Why buttons replace the hidden taps on the chord card.
+  "Why" compares the possible names even when no alternative is listed.
+- Other possible names for a chord are lettered like the chord itself, so they
+  stand apart from its full name.
+- Two notes now show their names in the same large lettering, such as "C → E",
+  with the interval below. They are spelled to fit it, so a minor third on C is
+  C and E♭ rather than D♯.
+- The opening prompt returns three seconds after you stop playing instead of
+  eight.
+- The top bar shows the name of the connected instrument, or what the connection
+  needs.
+- Entering notes by hand is easier. The button is now a labeled note with a plus
+  instead of a magnifying glass, Undo and Clear sit beside the notes they
+  change, and the note buttons are wider.
 - The key bar is simpler. It shows the key, the current chord's place in it, and
   a labeled way into the scale. A circled "A" marks a key that follows your
   playing, and a question mark means it is still unsure. Tablets still show

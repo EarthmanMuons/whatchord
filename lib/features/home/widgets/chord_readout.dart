@@ -1,0 +1,387 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:whatchord_app/features/chords/chords.dart';
+import 'package:whatchord_app/features/input/input.dart';
+import 'package:whatchord_app/features/layout/layout.dart';
+import 'package:whatchord_app/features/lookup/lookup.dart';
+import 'package:whatchord_app/features/theory/theory.dart';
+
+import 'analysis_details_sheet.dart';
+import 'other_readings.dart';
+
+/// The chord being played with its full name.
+///
+/// The other readings follow the name in portrait and go elsewhere in
+/// landscape.
+class ChordReadout extends ConsumerWidget {
+  const ChordReadout({super.key, required this.config});
+
+  final AppLayoutConfig config;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final identity = ref.watch(heldIdentityDisplayProvider);
+    final showIdle = ref.watch(playPromptVisibleProvider);
+
+    return AnimatedSwitcher(
+      // The prompt eases in, while chords appear at once.
+      duration: Duration(milliseconds: identity == null ? 400 : 140),
+      reverseDuration: const Duration(milliseconds: 90),
+      layoutBuilder: (current, previous) =>
+          Stack(fit: StackFit.expand, children: [...previous, ?current]),
+      child: identity != null
+          ? _Identity(
+              key: const ValueKey('identity'),
+              config: config,
+              identity: identity,
+            )
+          : showIdle
+          ? _Idle(key: const ValueKey('idle'), config: config)
+          // Between chords the page stays quiet rather than flashing the logo.
+          : Semantics(
+              key: const ValueKey('waiting'),
+              container: true,
+              label: 'No input',
+            ),
+    );
+  }
+}
+
+class _Identity extends ConsumerWidget {
+  const _Identity({super.key, required this.config, required this.identity});
+
+  final AppLayoutConfig config;
+  final IdentityDisplay identity;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final spoken = ref.watch(spokenIdentityProvider);
+    final noteNameSystem = ref.watch(noteNameSystemProvider);
+    final exploreSeed = ref.watch(exploreSeedIdentityProvider);
+
+    void openExplore() => unawaited(
+      Navigator.of(context)
+          .push(ExploreChordPage.route(seedIdentity: exploreSeed)),
+    );
+    void openDetails() =>
+        unawaited(showAnalysisDetailsSheet(context, identity: identity));
+
+    final detail = identity.secondaryLabel;
+    final name = switch (identity) {
+      ChordDisplay(:final chordName) => chordName,
+      IntervalDisplay(:final longLabel) => longLabel,
+      NoteDisplay(:final longLabel) => detail ?? longLabel,
+    };
+    final (bass, qualifier) = switch (identity) {
+      ChordDisplay(:final bassName) => (bassName, detail),
+      _ => (null, null),
+    };
+
+    return _ReadoutFrame(
+      config: config,
+      // The symbol and name read as one thing, in plain English.
+      wrap: (child) => Semantics(
+        container: true,
+        excludeSemantics: true,
+        button: true,
+        label: spoken?.semanticLabel ?? 'No input',
+        value: spoken?.secondaryLabel?.replaceAll(' · ', ', '),
+        onTap: openExplore,
+        onTapHint: 'Open Explore',
+        onLongPress: openDetails,
+        onLongPressHint: 'Show analysis details',
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: openExplore,
+          onLongPress: openDetails,
+          child: child,
+        ),
+      ),
+      hero: switch (identity) {
+        ChordDisplay(:final symbol) => ChordSymbolText(
+          parts: chordSymbolDisplayParts(
+            symbol,
+            noteNameSystem: noteNameSystem,
+          ),
+          maxSize: config.chordSymbolSize,
+        ),
+        NoteDisplay(:final noteName) => ChordSymbolText(
+          parts: ChordSymbolDisplayParts(
+            root: noteName,
+            quality: '',
+            bass: null,
+          ),
+          maxSize: config.chordSymbolSize,
+        ),
+        IntervalDisplay(:final lowerName, :final upperName) =>
+          ChordSymbolText.interval(
+            lowerName,
+            upperName,
+            maxSize: config.chordSymbolSize,
+          ),
+      },
+      name: _FullName(
+        name: name,
+        bass: bass,
+        qualifier: qualifier,
+        config: config,
+      ),
+      showOtherReadings: !config.isLandscape,
+    );
+  }
+}
+
+/// The name in words, with the bass and inversion on a quieter line below. When
+/// space runs short the inversion goes first, then the line break.
+class _FullName extends StatelessWidget {
+  const _FullName({
+    required this.name,
+    required this.bass,
+    required this.qualifier,
+    required this.config,
+  });
+
+  final String name;
+  final String? bass;
+  final String? qualifier;
+  final AppLayoutConfig config;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = _nameStyle(context, config);
+    final scaler = readoutTextScaler(context);
+    final direction = Directionality.of(context);
+    final maxLines = config.isLandscape ? 2 : 3;
+
+    TextSpan span(String separator, Iterable<String> rest) => TextSpan(
+      text: name,
+      children: [
+        if (rest.isNotEmpty)
+          TextSpan(
+            text: '$separator${rest.join(' · ')}',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+      ],
+    );
+    final options = [
+      span('\n', [?bass, ?qualifier]),
+      span('\n', [?bass]),
+      span(' ', [?bass]),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        bool fits(TextSpan option) {
+          final painter = TextPainter(
+            text: TextSpan(style: style, children: [option]),
+            textDirection: direction,
+            textScaler: scaler,
+            maxLines: maxLines,
+          )..layout(maxWidth: constraints.maxWidth);
+          final fits = !painter.didExceedMaxLines;
+          painter.dispose();
+          return fits;
+        }
+
+        return Text.rich(
+          options.firstWhere(fits, orElse: () => options.last),
+          maxLines: maxLines,
+          overflow: TextOverflow.ellipsis,
+          textScaler: scaler,
+          style: style,
+        );
+      },
+    );
+  }
+}
+
+/// Before anything is played: the app's name and what to do first.
+class _Idle extends ConsumerWidget {
+  const _Idle({super.key, required this.config});
+
+  final AppLayoutConfig config;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
+    final entering = ref.watch(lookupActiveProvider);
+    final title = entering ? 'Tap some notes' : 'Play a chord';
+    final hint = entering
+        ? 'Start with the lowest one.'
+        : 'Or enter the notes by hand.';
+    final base = _nameStyle(context, config);
+    final scaler = readoutTextScaler(context);
+    final logoSize = 52 * config.readoutTextScale;
+
+    final logo = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SvgPicture.asset(
+            'assets/logos/whatchord_logo_circle.svg',
+            width: logoSize,
+            height: logoSize,
+            colorFilter: ColorFilter.mode(cs.primary, BlendMode.srcIn),
+            excludeFromSemantics: true,
+          ),
+          const SizedBox(width: 12),
+          Text.rich(
+            const TextSpan(
+              text: 'What',
+              children: [
+                TextSpan(
+                  text: 'Chord',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+            semanticsLabel: 'What Chord',
+            textScaler: TextScaler.noScaling,
+            style: base.copyWith(
+              fontSize: logoSize * 0.62,
+              fontWeight: FontWeight.w400,
+              letterSpacing: logoSize * -0.03,
+            ),
+          ),
+        ],
+      ),
+    );
+    final prompt = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, textScaler: scaler, style: base),
+        const SizedBox(height: 4),
+        Text(
+          hint,
+          textScaler: scaler,
+          style: base.copyWith(
+            fontSize: base.fontSize! * 0.85,
+            fontWeight: FontWeight.w400,
+            color: cs.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+
+    // Beside the buttons there is no chord to line up with, so it centers.
+    if (config.isLandscape) {
+      return Center(
+        child: SingleChildScrollView(
+          primary: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(alignment: Alignment.centerLeft, child: logo),
+              const SizedBox(height: 14),
+              prompt,
+            ],
+          ),
+        ),
+      );
+    }
+
+    return _ReadoutFrame(
+      config: config,
+      wrap: (child) => child,
+      hero: Align(
+        alignment: Alignment.bottomLeft,
+        child: Padding(padding: const EdgeInsets.only(bottom: 14), child: logo),
+      ),
+      name: prompt,
+    );
+  }
+}
+
+/// Places the symbol and the text under it. The symbol's box has the same
+/// height whatever the chord, so nothing moves between chords.
+class _ReadoutFrame extends StatelessWidget {
+  const _ReadoutFrame({
+    required this.config,
+    required this.wrap,
+    required this.hero,
+    required this.name,
+    this.showOtherReadings = false,
+  });
+
+  final AppLayoutConfig config;
+  final Widget Function(Widget child) wrap;
+  final Widget hero;
+  final Widget name;
+  final bool showOtherReadings;
+
+  @override
+  Widget build(BuildContext context) {
+    final nameHeight =
+        2 *
+        readoutTextScaler(context)
+            .scale(_nameStyle(context, config).fontSize!) *
+        _nameLineHeight;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final laneHeight = constraints.maxHeight;
+        final double top;
+        final double heroHeight;
+        if (config.isLandscape) {
+          // Centered as if the name always took two lines.
+          final textHeight = _nameGap + nameHeight;
+          heroHeight = math.max(
+            laneHeight * 0.35,
+            math.min(_boxHeight, laneHeight - textHeight),
+          );
+          top = math.max(0, (laneHeight - heroHeight - textHeight) / 2);
+        } else {
+          final end = resolveReadoutHeroHeight(
+            laneHeight: laneHeight,
+            detailHeight: _nameGap + nameHeight + OtherReadings.lineHeight,
+          );
+          heroHeight = math.min(_boxHeight, end);
+          top = end - heroHeight;
+        }
+
+        return SingleChildScrollView(
+          primary: false,
+          padding: EdgeInsets.only(top: top),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              wrap(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(height: heroHeight, child: hero),
+                    const SizedBox(height: _nameGap),
+                    name,
+                  ],
+                ),
+              ),
+              if (showOtherReadings) OtherReadings(config: config),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// Slightly more than a line of the symbol, so rounding cannot shrink it.
+  double get _boxHeight => config.chordSymbolSize * 1.02;
+}
+
+const _nameGap = 10.0;
+const _nameLineHeight = 1.25;
+
+TextStyle _nameStyle(BuildContext context, AppLayoutConfig config) =>
+    Theme.of(context).textTheme.titleMedium!.copyWith(
+      fontSize: 20 * config.readoutTextScale,
+      fontWeight: FontWeight.w500,
+      height: _nameLineHeight,
+      color: Theme.of(context).colorScheme.onSurface,
+    );

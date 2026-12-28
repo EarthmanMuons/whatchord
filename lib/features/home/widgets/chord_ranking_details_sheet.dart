@@ -7,6 +7,7 @@ import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/chords/chords.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
+import 'analysis_details_sheet.dart';
 import 'home_side_sheet.dart';
 
 class ChordRankingDetailsSnapshot {
@@ -15,6 +16,7 @@ class ChordRankingDetailsSnapshot {
     required this.tonality,
     required this.notation,
     required this.noteNameSystem,
+    required this.identity,
   }) : candidates = List.unmodifiable(candidates);
 
   factory ChordRankingDetailsSnapshot.capture(WidgetRef ref) {
@@ -23,6 +25,7 @@ class ChordRankingDetailsSnapshot {
       tonality: ref.read(analysisContextProvider).tonality,
       notation: ref.read(chordNotationStyleProvider),
       noteNameSystem: ref.read(noteNameSystemProvider),
+      identity: ref.read(heldIdentityDisplayProvider),
     );
   }
 
@@ -30,6 +33,7 @@ class ChordRankingDetailsSnapshot {
   final Tonality tonality;
   final ChordNotationStyle notation;
   final NoteNameSystem noteNameSystem;
+  final IdentityDisplay? identity;
 }
 
 Future<void> showChordRankingDetailsSheet(
@@ -118,6 +122,22 @@ class _ChordRankingDetailsContent extends StatelessWidget {
                       ),
               ),
             ),
+            if (snapshot.identity case final identity?)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () {
+                    final navigator = Navigator.of(context)..pop();
+                    unawaited(
+                      showAnalysisDetailsSheet(
+                        navigator.context,
+                        identity: identity,
+                      ),
+                    );
+                  },
+                  child: const Text('Analysis details'),
+                ),
+              ),
           ],
         ),
       ),

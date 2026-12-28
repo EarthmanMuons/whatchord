@@ -153,6 +153,61 @@ bool _isDiatonicName(String name, {required Tonality tonality}) {
   return diatonic.values.contains(normalizeNoteNameToAscii(name));
 }
 
+/// Spells the two notes of an interval so their letters match its name, such as
+/// C and Eb for a minor third.
+///
+/// The key's own spelling wins when its letters already fit. Otherwise the pair
+/// with the fewest accidentals does, so a major third on Bb in C major is Bb
+/// and D rather than A# and Cx.
+({String lower, String upper}) spellInterval({
+  required int lowerPc,
+  required int upperPc,
+  required Tonality tonality,
+}) {
+  final inKey = (
+    lower: noteNameForPitchClass(lowerPc, tonality: tonality),
+    upper: noteNameForPitchClass(upperPc, tonality: tonality),
+  );
+  final steps = _letterStepsBySemitones[(upperPc - lowerPc) % 12];
+
+  bool fits(String lower, String upper) => steps.contains(
+    (_letters.indexOf(upper[0]) - _letters.indexOf(lower[0])) % 7,
+  );
+  int accidentals(({String lower, String upper}) pair) =>
+      pair.lower.length + pair.upper.length;
+
+  if (fits(inKey.lower, inKey.upper)) return inKey;
+
+  final pairs = [
+    for (final lower in _candidateNamesForPc(lowerPc))
+      for (final upper in _candidateNamesForPc(upperPc))
+        if (fits(lower, upper)) (lower: lower, upper: upper),
+  ];
+  if (pairs.isEmpty) return inKey;
+
+  // Ties keep the key's name for the lower note.
+  int cost(({String lower, String upper}) pair) =>
+      accidentals(pair) * 2 + (pair.lower == inKey.lower ? 0 : 1);
+  return pairs.reduce((best, pair) => cost(pair) < cost(best) ? pair : best);
+}
+
+/// Letters between the two notes of an interval, by semitones. A tritone is
+/// either a fourth or a fifth.
+const _letterStepsBySemitones = [
+  [0],
+  [1],
+  [1],
+  [2],
+  [2],
+  [3],
+  [3, 4],
+  [4],
+  [5],
+  [5],
+  [6],
+  [6],
+];
+
 /// Tonality-aware pitch-class spelling (key-signature correct).
 String noteNameForPitchClass(int pc, {required Tonality tonality}) {
   final i = pc % 12;

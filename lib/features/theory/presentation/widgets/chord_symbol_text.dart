@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:whatchord/whatchord.dart';
 
@@ -16,20 +18,28 @@ const _detailScale = 0.82;
 
 const _lineHeight = 1.0;
 
+const _intervalArrow = '→';
+
 final _symbolRun = RegExp('[♭♮♯𝄪𝄫°øΔ−+]+', unicode: true);
 
 /// A chord symbol as a styled span, for use inside running text. [size] is the
-/// root's font size.
+/// root's font size. [airy] opens a little room after the root, which small
+/// sizes need.
 TextSpan chordSymbolSpan(
   ChordSymbolDisplayParts parts, {
   required double size,
   required ChordColors colors,
+  bool airy = false,
 }) {
   return TextSpan(
     children: [
       _rootSpan(parts.root, size, colors.root),
-      _detailSpan(parts.quality, size, colors.detail),
-      if (parts.hasBass) _bassSpan(parts.bassRequired, size, colors.detail),
+      if (airy) _gap(size * 0.3),
+      if (parts.quality.startsWith(_intervalArrow))
+        ..._intervalSpans(parts.quality.substring(1), size, colors)
+      else
+        _detailSpan(parts.quality, size, colors.detail),
+      if (parts.hasBass) _bassSpan(parts.bassRequired, size, colors.bass),
     ],
   );
 }
@@ -44,13 +54,18 @@ class ChordSymbolText extends StatelessWidget {
     this.alignment = Alignment.bottomLeft,
   });
 
-  /// Plain words, such as an interval name, in the chord lettering.
-  ChordSymbolText.words(
-    String words, {
+  /// The two notes of an interval, with the lower one lettered as a root.
+  ChordSymbolText.interval(
+    String lower,
+    String upper, {
     super.key,
     required this.maxSize,
     this.alignment = Alignment.bottomLeft,
-  }) : parts = ChordSymbolDisplayParts(root: '', quality: words, bass: null);
+  }) : parts = ChordSymbolDisplayParts(
+         root: lower,
+         quality: '$_intervalArrow$upper',
+         bass: null,
+       );
 
   final ChordSymbolDisplayParts parts;
 
@@ -69,6 +84,16 @@ class ChordSymbolText extends StatelessWidget {
       strutStyle: _strut(size),
     )..layout();
 
+    // How far the baseline sits above the bottom at full size.
+    final fullSize = painter(
+      chordSymbolSpan(parts, size: maxSize, colors: colors),
+      maxSize,
+    );
+    final descent =
+        fullSize.height -
+        fullSize.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+    fullSize.dispose();
+
     ({double width, double height}) measure(TextSpan span) {
       final text = painter(span, maxSize);
       final size = (width: text.width, height: text.height);
@@ -86,29 +111,42 @@ class ChordSymbolText extends StatelessWidget {
         _detailSpan(split!.quality, size, colors.detail),
         const TextSpan(text: '\n'),
         _detailSpan(split.group, size, colors.detail),
-        if (parts.hasBass) _bassSpan(parts.bassRequired, size, colors.detail),
+        if (parts.hasBass) _bassSpan(parts.bassRequired, size, colors.bass),
       ],
     );
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        final one = measure(oneLine(maxSize));
+        final two = split == null ? null : measure(twoLines(maxSize));
         final layout = resolveChordSymbolLayout(
-          oneLine: measure(oneLine(maxSize)),
-          twoLine: split == null ? null : measure(twoLines(maxSize)),
+          oneLine: one,
+          twoLine: two,
           maxWidth: constraints.maxWidth,
           maxHeight: constraints.maxHeight,
         );
         final size = maxSize * layout.scale;
+        // Smaller sizes have less below the baseline. Lifting them by the
+        // difference keeps every symbol on the same line, as far as the box
+        // has room above.
+        final height = (layout.twoLines ? two! : one).height * layout.scale;
+        final lift = math.min(
+          descent * (1 - layout.scale),
+          math.max(0.0, constraints.maxHeight - height),
+        );
         return Align(
           alignment: alignment,
           widthFactor: constraints.hasBoundedWidth ? null : 1,
           heightFactor: constraints.hasBoundedHeight ? null : 1,
-          child: Text.rich(
-            layout.twoLines ? twoLines(size) : oneLine(size),
-            strutStyle: _strut(size),
-            textScaler: TextScaler.noScaling,
-            softWrap: false,
-            overflow: TextOverflow.visible,
+          child: Transform.translate(
+            offset: Offset(0, -alignment.y * lift),
+            child: Text.rich(
+              layout.twoLines ? twoLines(size) : oneLine(size),
+              strutStyle: _strut(size),
+              textScaler: TextScaler.noScaling,
+              softWrap: false,
+              overflow: TextOverflow.visible,
+            ),
           ),
         );
       },
@@ -129,12 +167,24 @@ TextSpan _rootSpan(String root, double size, Color color) =>
 TextSpan _detailSpan(String text, double size, Color color) =>
     _runs(text, size * _detailScale, color, 400);
 
+/// A space set at [size], which keeps the symbol in one piece.
+TextSpan _gap(double size) => TextSpan(
+  text: '\u00A0',
+  style: TextStyle(fontFamily: _chordFont, fontSize: size),
+);
+
+/// The arrow up to an interval's other note.
+List<TextSpan> _intervalSpans(String upper, double size, ChordColors colors) =>
+    [
+      _gap(size * 0.7),
+      _runs(_intervalArrow, size * 0.55, colors.bass, 400),
+      _gap(size * 0.7),
+      _detailSpan(upper, size, colors.detail),
+    ];
+
 /// A little air around the slash keeps the bass apart from a 6/9.
 TextSpan _bassSpan(String bass, double size, Color color) {
-  final gap = TextSpan(
-    text: ' ',
-    style: TextStyle(fontFamily: _chordFont, fontSize: size * 0.35),
-  );
+  final gap = _gap(size * 0.35);
   return TextSpan(
     children: [
       gap,

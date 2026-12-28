@@ -425,7 +425,7 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
   Widget _buildModeToggle({required bool lookupActive}) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final showLabel = _notes.isEmpty && ref.watch(inputIdleEligibleProvider);
+    final showLabel = _notes.isEmpty && ref.watch(playPromptVisibleProvider);
     final label = lookupActive ? 'Show piano' : 'Enter notes';
     final notifier = ref.read(lookupModeProvider.notifier);
 

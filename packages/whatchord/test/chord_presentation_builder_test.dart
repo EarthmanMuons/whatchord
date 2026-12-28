@@ -27,6 +27,35 @@ void main() {
     expect(presentation.normalizedVoicing, [60, 64, 67]);
   });
 
+  test('long-form parts keep the bass apart from the chord', () {
+    const tonality = Tonality(Tonic.c, TonalityMode.major);
+    final inversion = _identity(
+      root: 'C',
+      bass: 'E',
+      quality: ChordQuality.major,
+      intervals: const [0, 4, 7],
+    );
+    final parts = ChordLongFormFormatter.formatParts(
+      identity: inversion,
+      tonality: tonality,
+    );
+    expect(parts.chord, 'C major');
+    expect(parts.bass, 'slash E');
+
+    final rootPosition = _identity(
+      root: 'C',
+      quality: ChordQuality.major,
+      intervals: const [0, 4, 7],
+    );
+    expect(
+      ChordLongFormFormatter.formatParts(
+        identity: rootPosition,
+        tonality: tonality,
+      ).bass,
+      isNull,
+    );
+  });
+
   test('rotates first-inversion slash bass above root position', () {
     final identity = _identity(
       root: 'C',

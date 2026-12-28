@@ -149,7 +149,7 @@ class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
     const DemoStep(
       notes: {},
       tonality: Tonality(Tonic.c, TonalityMode.major),
-      promptText: 'Take a quick tour by tapping the card arrows.\nConnect a MIDI device anytime to start playing.',
+      promptText: 'Take a quick tour by tapping the arrows.\nConnect a MIDI device anytime to start playing.',
     ),
     // 2) C major -- a chord is named instantly.
     const DemoStep(
@@ -159,12 +159,12 @@ class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
       // the other steps and the layout does not shift when it appears.
       promptText: 'Play notes and WhatChord names the chord instantly.\n',
     ),
-    // 3) C6/9 -- inversions and extensions; tap the card to explore.
+    // 3) C6/9 -- inversions and extensions; tap Explore to vary it.
     const DemoStep(
       notes: {60, 64, 67, 69, 74},
       tonality: Tonality(Tonic.c, TonalityMode.major),
-      promptText: 'Inversions and extensions are recognized too.\nTap the chord card to explore variations.',
-      targets: [DemoTarget.chordCard],
+      promptText: 'Inversions and extensions are recognized too.\nTap Explore to try variations.',
+      targets: [DemoTarget.exploreButton],
     ),
     // 4) Bm7(b5) -- alternative readings.
     const DemoStep(
@@ -178,14 +178,14 @@ class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
     const DemoStep(
       notes: {62, 65, 69},
       tonality: Tonality(Tonic.c, TonalityMode.major),
-      promptText: 'Set your key so chords are named in context.\nTap the scale strip to explore scales.',
+      promptText: 'Set your key so chords are named in context.\nTap Scale to explore its chords.',
       targets: [DemoTarget.scaleDegrees],
     ),
     // 6) No MIDI -- manual lookup.
     const DemoStep(
       notes: {},
       tonality: Tonality(Tonic.c, TonalityMode.major),
-      promptText: 'No MIDI device? Tap search to pick notes.\nConnect a device anytime to play.',
+      promptText: 'No MIDI device? Tap the note to enter notes.\nConnect a device anytime to play.',
       targets: [DemoTarget.lookupButton, DemoTarget.midiIcon],
     ),
   ];

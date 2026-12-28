@@ -3,6 +3,7 @@
 Chord symbols are set in Sofia Sans Condensed. This folder contains the script
 that trims the upstream variable font to Latin characters, the arrow for
 intervals, and weights 400 to 700, which keeps the bundled copy to about 60 KB.
+It also raises the arrow so it lines up with the larger letters beside it.
 
 ```sh
 mise run chord-font:build

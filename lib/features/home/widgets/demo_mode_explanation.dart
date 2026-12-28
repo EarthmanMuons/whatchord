@@ -1,64 +1,63 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/features/demo/demo.dart';
 
+/// The current tour step's text between arrows to the other steps.
 class DemoModeExplanation extends ConsumerWidget {
-  const DemoModeExplanation({
-    super.key,
-    this.padding = const EdgeInsets.fromLTRB(16, 0, 16, 8),
-    this.textAlign = TextAlign.left,
-  });
-
-  final EdgeInsets padding;
-  final TextAlign textAlign;
+  const DemoModeExplanation({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final demoEnabled = ref.watch(demoModeProvider);
-    final demoVariant = ref.watch(demoModeVariantProvider);
-    final promptText = ref.watch(
+    final touring =
+        ref.watch(demoModeProvider) &&
+        ref.watch(demoModeVariantProvider) == DemoModeVariant.interactive;
+    final prompt = ref.watch(
       demoCurrentStepProvider.select((step) => step.promptText),
     );
+    if (!touring || prompt == null || prompt.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
-    final showText =
-        demoEnabled &&
-        demoVariant == DemoModeVariant.interactive &&
-        promptText != null &&
-        promptText.isNotEmpty;
+    final index = ref.watch(demoSequenceProvider.select((s) => s.index));
+    final last = ref.watch(demoStepsProvider).length - 1;
+    final theme = Theme.of(context);
 
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 180),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      transitionBuilder: (child, animation) =>
-          FadeTransition(opacity: animation, child: child),
-      child: showText
-          ? SizedBox(
-              key: ValueKey<String>(promptText),
-              width: double.infinity,
-              child: Padding(
-                padding: padding,
-                child: Semantics(
-                  container: true,
-                  liveRegion: true,
-                  label: promptText,
-                  child: ExcludeSemantics(
-                    child: Text(
-                      promptText,
-                      textAlign: textAlign,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ),
+    void step(void Function(DemoSequenceNotifier notifier) move) {
+      move(ref.read(demoSequenceProvider.notifier));
+      ref.read(demoModeProvider.notifier).applyCurrentStep();
+      unawaited(HapticFeedback.selectionClick());
+    }
+
+    return Row(
+      children: [
+        IconButton(
+          icon: const Icon(Icons.chevron_left),
+          tooltip: 'Previous tour step',
+          onPressed: index > 0 ? () => step((n) => n.prev()) : null,
+        ),
+        Expanded(
+          child: Semantics(
+            container: true,
+            liveRegion: true,
+            child: Text(
+              prompt,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
-            )
-          : const SizedBox(
-              key: ValueKey<String>('demo_explanation_off'),
-              width: double.infinity,
             ),
+          ),
+        ),
+        IconButton(
+          icon: const Icon(Icons.chevron_right),
+          tooltip: 'Next tour step',
+          onPressed: index < last ? () => step((n) => n.next()) : null,
+        ),
+      ],
     );
   }
 }

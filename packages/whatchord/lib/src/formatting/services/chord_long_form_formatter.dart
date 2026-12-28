@@ -19,6 +19,42 @@ class ChordLongFormFormatter {
         ChordLongFormAccidentalStyle.glyph,
     String? rootNameOverride,
   }) {
+    final parts = formatParts(
+      identity: identity,
+      tonality: tonality,
+      noteNameSystem: noteNameSystem,
+      accidentalStyle: accidentalStyle,
+      rootNameOverride: rootNameOverride,
+    );
+    final bass = parts.bass;
+    if (bass == null) return parts.chord;
+
+    // A list of modifiers needs a comma to end it before the bass.
+    final extensions = ChordDisplayConventions.displayedExtensions(identity);
+    final modifierCount = _extensionModifierCount(
+      extensions,
+      absorbedHeadline: _absorbedLongFormExtensionForParts(
+        quality: identity.quality,
+        extensions: extensions,
+      ),
+      qualityFifthModifier: identity.quality.fifthModifierLabel(
+        ChordQualityLabelForm.academic,
+      ),
+    );
+    return '${parts.chord}${modifierCount >= 2 ? ',' : ''} $bass';
+  }
+
+  /// Like [format], with the chord and its bass (e.g. "slash B♯") kept apart
+  /// for layouts that set them on separate lines. The bass is null in root
+  /// position.
+  static ({String chord, String? bass}) formatParts({
+    required ChordIdentity identity,
+    required Tonality tonality,
+    NoteNameSystem noteNameSystem = NoteNameSystem.international,
+    ChordLongFormAccidentalStyle accidentalStyle =
+        ChordLongFormAccidentalStyle.glyph,
+    String? rootNameOverride,
+  }) {
     final rootName =
         rootNameOverride ?? spellChordRoot(identity, tonality: tonality);
     final root = _noteName(rootName, accidentalStyle, noteNameSystem);
@@ -29,17 +65,6 @@ class ChordLongFormFormatter {
       extensions: extensions,
     );
     final extPhrase = _extensionsLongPhrase(
-      extensions,
-      absorbedHeadline: _absorbedLongFormExtensionForParts(
-        quality: identity.quality,
-        extensions: extensions,
-      ),
-      qualityFifthModifier: identity.quality.fifthModifierLabel(
-        ChordQualityLabelForm.academic,
-      ),
-    );
-
-    final modifierCount = _extensionModifierCount(
       extensions,
       absorbedHeadline: _absorbedLongFormExtensionForParts(
         quality: identity.quality,
@@ -73,12 +98,11 @@ class ChordLongFormFormatter {
         final connector = ChordDisplayConventions.bassIsInversionTone(identity)
             ? 'slash'
             : 'over';
-        final prefix = modifierCount >= 2 ? ',' : '';
-        s = '$s$prefix $connector $bass';
+        return (chord: s.trim(), bass: '$connector $bass');
       }
     }
 
-    return s.trim();
+    return (chord: s.trim(), bass: null);
   }
 }
 

@@ -26,14 +26,11 @@ sealed class IdentityDisplay {
   /// Plain-English label for accessibility.
   final String semanticLabel;
 
-  /// Optional second-line label (e.g., "Note", "Interval", "Chord: 1st inversion").
+  /// Optional second-line label (e.g., "Note", "Interval · above C", "1st inversion").
   final String? secondaryLabel;
 
   /// Optional debug payload; when present, enables "View debug info".
   final String? debugText;
-
-  bool get hasSecondaryLabel =>
-      secondaryLabel != null && secondaryLabel!.trim().isNotEmpty;
 }
 
 @immutable
@@ -51,29 +48,35 @@ final class NoteDisplay extends IdentityDisplay {
 @immutable
 final class IntervalDisplay extends IdentityDisplay {
   const IntervalDisplay({
-    required this.referenceName,
-    required this.intervalLabel,
+    required this.lowerName,
+    required this.upperName,
     required super.longLabel,
     super.secondaryLabel,
     super.debugText,
   });
 
-  /// Reference pitch name (typically the bass or chosen anchor).
-  final String referenceName;
-
-  /// Interval label text shown as the primary identity (e.g., "Minor 3rd").
-  final String intervalLabel;
+  /// Names of the two notes, spelled to fit the interval.
+  final String lowerName;
+  final String upperName;
 }
 
 @immutable
 final class ChordDisplay extends IdentityDisplay {
   const ChordDisplay({
+    required this.chordName,
+    required this.bassName,
     required this.symbol,
     required super.longLabel,
     super.semanticLabel,
     super.secondaryLabel,
     super.debugText,
   });
+
+  /// The long name without its bass.
+  final String chordName;
+
+  /// The bass in words, such as "slash B♯", or null in root position.
+  final String? bassName;
 
   final ChordSymbol symbol;
 }

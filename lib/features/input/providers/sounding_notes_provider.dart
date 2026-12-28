@@ -25,11 +25,16 @@ final soundingNotesProvider = Provider<List<SoundingNote>>((ref) {
   // Role-aware chord spellings (empty map outside chord mode / no best chord).
   final chordNamesByPc = ref.watch(chordMemberSpellingsByPcProvider);
 
+  // Two notes are spelled to fit the interval between them.
+  final interval = ref.watch(intervalSpellingProvider);
+
   return List<SoundingNote>.unmodifiable([
-    for (final midi in midis)
+    for (final (i, midi) in midis.indexed)
       SoundingNote(
         noteNumber: midi,
-        label: chordNamesByPc[midi % 12] ?? pcNames[midi % 12],
+        label: interval != null && i < 2
+            ? (i == 0 ? interval.lower : interval.upper)
+            : chordNamesByPc[midi % 12] ?? pcNames[midi % 12],
         isSustained: sustained.contains(midi),
       ),
   ]);

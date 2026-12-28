@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,17 +19,18 @@ import 'package:whatchord_app/features/scales/scales.dart';
 import 'package:whatchord_app/features/settings/settings.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
-import '../widgets/analysis_section.dart';
-import '../widgets/app_bar_title.dart';
+import '../widgets/chord_readout.dart';
 import '../widgets/demo_mode_explanation.dart';
-import '../widgets/details_section.dart';
 import '../widgets/edge_to_edge_controller.dart';
+import '../widgets/home_actions.dart';
+import '../widgets/other_readings.dart';
 
-const _tonalityBarHeight = kToolbarHeight;
+/// As tall as its buttons' tap areas.
+const _tonalityBarHeight = 48.0;
 
-/// Conservative reserve (px) for the portrait demo prompt + input display that
-/// sit above the keyboard, so growing the keyboard keeps room for them.
-const _portraitInputReserve = 96.0;
+/// Reserve for the portrait buttons and notes above the keyboard, so growing
+/// the keyboard keeps room for them.
+const _portraitInputReserve = 120.0;
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -127,14 +130,13 @@ class _HomePageState extends ConsumerState<HomePage> {
             ? kAndroidLandscapeToolbarBottomInset
             : 0.0;
 
-        const barBaseInset = 16.0;
         final maxHorizontalCutout = isLandscape
             ? math.max(mq.viewPadding.left, mq.viewPadding.right)
             : 0.0;
 
         // Symmetric rail inset for top bar and tonality bar. Landscape draws
         // full-bleed horizontally, so add the largest system cutout inset.
-        final horizontalInset = barBaseInset + maxHorizontalCutout;
+        final horizontalInset = config.pageInset + maxHorizontalCutout;
 
         return EdgeToEdgeController(
           child: WakelockController(
@@ -144,6 +146,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   Column(
                     children: [
                       ColoredBox(
+                        // Matches the key bar, so the two frame the chord.
                         color: cs.surfaceContainerLow,
                         child: SafeArea(
                           bottom: false, // only protect status bar
@@ -203,83 +206,83 @@ class _HomeTopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cs = Theme.of(context).colorScheme;
-    final titleStyle = Theme.of(context).textTheme.titleLarge;
-    final demoEnabled = ref.watch(demoModeProvider);
     final demoVariant = ref.watch(demoModeVariantProvider);
-    final showInteractiveDemoPill =
-        demoEnabled && demoVariant == DemoModeVariant.interactive;
+    final touring =
+        ref.watch(demoModeProvider) &&
+        demoVariant == DemoModeVariant.interactive;
     final tourKeys = ref.watch(demoTourKeysProvider);
+    final stage = demoGesturesEnabled ? _StageGestures(ref) : null;
 
-    // Optical-only tweak.
-    const settingsIconDx = 6.0;
-
-    return Material(
-      color: cs.surfaceContainerLow,
-      child: SizedBox(
-        height: toolbarHeight,
-        child: Padding(
-          padding: EdgeInsets.only(
-            left: horizontalInset,
-            right: horizontalInset,
-            bottom: contentBottomInset,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  namesRoute: true,
-                  label: 'What Chord',
-                  child: ExcludeSemantics(
-                    child: DefaultTextStyle(
-                      style: titleStyle!,
-                      child: AppBarTitle(maxHeight: toolbarHeight),
-                    ),
-                  ),
+    return SizedBox(
+      height: toolbarHeight,
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: horizontalInset,
+          right: horizontalInset - 12,
+          bottom: contentBottomInset,
+        ),
+        child: Row(
+          children: [
+            Flexible(
+              flex: 0,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth:
+                      MediaQuery.sizeOf(context).width -
+                      horizontalInset * 2 -
+                      (touring ? 190 : 104),
                 ),
-              ),
-              if (showInteractiveDemoPill)
-                Padding(
-                  padding: const EdgeInsets.only(left: 4, right: 16),
-                  child: _DemoModePill(
+                child: KeyedSubtree(
+                  key: tourKeys.midiIcon,
+                  child: MidiStatusButton(
                     onPressed: () {
-                      ref
-                          .read(demoModeProvider.notifier)
-                          .setEnabledFor(enabled: false, variant: demoVariant);
+                      if (stage?.next() ?? false) return;
+                      onOpenMidiSettings();
                     },
+                    onLongPress: stage == null
+                        ? null
+                        : () => stage.toggle(DemoModeVariant.screenshot),
                   ),
                 ),
-              // Hidden during the tour: its "Exit tour" pill needs the room,
-              // and demo chords are not the user's to share.
-              if (!showInteractiveDemoPill) const _ShareButton(),
-              const SizedBox(width: 4),
-              MidiStatusIcon(
-                onPressed: onOpenMidiSettings,
-                iconButtonKey: tourKeys.midiIcon,
               ),
-              Transform.translate(
-                offset: const Offset(settingsIconDx, 0),
-                child: IconButton(
-                  constraints: const BoxConstraints(
-                    minWidth: 48,
-                    minHeight: 48,
-                  ),
-                  icon: const Icon(Icons.settings),
-                  tooltip: 'Settings',
-                  onPressed: () {
-                    unawaited(
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const SettingsPage(),
-                        ),
-                      ),
-                    );
-                  },
+            ),
+            Expanded(
+              child: Semantics(
+                header: true,
+                namesRoute: true,
+                label: 'What Chord',
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  excludeFromSemantics: true,
+                  onTap: stage?.previous,
+                  onLongPress: stage == null
+                      ? null
+                      : () => stage.toggle(DemoModeVariant.animation),
+                  child: const SizedBox.expand(),
                 ),
               ),
-            ],
-          ),
+            ),
+            if (touring)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: _DemoModePill(
+                  onPressed: () => ref
+                      .read(demoModeProvider.notifier)
+                      .setEnabledFor(enabled: false, variant: demoVariant),
+                ),
+              ),
+            if (!touring) const _ShareButton(),
+            IconButton(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: const Icon(Icons.tune),
+              tooltip: 'Settings',
+              onPressed: () => unawaited(
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -287,19 +290,26 @@ class _HomeTopBar extends ConsumerWidget {
 }
 
 /// Shares a website link to the current voicing via the native share sheet.
-/// Disabled when nothing is sounding, so there is nothing to link to.
+/// Shown once notes are played.
 class _ShareButton extends ConsumerWidget {
   const _ShareButton();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final link = ref.watch(shareLinkProvider);
+    final idle = ref.watch(playPromptVisibleProvider);
 
-    return IconButton(
-      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-      icon: const Icon(Icons.ios_share),
-      tooltip: 'Share chord',
-      onPressed: link == null ? null : () => _share(context, link),
+    return FadeIn(
+      visible: link != null || !idle,
+      dimmed: link == null,
+      child: IconButton(
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        icon: const Icon(Icons.ios_share),
+        tooltip: 'Share chord',
+        // The fade shows when it is out of use.
+        disabledColor: Theme.of(context).colorScheme.onSurfaceVariant,
+        onPressed: link == null ? null : () => _share(context, link),
+      ),
     );
   }
 
@@ -316,6 +326,42 @@ class _ShareButton extends ConsumerWidget {
       );
     }
     unawaited(shareChordLink(link, sharePositionOrigin: origin));
+  }
+}
+
+/// Hidden app bar gestures for staging demos and screenshots, outside release
+/// builds only. A long press on the connection starts the screenshots, where a
+/// tap there moves on and a tap beside it goes back. A long press beside it
+/// starts the animation.
+class _StageGestures {
+  const _StageGestures(this._ref);
+
+  final WidgetRef _ref;
+
+  bool get _staging =>
+      _ref.read(demoModeProvider) &&
+      _ref.read(demoModeVariantProvider) == DemoModeVariant.screenshot;
+
+  void toggle(DemoModeVariant variant) {
+    final enabled = _ref.read(demoModeProvider);
+    _ref
+        .read(demoModeProvider.notifier)
+        .setEnabledFor(
+          enabled: !enabled,
+          variant: enabled ? _ref.read(demoModeVariantProvider) : variant,
+        );
+    unawaited(HapticFeedback.lightImpact());
+  }
+
+  bool next() => _step((sequence) => sequence.next());
+
+  bool previous() => _step((sequence) => sequence.prev());
+
+  bool _step(void Function(DemoSequenceNotifier sequence) move) {
+    if (!_staging) return false;
+    move(_ref.read(demoSequenceProvider.notifier));
+    _ref.read(demoModeProvider.notifier).applyCurrentStep();
+    return true;
   }
 }
 
@@ -342,12 +388,43 @@ class _HomeLandscape extends ConsumerWidget {
           children: [
             Flexible(
               fit: FlexFit.loose,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(flex: 7, child: AnalysisSection(config: config)),
-                  Expanded(flex: 6, child: DetailsSection(config: config)),
-                ],
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: horizontalInset,
+                  vertical: config.isRoomy ? 16 : 4,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(flex: 7, child: ChordReadout(config: config)),
+                    const SizedBox(width: 24),
+                    Expanded(
+                      flex: 6,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.bottomLeft,
+                              child: SingleChildScrollView(
+                                primary: false,
+                                child: OtherReadings(config: config),
+                              ),
+                            ),
+                          ),
+                          const DemoModeExplanation(),
+                          HomeActions(config: config),
+                          InputDisplay(
+                            padding: EdgeInsets.zero,
+                            visualScaleMultiplier:
+                                config.inputDisplayVisualScale,
+                            lookupButtonKey: tourKeys.lookupButton,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             ResizableKeyboardArea(
@@ -401,15 +478,27 @@ class _HomePortrait extends ConsumerWidget {
           children: [
             Flexible(
               fit: FlexFit.loose,
-              child: AnalysisSection(config: config),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: horizontalInset),
+                child: ChordReadout(config: config),
+              ),
             ),
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const DemoModeExplanation(),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: horizontalInset),
+                  child: HomeActions(config: config),
+                ),
                 InputDisplay(
-                  padding: config.inputDisplayPadding,
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalInset,
+                    4,
+                    horizontalInset,
+                    8,
+                  ),
                   visualScaleMultiplier: config.inputDisplayVisualScale,
                   lookupButtonKey: tourKeys.lookupButton,
                 ),
@@ -419,11 +508,13 @@ class _HomePortrait extends ConsumerWidget {
                     availableHeight: bodyConstraints.maxHeight,
                     isLandscape: false,
                     // Tonality bar + 1px felt line, plus the
-                    // input display / demo prompt above.
+                    // buttons and notes above.
                     reservedChrome:
-                        _tonalityBarHeight + 1 + _portraitInputReserve,
-                    // Keep the identity card fully visible above the keyboard.
-                    minContent: portraitAnalysisMinContent(config),
+                        _tonalityBarHeight +
+                        kPianoSeparatorLineHeight +
+                        1 +
+                        _portraitInputReserve,
+                    minContent: portraitReadoutMinHeight(config),
                   ),
                   highlightedNotes: highlightedNotes,
                   impliedNotes: impliedNotes,
