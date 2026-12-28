@@ -23,22 +23,32 @@ const _intervalArrow = '→';
 final _symbolRun = RegExp('[♭♮♯𝄪𝄫°øΔ−+]+', unicode: true);
 
 /// A chord symbol as a styled span, for use inside running text. [size] is the
-/// root's font size. [airy] opens a little room after the root, which small
-/// sizes need.
+/// root's font size.
 TextSpan chordSymbolSpan(
   ChordSymbolDisplayParts parts, {
   required double size,
   required ChordColors colors,
-  bool airy = false,
-}) {
+}) => _symbolSpan(parts, size, colors, _rootGap(size));
+
+/// The space after the root, relative to its size. Small symbols need more.
+double _rootGap(double size) => size < 48 ? 0.3 : 0.18;
+
+TextSpan _symbolSpan(
+  ChordSymbolDisplayParts parts,
+  double size,
+  ChordColors colors,
+  double rootGap,
+) {
   return TextSpan(
     children: [
       _rootSpan(parts.root, size, colors.root),
-      if (airy) _gap(size * 0.3),
       if (parts.quality.startsWith(_intervalArrow))
         ..._intervalSpans(parts.quality.substring(1), size, colors)
-      else
+      else if (parts.quality.isNotEmpty) ...[
+        // A scale's name brings its own space.
+        if (!parts.quality.startsWith(' ')) _gap(size * rootGap),
         _detailSpan(parts.quality, size, colors.detail),
+      ],
       if (parts.hasBass) _bassSpan(parts.bassRequired, size, colors.bass),
     ],
   );
@@ -52,6 +62,7 @@ class ChordSymbolText extends StatelessWidget {
     required this.parts,
     required this.maxSize,
     this.alignment = Alignment.bottomLeft,
+    this.colors,
   });
 
   /// The two notes of an interval, with the lower one lettered as a root.
@@ -65,7 +76,8 @@ class ChordSymbolText extends StatelessWidget {
          root: lower,
          quality: '$_intervalArrow$upper',
          bass: null,
-       );
+       ),
+       colors = null;
 
   final ChordSymbolDisplayParts parts;
 
@@ -73,10 +85,15 @@ class ChordSymbolText extends StatelessWidget {
   final double maxSize;
   final Alignment alignment;
 
+  /// The theme's chord colors when null.
+  final ChordColors? colors;
+
   @override
   Widget build(BuildContext context) {
-    final colors = ChordColors.of(context);
+    final colors = this.colors ?? ChordColors.of(context);
     final direction = Directionality.of(context);
+    // Fixed as the symbol shrinks, so its measured width scales evenly.
+    final rootGap = _rootGap(maxSize);
 
     TextPainter painter(TextSpan span, double size) => TextPainter(
       text: span,
@@ -86,7 +103,7 @@ class ChordSymbolText extends StatelessWidget {
 
     // How far the baseline sits above the bottom at full size.
     final fullSize = painter(
-      chordSymbolSpan(parts, size: maxSize, colors: colors),
+      _symbolSpan(parts, maxSize, colors, rootGap),
       maxSize,
     );
     final descent =
@@ -101,14 +118,16 @@ class ChordSymbolText extends StatelessWidget {
       return size;
     }
 
-    TextSpan oneLine(double size) =>
-        chordSymbolSpan(parts, size: size, colors: colors);
+    TextSpan oneLine(double size) => _symbolSpan(parts, size, colors, rootGap);
 
     final split = splitChordSymbol(parts);
     TextSpan twoLines(double size) => TextSpan(
       children: [
         _rootSpan(parts.root, size, colors.root),
-        _detailSpan(split!.quality, size, colors.detail),
+        if (split!.quality.isNotEmpty) ...[
+          _gap(size * rootGap),
+          _detailSpan(split.quality, size, colors.detail),
+        ],
         const TextSpan(text: '\n'),
         _detailSpan(split.group, size, colors.detail),
         if (parts.hasBass) _bassSpan(parts.bassRequired, size, colors.bass),

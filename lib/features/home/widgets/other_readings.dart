@@ -98,7 +98,6 @@ class _Alternatives extends ConsumerWidget {
           ),
           size: size,
           colors: colors,
-          airy: true,
         ),
     ];
     final spoken = [

@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:whatchord_app/features/chords/chords.dart';
+import 'package:whatchord_app/features/explore/explore.dart';
 import 'package:whatchord_app/features/input/input.dart';
 import 'package:whatchord_app/features/layout/layout.dart';
 import 'package:whatchord_app/features/lookup/lookup.dart';
@@ -65,8 +65,7 @@ class _Identity extends ConsumerWidget {
     final exploreSeed = ref.watch(exploreSeedIdentityProvider);
 
     void openExplore() => unawaited(
-      Navigator.of(context)
-          .push(ExploreChordPage.route(seedIdentity: exploreSeed)),
+      Navigator.of(context).push(ExplorePage.route(seedIdentity: exploreSeed)),
     );
     void openDetails() =>
         unawaited(showAnalysisDetailsSheet(context, identity: identity));
@@ -137,7 +136,8 @@ class _Identity extends ConsumerWidget {
 }
 
 /// The name in words, with the bass and inversion on a quieter line below. When
-/// space runs short the inversion goes first, then the line break.
+/// space runs short the inversion goes first, then the line break, and then the
+/// text shrinks.
 class _FullName extends StatelessWidget {
   const _FullName({
     required this.name,
@@ -178,9 +178,12 @@ class _FullName extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        bool fits(TextSpan option) {
+        bool fits(TextSpan option, [double? fontSize]) {
           final painter = TextPainter(
-            text: TextSpan(style: style, children: [option]),
+            text: TextSpan(
+              style: style.copyWith(fontSize: fontSize),
+              children: [option],
+            ),
             textDirection: direction,
             textScaler: scaler,
             maxLines: maxLines,
@@ -190,12 +193,18 @@ class _FullName extends StatelessWidget {
           return fits;
         }
 
+        final option = options.firstWhere(fits, orElse: () => options.last);
+        var fontSize = style.fontSize!;
+        while (fontSize > 9 && !fits(option, fontSize)) {
+          fontSize -= 0.5;
+        }
+
         return Text.rich(
-          options.firstWhere(fits, orElse: () => options.last),
+          option,
           maxLines: maxLines,
           overflow: TextOverflow.ellipsis,
           textScaler: scaler,
-          style: style,
+          style: style.copyWith(fontSize: fontSize),
         );
       },
     );
@@ -220,7 +229,7 @@ class _Idle extends ConsumerWidget {
         : ('Play a chord', 'Or enter the notes by hand.');
     final base = _nameStyle(context, config);
     final scaler = readoutTextScaler(context);
-    final logoSize = 52 * config.readoutTextScale;
+    final logoSize = (config.isStacked ? 64 : 52) * config.readoutTextScale;
 
     final logo = FittedBox(
       fit: BoxFit.scaleDown,

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/demo/demo.dart';
+import 'package:whatchord_app/features/explore/explore.dart';
 import 'package:whatchord_app/features/input/input.dart';
 import 'package:whatchord_app/features/key/key.dart';
 import 'package:whatchord_app/features/layout/layout.dart';
@@ -15,7 +16,6 @@ import 'package:whatchord_app/features/links/links.dart';
 import 'package:whatchord_app/features/lookup/lookup.dart';
 import 'package:whatchord_app/features/midi/midi.dart';
 import 'package:whatchord_app/features/onboarding/onboarding.dart';
-import 'package:whatchord_app/features/scales/scales.dart';
 import 'package:whatchord_app/features/settings/settings.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
@@ -426,7 +426,8 @@ class _HomeLandscapePhone extends ConsumerWidget {
                 horizontalInset: horizontalInset,
                 textScaleMultiplier: config.tonalityBarTextScale,
                 onScaleDegreesTap: () =>
-                    Navigator.of(context).push(ScaleExplorerPage.route()),
+                    Navigator.of(context)
+                        .push(ExplorePage.route(tab: ExploreTab.scale)),
               ),
             ),
           ],
@@ -557,7 +558,8 @@ class _HomeStacked extends ConsumerWidget {
                 textScaleMultiplier: config.tonalityBarTextScale,
                 showAllDegrees: config.isRoomy,
                 onScaleDegreesTap: () =>
-                    Navigator.of(context).push(ScaleExplorerPage.route()),
+                    Navigator.of(context)
+                        .push(ExplorePage.route(tab: ExploreTab.scale)),
               ),
             ),
           ],

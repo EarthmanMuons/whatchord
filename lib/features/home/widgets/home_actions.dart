@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/core/core.dart';
-import 'package:whatchord_app/features/chords/chords.dart';
+import 'package:whatchord_app/features/explore/explore.dart';
 import 'package:whatchord_app/features/input/input.dart';
 import 'package:whatchord_app/features/layout/layout.dart';
 import 'package:whatchord_app/features/onboarding/onboarding.dart';
@@ -85,7 +85,7 @@ class HomeActions extends ConsumerWidget {
               style: style,
               onPressed: () => unawaited(
                 Navigator.of(context)
-                    .push(ExploreChordPage.route(seedIdentity: seed)),
+                    .push(ExplorePage.route(seedIdentity: seed)),
               ),
             ),
             const Spacer(),

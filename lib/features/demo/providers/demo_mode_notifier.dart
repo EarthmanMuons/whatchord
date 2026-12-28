@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:whatchord_app/core/providers/app_theme_mode_notifier.dart';
-import 'package:whatchord_app/features/chords/chords.dart';
-import 'package:whatchord_app/features/scales/scales.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import 'demo_mode_variant_notifier.dart';
@@ -93,16 +91,6 @@ class DemoModeNotifier extends Notifier<bool> {
     if (step.tonality case final tonality?) {
       ref.read(selectedTonalityProvider.notifier).preview(tonality);
     }
-    if (step.showChordMemberDegrees case final showDegrees?) {
-      ref
-          .read(exploreChordMemberDegreesProvider.notifier)
-          .preview(showDegrees: showDegrees);
-    }
-    if (step.showScaleDegrees case final showDegrees?) {
-      ref
-          .read(showScaleDegreesProvider.notifier)
-          .preview(showDegrees: showDegrees);
-    }
   }
 
   void _enterDemo() {
@@ -114,8 +102,6 @@ class DemoModeNotifier extends Notifier<bool> {
     _cancelAutoAdvance();
     ref.read(appThemeModeProvider.notifier).endPreview();
     ref.read(selectedTonalityProvider.notifier).endPreview();
-    ref.read(exploreChordMemberDegreesProvider.notifier).endPreview();
-    ref.read(showScaleDegreesProvider.notifier).endPreview();
 
     // Reset demo sequence so next session starts clean.
     ref.read(demoSequenceProvider.notifier).reset();

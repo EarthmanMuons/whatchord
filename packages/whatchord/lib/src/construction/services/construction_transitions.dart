@@ -18,11 +18,13 @@ ChordConstruction constructionWithRoot(ChordConstruction state, Tonic root) {
 }
 
 /// [state] with a new base quality; the fifth resets to the quality's
-/// default and the seventh and extensions renormalize.
+/// default and the seventh and extensions renormalize. Choosing the current
+/// quality changes nothing.
 ChordConstruction constructionWithBaseQuality(
   ChordConstruction state,
   BaseQuality baseQuality,
 ) {
+  if (baseQuality == state.baseQuality) return state;
   final nextSpec = state.spec.copyWith(
     baseQuality: baseQuality,
     fifthAlteration: defaultFifthAlterationFor(baseQuality),

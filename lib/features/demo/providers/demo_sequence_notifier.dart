@@ -38,17 +38,8 @@ class DemoStep {
   final bool? pedalDown;
   final ThemeMode? themeMode;
   final Tonality? tonality;
-  final bool? showChordMemberDegrees;
-  final bool? showScaleDegrees;
 
-  const DemoStep({
-    this.notes,
-    this.pedalDown,
-    this.themeMode,
-    this.tonality,
-    this.showChordMemberDegrees,
-    this.showScaleDegrees,
-  });
+  const DemoStep({this.notes, this.pedalDown, this.themeMode, this.tonality});
 }
 
 class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
@@ -81,21 +72,19 @@ class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
       tonality: Tonality(Tonic.c, TonalityMode.major),
     ),
 
-    // 2) SCREENSHOT: portrait, dark mode, Key: C major -> G7/B, Explore Chords
+    // 2) SCREENSHOT: portrait, dark mode, Key: C major -> G7/B, Explore, Chord tab
     // Also home screen for website real_time.webp
     const DemoStep(
       notes: {59, 62, 65, 67},
       themeMode: ThemeMode.dark,
       tonality: Tonality(Tonic.c, TonalityMode.major),
-      showChordMemberDegrees: true,
     ),
 
-    // 3) SCREENSHOT: portrait, light mode, Key: C major -> C major, Explore Scales
+    // 3) SCREENSHOT: portrait, light mode, Key: C major -> C major, Explore, Scale tab
     const DemoStep(
       notes: {60, 64, 67},
       themeMode: ThemeMode.light,
       tonality: Tonality(Tonic.c, TonalityMode.major),
-      showScaleDegrees: false,
     ),
 
     // 4) SCREENSHOT: portrait, dark mode, Key: C major -> Bm7(b5), manual
@@ -117,13 +106,12 @@ class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
       tonality: Tonality(Tonic.c, TonalityMode.major),
     ),
 
-    // 7) SCREENSHOT: portrait, light mode, Key: A minor -> Am7, Explore Chords
+    // 7) SCREENSHOT: portrait, light mode, Key: A minor -> Am7, Explore, Chord tab
     // For website explore_modes.mp4 (chord/scale mode switch)
     const DemoStep(
       notes: {57, 60, 64, 67},
       themeMode: ThemeMode.light,
       tonality: Tonality(Tonic.a, TonalityMode.minor),
-      showChordMemberDegrees: true,
     ),
 
     // 8) SCREENSHOT: portrait, light mode, Key: C major -> Bm7(b5), Why This Chord?

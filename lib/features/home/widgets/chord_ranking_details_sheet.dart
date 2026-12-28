@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/core/core.dart';
-import 'package:whatchord_app/features/chords/chords.dart';
+import 'package:whatchord_app/features/explore/explore.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import 'analysis_details_sheet.dart';
@@ -112,7 +112,7 @@ class _ChordRankingDetailsContent extends StatelessWidget {
 }
 
 /// The ranked names for a chord and the case for each. The main page's panel
-/// lists them plainly in up to [columns] columns, while the sheet uses cards.
+/// lists them plainly in up to [columns] columns, while the sheet frames each one.
 class ChordRankingDetails extends StatefulWidget {
   const ChordRankingDetails({
     super.key,
@@ -142,13 +142,10 @@ class ChordRankingDetails extends StatefulWidget {
 }
 
 class _ChordRankingDetailsState extends State<ChordRankingDetails> {
-  final _cardKeys = List.generate(
-    5,
-    (_) => GlobalKey<_CandidateRankCardState>(),
-  );
+  final _faceKeys = List.generate(5, (_) => GlobalKey<_RankedCandidateState>());
 
-  void _toggleAllCards() {
-    for (final key in _cardKeys) {
+  void _toggleAllFaces() {
+    for (final key in _faceKeys) {
       key.currentState?._toggleFace();
     }
   }
@@ -160,10 +157,10 @@ class _ChordRankingDetailsState extends State<ChordRankingDetails> {
       for (final row in widget.candidates) row.candidate,
     ]);
 
-    Widget card(int i) {
+    Widget row(int i) {
       final identity = visible[i].candidate.identity;
-      return _CandidateRankCard(
-        key: _cardKeys[i],
+      return _RankedCandidate(
+        key: _faceKeys[i],
         rank: i + 1,
         row: visible[i],
         thisCandidate: visible[i].candidate,
@@ -178,7 +175,7 @@ class _ChordRankingDetailsState extends State<ChordRankingDetails> {
           noteNameSystem: widget.noteNameSystem,
         ),
         inPanel: widget.inPanel,
-        onLongPress: _toggleAllCards,
+        onLongPress: _toggleAllFaces,
       );
     }
 
@@ -189,9 +186,9 @@ class _ChordRankingDetailsState extends State<ChordRankingDetails> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.inPanel)
-            ..._panelRows(visible.length, card)
+            ..._panelRows(visible.length, row)
           else ...[
-            card(0),
+            row(0),
             if (visible.length > 1) ...[
               const SizedBox(height: 14),
               const SectionHeader(
@@ -199,7 +196,7 @@ class _ChordRankingDetailsState extends State<ChordRankingDetails> {
                 icon: Icons.format_list_numbered,
               ),
               for (var i = 1; i < visible.length; i++) ...[
-                card(i),
+                row(i),
                 if (i != visible.length - 1) const SizedBox(height: 8),
               ],
             ],
@@ -211,7 +208,7 @@ class _ChordRankingDetailsState extends State<ChordRankingDetails> {
     );
   }
 
-  Iterable<Widget> _panelRows(int count, Widget Function(int) card) sync* {
+  Iterable<Widget> _panelRows(int count, Widget Function(int) row) sync* {
     final columns = widget.columns;
     for (var start = 0; start < count; start += columns) {
       if (start > 0) yield const Divider(height: 1);
@@ -220,7 +217,7 @@ class _ChordRankingDetailsState extends State<ChordRankingDetails> {
         children: [
           for (var i = start; i < start + columns; i++) ...[
             if (i > start) const SizedBox(width: 40),
-            Expanded(child: i < count ? card(i) : const SizedBox.shrink()),
+            Expanded(child: i < count ? row(i) : const SizedBox.shrink()),
           ],
         ],
       );
@@ -244,8 +241,8 @@ List<ExplainedCandidate> _visibleCandidates(
   return candidates.take(5).toList(growable: false);
 }
 
-class _CandidateRankCard extends StatefulWidget {
-  const _CandidateRankCard({
+class _RankedCandidate extends StatefulWidget {
+  const _RankedCandidate({
     super.key,
     required this.rank,
     required this.row,
@@ -273,10 +270,10 @@ class _CandidateRankCard extends StatefulWidget {
   final VoidCallback onLongPress;
 
   @override
-  State<_CandidateRankCard> createState() => _CandidateRankCardState();
+  State<_RankedCandidate> createState() => _RankedCandidateState();
 }
 
-class _CandidateRankCardState extends State<_CandidateRankCard> {
+class _RankedCandidateState extends State<_RankedCandidate> {
   bool _showCosts = false;
 
   void _toggleFace() {
@@ -381,7 +378,6 @@ Widget _symbolText(
     symbol,
     size: inPanel ? 34 : 28,
     colors: ChordColors.of(context),
-    airy: true,
   ),
   textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4),
 );
@@ -495,10 +491,10 @@ class _CandidateCostBack extends StatelessWidget {
 
   void _openExplore(BuildContext context) {
     // Push over the open sheet without dismissing it, so returning from Explore
-    // reveals the same "Why This Chord?" view (flipped cards and scroll intact).
+    // reveals the same "Why This Chord?" view (flipped names and scroll intact).
     unawaited(
       Navigator.of(context)
-          .push(ExploreChordPage.route(seedIdentity: row.candidate.identity)),
+          .push(ExplorePage.route(seedIdentity: row.candidate.identity)),
     );
   }
 
@@ -758,7 +754,7 @@ enum _CandidateTier {
 
 enum _TierDot { filled, hollow, none }
 
-/// Tier marker shown on each candidate card. Color separates the tiers in the
+/// Tier marker shown on each candidate. Color separates the tiers in the
 /// six seeded palettes; the dot shape (filled, hollow, or absent) encodes the
 /// tier on its own, so all three stay distinguishable in the all-gray Neutral
 /// palette where primary, tertiary, and onSurfaceVariant nearly coincide.

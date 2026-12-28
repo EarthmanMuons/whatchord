@@ -199,7 +199,7 @@ class _TonalityPickerBodyState extends ConsumerState<TonalityPickerBody> {
     final cs = theme.colorScheme;
 
     // The rows sit on the sheet's surfaceContainerLow, so blend the shared
-    // selection wash over that shade to match the Scale Explorer's selected row.
+    // selection wash over that shade to match Explore's selected row.
     final selectedRowBg = SelectionColors.selectedRow(
       cs,
       surface: cs.surfaceContainerLow,

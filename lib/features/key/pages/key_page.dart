@@ -217,7 +217,7 @@ class _PortraitAutoPane extends ConsumerWidget {
   }
 }
 
-/// Landscape splits like the Explore pages: mode control and context on the
+/// Landscape splits like Explore: mode control and context on the
 /// left, the working surface (posterior strip and chords, or the key list)
 /// on the right.
 class _LandscapeBody extends ConsumerWidget {

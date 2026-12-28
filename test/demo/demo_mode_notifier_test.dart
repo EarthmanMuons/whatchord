@@ -4,10 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:whatchord_app/core/core.dart';
-import 'package:whatchord_app/features/chords/chords.dart';
 import 'package:whatchord_app/features/demo/demo.dart';
 import 'package:whatchord_app/features/key/key.dart';
-import 'package:whatchord_app/features/scales/scales.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 const _cMajor = Tonality(Tonic.c, TonalityMode.major);
@@ -18,8 +16,6 @@ const _saved = <String, Object>{
   'app.themeMode': 'dark',
   'theory.selectedTonality': 'G|major',
   'key.autoModeEnabled': true,
-  'explore.showChordMemberDegrees': false,
-  'explore_scales.showScaleDegrees': true,
 };
 
 void main() {
@@ -94,7 +90,5 @@ void main() {
 
     await setDemo(enabled: false, variant: DemoModeVariant.screenshot);
     expect(container.read(appThemeModeProvider), ThemeMode.dark);
-    expect(container.read(exploreChordMemberDegreesProvider), isFalse);
-    expect(container.read(showScaleDegreesProvider), isTrue);
   });
 }
