@@ -49,7 +49,8 @@ final rankedChordCandidateDebugProvider = Provider<List<ExplainedCandidate>>((
   if (!lookup && frame == null) return const <ExplainedCandidate>[];
   final input = lookup ? ref.watch(chordInputProvider) : frame!.input;
   final voicing = lookup ? ref.watch(observedVoicingProvider) : frame!.voicing;
-  if (input == null || voicing == null) return const <ExplainedCandidate>[];
+  // Lookup has no voicing, which the analyzer accepts.
+  if (input == null) return const <ExplainedCandidate>[];
 
   final context = ref.watch(analysisContextProvider);
   return ref
