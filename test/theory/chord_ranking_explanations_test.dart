@@ -18,7 +18,7 @@ void main() {
     for (final rule in ChordRankingExplanations.decisionRuleNames) {
       final explanation = ChordRankingExplanations.decision(rule);
 
-      expect(explanation, startsWith('It ranks higher because '), reason: rule);
+      expect(explanation, matches(RegExp(r'^[A-Z].*\.$')), reason: rule);
       expect(explanation.length, lessThanOrEqualTo(120), reason: rule);
     }
   });

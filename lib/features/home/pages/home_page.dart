@@ -23,13 +23,14 @@ import '../widgets/chord_readout.dart';
 import '../widgets/edge_to_edge_controller.dart';
 import '../widgets/home_actions.dart';
 import '../widgets/other_readings.dart';
+import '../widgets/why_panel.dart';
 
 /// As tall as its buttons' tap areas.
 const _tonalityBarHeight = 48.0;
 
-/// Reserve for the portrait buttons and notes above the keyboard, so growing
+/// Reserve for the stacked buttons and notes above the keyboard, so growing
 /// the keyboard keeps room for them.
-const _portraitInputReserve = 120.0;
+const _stackedInputReserve = 120.0;
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -145,12 +146,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                           bottom: false, // piano draws to bottom
                           left: !isLandscape,
                           right: !isLandscape,
-                          child: isLandscape
-                              ? _HomeLandscape(
+                          child: config.isStacked
+                              ? _HomeStacked(
                                   config: config,
                                   horizontalInset: horizontalInset,
                                 )
-                              : _HomePortrait(
+                              : _HomeLandscapePhone(
                                   config: config,
                                   horizontalInset: horizontalInset,
                                 ),
@@ -348,8 +349,8 @@ class _StageGestures {
   }
 }
 
-class _HomeLandscape extends ConsumerWidget {
-  const _HomeLandscape({
+class _HomeLandscapePhone extends ConsumerWidget {
+  const _HomeLandscapePhone({
     // ignore: unused_element_parameter
     super.key,
     required this.config,
@@ -374,7 +375,7 @@ class _HomeLandscape extends ConsumerWidget {
               child: Padding(
                 padding: EdgeInsets.symmetric(
                   horizontal: horizontalInset,
-                  vertical: config.isRoomy ? 16 : 4,
+                  vertical: 4,
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -424,7 +425,6 @@ class _HomeLandscape extends ConsumerWidget {
                 height: _tonalityBarHeight,
                 horizontalInset: horizontalInset,
                 textScaleMultiplier: config.tonalityBarTextScale,
-                showAllDegrees: config.isRoomy,
                 onScaleDegreesTap: () =>
                     Navigator.of(context).push(ScaleExplorerPage.route()),
               ),
@@ -436,8 +436,11 @@ class _HomeLandscape extends ConsumerWidget {
   }
 }
 
-class _HomePortrait extends ConsumerWidget {
-  const _HomePortrait({
+/// The page everywhere but landscape phones, with the chord above its buttons.
+/// Tablets also explain the chord, beside it in landscape and below it in
+/// portrait.
+class _HomeStacked extends ConsumerWidget {
+  const _HomeStacked({
     // ignore: unused_element_parameter
     super.key,
     required this.config,
@@ -452,64 +455,110 @@ class _HomePortrait extends ConsumerWidget {
     final impliedNotes = ref.watch(impliedRootNoteNumbersProvider);
     final lookupActive = ref.watch(lookupActiveProvider);
     final guiding = ref.watch(firstChordGuideActiveProvider);
+    final panelOpen = showsWhyPanel(ref, config);
+    final panelBeside = panelOpen && config.isLandscape;
+    final panelBelow = panelOpen && !config.isLandscape;
+    final cs = Theme.of(context).colorScheme;
+
+    final sides = EdgeInsets.symmetric(horizontal: horizontalInset);
+    final readout = Padding(
+      padding: sides,
+      child: ChordReadout(
+        // Without the panel, tablets have room for a chord to read from afar.
+        config: config.isRoomy && !panelOpen
+            ? config.copyWith(chordSymbolSize: config.chordSymbolSize * 1.25)
+            : config,
+      ),
+    );
 
     return LayoutBuilder(
       builder: (context, bodyConstraints) {
         return Column(
           children: [
-            Flexible(
-              fit: FlexFit.loose,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: horizontalInset),
-                child: ChordReadout(config: config),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(flex: 5, child: readout),
+                        if (panelBelow) ...[
+                          Padding(
+                            padding: sides,
+                            child: const Divider(height: 1),
+                          ),
+                          Expanded(
+                            flex: 4,
+                            child: WhyPanel(
+                              color: cs.surface,
+                              horizontalPadding: sides,
+                              columns: 2,
+                            ),
+                          ),
+                        ],
+                        Padding(
+                          padding: sides,
+                          child: HomeActions(config: config),
+                        ),
+                        InputDisplay(
+                          padding: EdgeInsets.fromLTRB(
+                            horizontalInset,
+                            4,
+                            horizontalInset,
+                            8,
+                          ),
+                          visualScaleMultiplier: config.inputDisplayVisualScale,
+                          showModeToggle: !guiding,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (panelBeside)
+                    SizedBox(
+                      width: (bodyConstraints.maxWidth * 0.34).clamp(
+                        300.0,
+                        460.0,
+                      ),
+                      child: WhyPanel(
+                        color: cs.surfaceContainerLow,
+                        horizontalPadding: EdgeInsets.only(
+                          left: 28,
+                          right: horizontalInset,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: horizontalInset),
-                  child: HomeActions(config: config),
-                ),
-                InputDisplay(
-                  padding: EdgeInsets.fromLTRB(
-                    horizontalInset,
-                    4,
-                    horizontalInset,
-                    8,
-                  ),
-                  visualScaleMultiplier: config.inputDisplayVisualScale,
-                  showModeToggle: !guiding,
-                ),
-                ResizableKeyboardArea(
-                  config: config,
-                  maxKeyboardHeight: maxKeyboardHeightForLayout(
-                    availableHeight: bodyConstraints.maxHeight,
-                    isLandscape: false,
-                    // Tonality bar + 1px felt line, plus the
-                    // buttons and notes above.
-                    reservedChrome:
-                        _tonalityBarHeight +
-                        kPianoSeparatorLineHeight +
-                        1 +
-                        _portraitInputReserve,
-                    minContent: portraitReadoutMinHeight(config),
-                  ),
-                  highlightedNotes: highlightedNotes,
-                  impliedNotes: impliedNotes,
-                  overlay: _LookupOverlay(active: lookupActive),
-                  hasTonalityBar: true,
-                  topBar: TonalityBar(
-                    height: _tonalityBarHeight,
-                    horizontalInset: horizontalInset,
-                    textScaleMultiplier: config.tonalityBarTextScale,
-                    showAllDegrees: config.isRoomy,
-                    onScaleDegreesTap: () =>
-                        Navigator.of(context).push(ScaleExplorerPage.route()),
-                  ),
-                ),
-              ],
+            ResizableKeyboardArea(
+              config: config,
+              maxKeyboardHeight: maxKeyboardHeightForLayout(
+                availableHeight: bodyConstraints.maxHeight,
+                isLandscape: config.isLandscape,
+                // Tonality bar + 1px felt line, plus the buttons and notes
+                // above.
+                reservedChrome:
+                    _tonalityBarHeight +
+                    kPianoSeparatorLineHeight +
+                    1 +
+                    _stackedInputReserve,
+                minContent:
+                    stackedReadoutMinHeight(config) * (panelBelow ? 1.8 : 1),
+              ),
+              highlightedNotes: highlightedNotes,
+              impliedNotes: impliedNotes,
+              overlay: _LookupOverlay(active: lookupActive),
+              hasTonalityBar: true,
+              topBar: TonalityBar(
+                height: _tonalityBarHeight,
+                horizontalInset: horizontalInset,
+                textScaleMultiplier: config.tonalityBarTextScale,
+                showAllDegrees: config.isRoomy,
+                onScaleDegreesTap: () =>
+                    Navigator.of(context).push(ScaleExplorerPage.route()),
+              ),
             ),
           ],
         );

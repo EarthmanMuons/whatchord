@@ -8,7 +8,6 @@ import 'package:whatchord_app/features/chords/chords.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import 'analysis_details_sheet.dart';
-import 'home_side_sheet.dart';
 
 class ChordRankingDetailsSnapshot {
   ChordRankingDetailsSnapshot._({
@@ -40,18 +39,6 @@ Future<void> showChordRankingDetailsSheet(
   BuildContext context, {
   required ChordRankingDetailsSnapshot snapshot,
 }) async {
-  if (useHomeSideSheet(context)) {
-    await showHomeSideSheet<void>(
-      context: context,
-      barrierLabel: 'Dismiss chord ranking details',
-      builder: (_) => _ChordRankingDetailsContent(
-        snapshot: snapshot,
-        showCloseButton: true,
-      ),
-    );
-    return;
-  }
-
   await showModalBottomSheet<void>(
     context: context,
     useSafeArea: true,
@@ -68,59 +55,38 @@ Future<void> showChordRankingDetailsSheet(
 }
 
 class _ChordRankingDetailsContent extends StatelessWidget {
-  const _ChordRankingDetailsContent({
-    required this.snapshot,
-    this.showCloseButton = false,
-  });
+  const _ChordRankingDetailsContent({required this.snapshot});
 
   final ChordRankingDetailsSnapshot snapshot;
-  final bool showCloseButton;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final isSideSheet = showCloseButton;
 
     return Material(
       color: cs.surfaceContainerLow,
       child: Padding(
-        padding: isSideSheet
-            ? const EdgeInsets.fromLTRB(0, 0, 0, 16)
-            : const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (isSideSheet)
-              const ModalPanelHeader(
-                title: 'Why This Chord?',
-                showCloseButton: true,
-              )
-            else
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    'Why This Chord?',
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-              ),
+            Semantics(
+              header: true,
+              child: Text('Why this chord?', style: theme.textTheme.titleLarge),
+            ),
             const SizedBox(height: 8),
             Flexible(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: isSideSheet ? 16 : 0),
-                child: snapshot.candidates.isEmpty
-                    ? const _EmptyRankingDetails()
-                    : _RankingDetailsBody(
-                        candidates: snapshot.candidates,
-                        tonality: snapshot.tonality,
-                        notation: snapshot.notation,
-                        noteNameSystem: snapshot.noteNameSystem,
-                      ),
-              ),
+              child: snapshot.candidates.isEmpty
+                  ? const _EmptyRankingDetails()
+                  : ChordRankingDetails(
+                      candidates: snapshot.candidates,
+                      tonality: snapshot.tonality,
+                      notation: snapshot.notation,
+                      noteNameSystem: snapshot.noteNameSystem,
+                      fadeColor: cs.surfaceContainerLow,
+                    ),
             ),
             if (snapshot.identity case final identity?)
               Align(
@@ -145,24 +111,37 @@ class _ChordRankingDetailsContent extends StatelessWidget {
   }
 }
 
-class _RankingDetailsBody extends StatefulWidget {
-  const _RankingDetailsBody({
+/// The ranked names for a chord and the case for each. The main page's panel
+/// lists them plainly in up to [columns] columns, while the sheet uses cards.
+class ChordRankingDetails extends StatefulWidget {
+  const ChordRankingDetails({
+    super.key,
     required this.candidates,
     required this.tonality,
     required this.notation,
     required this.noteNameSystem,
+    required this.fadeColor,
+    this.padding = EdgeInsets.zero,
+    this.columns = 1,
+    this.inPanel = false,
+    this.footer,
   });
 
   final List<ExplainedCandidate> candidates;
   final Tonality tonality;
   final ChordNotationStyle notation;
   final NoteNameSystem noteNameSystem;
+  final Color fadeColor;
+  final EdgeInsets padding;
+  final int columns;
+  final bool inPanel;
+  final Widget? footer;
 
   @override
-  State<_RankingDetailsBody> createState() => _RankingDetailsBodyState();
+  State<ChordRankingDetails> createState() => _ChordRankingDetailsState();
 }
 
-class _RankingDetailsBodyState extends State<_RankingDetailsBody> {
+class _ChordRankingDetailsState extends State<ChordRankingDetails> {
   final _cardKeys = List.generate(
     5,
     (_) => GlobalKey<_CandidateRankCardState>(),
@@ -181,72 +160,82 @@ class _RankingDetailsBodyState extends State<_RankingDetailsBody> {
       for (final row in widget.candidates) row.candidate,
     ]);
 
+    Widget card(int i) {
+      final identity = visible[i].candidate.identity;
+      return _CandidateRankCard(
+        key: _cardKeys[i],
+        rank: i + 1,
+        row: visible[i],
+        thisCandidate: visible[i].candidate,
+        nextDecision: i + 1 < visible.length ? visible[i + 1].vsPrevious : null,
+        isAlternative: i > 0 && i <= alternativeCount,
+        symbol: _symbolFor(identity),
+        tonality: widget.tonality,
+        noteNameSystem: widget.noteNameSystem,
+        longLabel: ChordLongFormFormatter.format(
+          identity: identity,
+          tonality: widget.tonality,
+          noteNameSystem: widget.noteNameSystem,
+        ),
+        inPanel: widget.inPanel,
+        onLongPress: _toggleAllCards,
+      );
+    }
+
     return FadedScrollView(
-      fadeColor: Theme.of(context).colorScheme.surfaceContainerLow,
+      fadeColor: widget.fadeColor,
+      padding: widget.padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _CandidateRankCard(
-            key: _cardKeys[0],
-            rank: 1,
-            row: visible[0],
-            thisCandidate: visible[0].candidate,
-            nextDecision: visible.length > 1 ? visible[1].vsPrevious : null,
-            isAlternative: false,
-            symbol: _symbolFor(visible[0].candidate.identity),
-            tonality: widget.tonality,
-            noteNameSystem: widget.noteNameSystem,
-            longLabel: ChordLongFormFormatter.format(
-              identity: visible[0].candidate.identity,
-              tonality: widget.tonality,
-              noteNameSystem: widget.noteNameSystem,
-            ),
-            onLongPress: _toggleAllCards,
-          ),
-          if (visible.length > 1) ...[
-            const SizedBox(height: 14),
-            const SectionHeader(
-              title: 'Ranking Alternatives',
-              icon: Icons.format_list_numbered,
-            ),
-            for (var i = 1; i < visible.length; i++) ...[
-              _CandidateRankCard(
-                key: _cardKeys[i],
-                rank: i + 1,
-                row: visible[i],
-                thisCandidate: visible[i].candidate,
-                nextDecision: i + 1 < visible.length
-                    ? visible[i + 1].vsPrevious
-                    : null,
-                isAlternative: i <= alternativeCount,
-                symbol: _symbolFor(visible[i].candidate.identity),
-                tonality: widget.tonality,
-                noteNameSystem: widget.noteNameSystem,
-                longLabel: ChordLongFormFormatter.format(
-                  identity: visible[i].candidate.identity,
-                  tonality: widget.tonality,
-                  noteNameSystem: widget.noteNameSystem,
-                ),
-                onLongPress: _toggleAllCards,
+          if (widget.inPanel)
+            ..._panelRows(visible.length, card)
+          else ...[
+            card(0),
+            if (visible.length > 1) ...[
+              const SizedBox(height: 14),
+              const SectionHeader(
+                title: 'Ranking Alternatives',
+                icon: Icons.format_list_numbered,
               ),
-              if (i != visible.length - 1) const SizedBox(height: 8),
+              for (var i = 1; i < visible.length; i++) ...[
+                card(i),
+                if (i != visible.length - 1) const SizedBox(height: 8),
+              ],
             ],
           ],
+          if (widget.footer case final footer?)
+            Align(alignment: Alignment.centerRight, child: footer),
         ],
       ),
     );
   }
 
-  String _symbolFor(ChordIdentity identity) {
-    return chordSymbolDisplayLabel(
-      ChordSymbolBuilder.fromIdentity(
-        identity: identity,
-        tonality: widget.tonality,
-        notation: widget.notation,
-      ),
-      noteNameSystem: widget.noteNameSystem,
-    );
+  Iterable<Widget> _panelRows(int count, Widget Function(int) card) sync* {
+    final columns = widget.columns;
+    for (var start = 0; start < count; start += columns) {
+      if (start > 0) yield const Divider(height: 1);
+      yield Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = start; i < start + columns; i++) ...[
+            if (i > start) const SizedBox(width: 40),
+            Expanded(child: i < count ? card(i) : const SizedBox.shrink()),
+          ],
+        ],
+      );
+    }
   }
+
+  ChordSymbolDisplayParts _symbolFor(ChordIdentity identity) =>
+      chordSymbolDisplayParts(
+        ChordSymbolBuilder.fromIdentity(
+          identity: identity,
+          tonality: widget.tonality,
+          notation: widget.notation,
+        ),
+        noteNameSystem: widget.noteNameSystem,
+      );
 }
 
 List<ExplainedCandidate> _visibleCandidates(
@@ -267,6 +256,7 @@ class _CandidateRankCard extends StatefulWidget {
     required this.tonality,
     required this.noteNameSystem,
     required this.longLabel,
+    required this.inPanel,
     required this.onLongPress,
   });
 
@@ -275,10 +265,11 @@ class _CandidateRankCard extends StatefulWidget {
   final ChordCandidate thisCandidate;
   final RankingDecision? nextDecision;
   final bool isAlternative;
-  final String symbol;
+  final ChordSymbolDisplayParts symbol;
   final Tonality tonality;
   final NoteNameSystem noteNameSystem;
   final String longLabel;
+  final bool inPanel;
   final VoidCallback onLongPress;
 
   @override
@@ -306,16 +297,16 @@ class _CandidateRankCardState extends State<_CandidateRankCard> {
     return Semantics(
       button: true,
       toggled: _showCosts,
-      label: '${widget.symbol}, rank ${widget.rank}',
+      label: '${widget.longLabel}, rank ${widget.rank}',
       hint: _showCosts
           ? 'Tap to show the plain-language explanation. '
                 'Long press to flip all ranked chords'
           : 'Tap to show cost details. Long press to flip all ranked chords',
       child: Material(
-        color: cs.surface,
+        color: widget.inPanel ? Colors.transparent : cs.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: widget.rank == 1
+          side: widget.rank == 1 && !widget.inPanel
               ? BorderSide(color: cs.outlineVariant)
               : BorderSide.none,
         ),
@@ -347,13 +338,16 @@ class _CandidateRankCardState extends State<_CandidateRankCard> {
               ),
               child: Padding(
                 key: ValueKey(_showCosts),
-                padding: const EdgeInsets.all(12),
+                padding: widget.inPanel
+                    ? const EdgeInsets.symmetric(vertical: 12)
+                    : const EdgeInsets.all(12),
                 child: _showCosts
                     ? _CandidateCostBack(
                         rank: widget.rank,
                         tier: tier,
                         row: widget.row,
                         symbol: widget.symbol,
+                        inPanel: widget.inPanel,
                         tonality: widget.tonality,
                         noteNameSystem: widget.noteNameSystem,
                         decision: widget.nextDecision,
@@ -363,6 +357,7 @@ class _CandidateRankCardState extends State<_CandidateRankCard> {
                         rank: widget.rank,
                         row: widget.row,
                         symbol: widget.symbol,
+                        inPanel: widget.inPanel,
                         longLabel: widget.longLabel,
                         tier: tier,
                         nextDecision: widget.nextDecision,
@@ -377,11 +372,26 @@ class _CandidateRankCardState extends State<_CandidateRankCard> {
   }
 }
 
+Widget _symbolText(
+  BuildContext context,
+  ChordSymbolDisplayParts symbol, {
+  required bool inPanel,
+}) => Text.rich(
+  chordSymbolSpan(
+    symbol,
+    size: inPanel ? 34 : 28,
+    colors: ChordColors.of(context),
+    airy: true,
+  ),
+  textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4),
+);
+
 class _CandidateExplanationFront extends StatelessWidget {
   const _CandidateExplanationFront({
     required this.rank,
     required this.row,
     required this.symbol,
+    required this.inPanel,
     required this.longLabel,
     required this.tier,
     required this.nextDecision,
@@ -390,7 +400,8 @@ class _CandidateExplanationFront extends StatelessWidget {
 
   final int rank;
   final ExplainedCandidate row;
-  final String symbol;
+  final ChordSymbolDisplayParts symbol;
+  final bool inPanel;
   final String longLabel;
   final _CandidateTier tier;
   final RankingDecision? nextDecision;
@@ -405,22 +416,28 @@ class _CandidateExplanationFront extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: inPanel
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
-            _RankBadge(rank: rank, tier: tier),
-            const SizedBox(width: 10),
+            if (!inPanel) ...[
+              _RankBadge(rank: rank, tier: tier),
+              const SizedBox(width: 10),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(symbol, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 2),
-                  Text(
-                    longLabel,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
+                  _symbolText(context, symbol, inPanel: inPanel),
+                  if (!inPanel) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      longLabel,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -428,8 +445,13 @@ class _CandidateExplanationFront extends StatelessWidget {
             _TierMarker(tier: tier),
           ],
         ),
-        const SizedBox(height: 10),
-        Text(_evidenceFor(row), style: theme.textTheme.bodyMedium),
+        SizedBox(height: inPanel ? 6 : 10),
+        Text(
+          _evidenceFor(row),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontSize: inPanel ? 15 : null,
+          ),
+        ),
         if (nextDecision?.decidedByRule != null) ...[
           const SizedBox(height: 6),
           Text(
@@ -437,7 +459,8 @@ class _CandidateExplanationFront extends StatelessWidget {
               nextDecision!.decidedByRule,
               winner: winner,
             ),
-            style: theme.textTheme.bodySmall?.copyWith(
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: inPanel ? 15 : null,
               color: cs.onSurfaceVariant,
             ),
           ),
@@ -453,6 +476,7 @@ class _CandidateCostBack extends StatelessWidget {
     required this.tier,
     required this.row,
     required this.symbol,
+    required this.inPanel,
     required this.tonality,
     required this.noteNameSystem,
     required this.decision,
@@ -462,7 +486,8 @@ class _CandidateCostBack extends StatelessWidget {
   final int rank;
   final _CandidateTier tier;
   final ExplainedCandidate row;
-  final String symbol;
+  final ChordSymbolDisplayParts symbol;
+  final bool inPanel;
   final Tonality tonality;
   final NoteNameSystem noteNameSystem;
   final RankingDecision? decision;
@@ -491,9 +516,11 @@ class _CandidateCostBack extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _RankBadge(rank: rank, tier: tier),
-            const SizedBox(width: 10),
-            Expanded(child: Text(symbol, style: theme.textTheme.titleMedium)),
+            if (!inPanel) ...[
+              _RankBadge(rank: rank, tier: tier),
+              const SizedBox(width: 10),
+            ],
+            Expanded(child: _symbolText(context, symbol, inPanel: inPanel)),
             const SizedBox(width: 8),
             Text(
               row.candidate.cost.toStringAsFixed(2),

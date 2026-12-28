@@ -11,7 +11,7 @@ import 'package:whatchord_app/features/layout/layout.dart';
 import 'package:whatchord_app/features/onboarding/onboarding.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
-import 'chord_ranking_details_sheet.dart';
+import 'why_panel.dart';
 
 /// What can be done with the chord. The row holds still: Explore is always on
 /// the left, and Why appears on the right once notes are played.
@@ -30,6 +30,7 @@ class HomeActions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final hasChord = ref.watch(heldIdentityDisplayProvider) is ChordDisplay;
     final idle = ref.watch(playPromptVisibleProvider);
+    final panelOpen = showsWhyPanel(ref, config);
     final seed = ref.watch(exploreSeedIdentityProvider);
 
     final style = Theme.of(context).textTheme.labelLarge!.copyWith(
@@ -89,7 +90,7 @@ class HomeActions extends ConsumerWidget {
             ),
             const Spacer(),
             FadeIn(
-              visible: hasChord || !idle,
+              visible: !panelOpen && (hasChord || !idle),
               dimmed: !hasChord,
               child: _ActionButton(
                 icon: const Icon(Icons.help_outline),
@@ -98,14 +99,9 @@ class HomeActions extends ConsumerWidget {
                 tooltip: 'Why this chord?',
                 showWord: showWords,
                 style: style,
-                onPressed: !hasChord
-                    ? null
-                    : () => unawaited(
-                        showChordRankingDetailsSheet(
-                          context,
-                          snapshot: ChordRankingDetailsSnapshot.capture(ref),
-                        ),
-                      ),
+                onPressed: hasChord
+                    ? () => showWhy(context, ref, config)
+                    : null,
               ),
             ),
           ],

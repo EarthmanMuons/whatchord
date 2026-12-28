@@ -17,8 +17,7 @@ import 'other_readings.dart';
 
 /// The chord being played with its full name.
 ///
-/// The other readings follow the name in portrait and go elsewhere in
-/// landscape.
+/// The other readings follow the name, except on landscape phones.
 class ChordReadout extends ConsumerWidget {
   const ChordReadout({super.key, required this.config});
 
@@ -132,7 +131,7 @@ class _Identity extends ConsumerWidget {
         qualifier: qualifier,
         config: config,
       ),
-      showOtherReadings: !config.isLandscape,
+      showOtherReadings: config.isStacked,
     );
   }
 }
@@ -277,7 +276,7 @@ class _Idle extends ConsumerWidget {
     );
 
     // Beside the buttons there is no chord to line up with, so it centers.
-    if (config.isLandscape) {
+    if (!config.isStacked) {
       return Center(
         child: SingleChildScrollView(
           primary: false,
@@ -338,7 +337,10 @@ class _ReadoutFrame extends StatelessWidget {
         final double heroHeight;
         if (config.isLandscape) {
           // Centered as if the name always took two lines.
-          final textHeight = _nameGap + nameHeight;
+          final textHeight =
+              _nameGap +
+              nameHeight +
+              (config.isStacked ? OtherReadings.lineHeight : 0);
           heroHeight = math.max(
             laneHeight * 0.35,
             math.min(_boxHeight, laneHeight - textHeight),

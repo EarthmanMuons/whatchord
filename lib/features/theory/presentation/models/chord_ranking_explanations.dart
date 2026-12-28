@@ -11,7 +11,7 @@ abstract final class ChordRankingExplanations {
 
   static const Map<String, String> _decisionSentences = <String, String>{
     'cost difference beyond tie-break range':
-        'it explains the notes much more simply.',
+        'it explains the notes much more simply than the next name.',
     'prefer idiomatic implied-root reading':
         'in Ensemble mode, the voicing reads naturally as a rootless chord.',
     'prefer in-key member of the half-diminished/major-seventh pair': 'it uses the same notes as the next chord, but its root fits the current key.',
@@ -117,6 +117,7 @@ abstract final class ChordRankingExplanations {
   /// Cost-reason labels with musician-friendly labels in [costReasonLabel].
   static Set<String> get costReasonLabels => _costReasonLabels.keys.toSet();
 
+  /// Why a name ranks above the next one, as a sentence.
   static String decision(String? rule, {ChordCandidate? winner}) {
     final sentence = switch (rule) {
       _upperStructureDominantRule => _upperStructureDominantReason(winner),
@@ -126,7 +127,7 @@ abstract final class ChordRankingExplanations {
       null => 'the ranking rules make it the clearest name for this voicing.',
     };
 
-    return 'It ranks higher because $sentence';
+    return sentence[0].toUpperCase() + sentence.substring(1);
   }
 
   static String costReasonLabel(String label) =>

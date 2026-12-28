@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,8 +6,8 @@ import 'package:whatchord_app/features/layout/layout.dart';
 import 'package:whatchord_app/features/onboarding/onboarding.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
-import 'chord_ranking_details_sheet.dart';
 import 'guide_step.dart';
+import 'why_panel.dart';
 
 /// The readout's text already starts large, so it follows the system setting
 /// only part of the way.
@@ -113,28 +111,26 @@ class _Alternatives extends ConsumerWidget {
         ),
     ];
 
-    void showWhy() => unawaited(
-      showChordRankingDetailsSheet(
-        context,
-        snapshot: ChordRankingDetailsSnapshot.capture(ref),
-      ),
-    );
+    // The open panel already compares them.
+    final onTap = showsWhyPanel(ref, config)
+        ? null
+        : () => showWhy(context, ref, config);
 
     final short = config.isLandscape && !config.isRoomy;
     final scaler = readoutTextScaler(context);
 
     return Semantics(
       container: true,
-      button: true,
+      button: onTap != null,
       label: 'Other names: ${spoken.join(', or ')}',
-      onTap: showWhy,
-      onTapHint: 'Compare names',
+      onTap: onTap,
+      onTapHint: onTap == null ? null : 'Compare names',
       excludeSemantics: true,
       child: Tooltip(
-        message: 'Compare names',
+        message: onTap == null ? '' : 'Compare names',
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
-          onTap: showWhy,
+          onTap: onTap,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: short ? 0 : lineHeight),
             child: Align(
@@ -167,7 +163,7 @@ class _Alternatives extends ConsumerWidget {
                               ),
                             ),
                           Flexible(child: Text.rich(name, textScaler: scaler)),
-                          if (i == names.length - 1)
+                          if (i == names.length - 1 && onTap != null)
                             Icon(
                               Icons.chevron_right,
                               size: 22,
