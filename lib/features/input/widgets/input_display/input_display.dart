@@ -7,9 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/core/core.dart';
-import 'package:whatchord_app/features/demo/demo.dart';
 import 'package:whatchord_app/features/lookup/lookup.dart';
-import 'package:whatchord_app/features/midi/midi.dart';
 
 import '../../models/sounding_note.dart';
 import '../../providers/input_idle_notifier.dart';
@@ -30,7 +28,7 @@ class InputDisplay extends ConsumerStatefulWidget {
   final EdgeInsets padding;
   final double visualScaleMultiplier;
 
-  /// Optional key on the lookup (search) button, used as a tour callout target.
+  /// Optional key on the note entry button, used as a tour callout target.
   final Key? lookupButtonKey;
 
   @override
@@ -46,6 +44,8 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
   static const double _followMargin = _fadeWidth;
   // Trailing gap between chips; the chip box carries it on its right side only.
   static const double _chipTrailingGap = 8.0;
+  // The toggle's padding hangs past the row so its icon meets the edge.
+  static const double _toggleOverhang = 12.0;
   // Wait for the insert animation to settle so the chip is full-size before
   // it is measured; also coalesces rapid note-ons to a single follow.
   static const Duration _followSettleDelay = Duration(milliseconds: 160);
@@ -284,13 +284,6 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final mediaQuery = MediaQuery.of(context);
-    final safeTrailingInset = mediaQuery.orientation == Orientation.landscape
-        ? mediaQuery.viewPadding.right
-        : 0.0;
-    final padding = widget.padding.copyWith(
-      right: widget.padding.right + safeTrailingInset,
-    );
     final pedalSlotWidth = PedalIndicator.slotWidthFor(
       context,
       visualScaleMultiplier: widget.visualScaleMultiplier,
@@ -302,44 +295,10 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
 
     final scaledMinHeight = 44.0 * heightScale;
     final minHeight = scaledMinHeight < 48.0 ? 48.0 : scaledMinHeight;
-    final demoEnabled = ref.watch(demoModeProvider);
-    final demoVariant = ref.watch(demoModeVariantProvider);
-    final interactiveDemoEnabled =
-        demoEnabled && demoVariant == DemoModeVariant.interactive;
     final lookupActive = ref.watch(lookupActiveProvider);
-    final showPrompt =
-        _notes.isEmpty &&
-        (lookupActive ||
-            (ref.watch(inputIdleEligibleProvider) && !interactiveDemoEnabled));
-    final isMidiConnected = ref.watch(
-      midiConnectionStatusProvider.select((s) => s.isConnected),
-    );
-    // Inline MIDI guidance only applies to live mode, not manual lookup.
-    final showInlineMidiGuidance = !lookupActive && !isMidiConnected;
-    final promptText = lookupActive
-        ? 'Tap some notes…'
-        : showInlineMidiGuidance
-        ? 'Connect a MIDI device to begin…'
-        : 'Play some notes…';
-    final promptSemantics = lookupActive
-        ? 'Tap some notes'
-        : showInlineMidiGuidance
-        ? 'Connect a MIDI device to begin'
-        : 'Play some notes';
-    final VoidCallback? onPromptTap = showInlineMidiGuidance
-        ? () {
-            unawaited(
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const MidiSettingsPage(),
-                ),
-              ),
-            );
-          }
-        : null;
 
     return Padding(
-      padding: padding,
+      padding: widget.padding,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: minHeight),
         child: SizedBox(
@@ -347,209 +306,94 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
           child: Row(
             children: [
               Expanded(
-                child: showPrompt
-                    ? Row(
-                        children: [
-                          SostenutoIndicator(
-                            visualScaleMultiplier: widget.visualScaleMultiplier,
-                          ),
-                          SizedBox(
-                            width: pedalSlotWidth,
-                            child: _buildAnimatedPedal(),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Builder(
-                              builder: (context) {
-                                WidgetsBinding.instance.addPostFrameCallback((
-                                  _,
-                                ) {
-                                  if (mounted) _updateScrollFade();
-                                });
+                child: Row(
+                  children: [
+                    // Entered notes have nothing for a pedal to hold.
+                    if (!lookupActive) _buildPedals(pedalSlotWidth),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) _updateScrollFade();
+                          });
 
-                                return Stack(
-                                  children: [
-                                    SingleChildScrollView(
-                                      controller: _scrollController,
-                                      scrollDirection: Axis.horizontal,
-                                      physics: const BouncingScrollPhysics(),
-                                      child: Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: Semantics(
-                                          button: showInlineMidiGuidance,
-                                          onTapHint: showInlineMidiGuidance
-                                              ? 'Open MIDI settings'
-                                              : null,
-                                          child: GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: onPromptTap,
-                                            child: Text(
-                                              promptText,
-                                              semanticsLabel: promptSemantics,
-                                              style: theme.textTheme.bodyLarge
-                                                  ?.copyWith(
-                                                    color: cs.onSurfaceVariant,
-                                                    letterSpacing: -0.1,
-                                                  ),
-                                            ),
-                                          ),
+                          return Stack(
+                            children: [
+                              CustomScrollView(
+                                controller: _scrollController,
+                                scrollDirection: Axis.horizontal,
+                                physics: const BouncingScrollPhysics(),
+                                slivers: [
+                                  SliverAnimatedList(
+                                    key: _notesKey,
+                                    initialItemCount: _notes.length,
+                                    itemBuilder: (context, index, animation) {
+                                      final note = _notes[index];
+                                      final key = _chipKeys.putIfAbsent(
+                                        note.id,
+                                        GlobalKey.new,
+                                      );
+                                      return _buildPaddedNoteChip(
+                                        note,
+                                        animation,
+                                        key: key,
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                              if (_showLeadingFade)
+                                Positioned(
+                                  left: 0,
+                                  top: 0,
+                                  bottom: 0,
+                                  width: _fadeWidth,
+                                  child: IgnorePointer(
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.centerLeft,
+                                          end: Alignment.centerRight,
+                                          colors: [
+                                            cs.surface,
+                                            cs.surface.withValues(alpha: 0),
+                                          ],
                                         ),
                                       ),
                                     ),
-                                    if (_showLeadingFade)
-                                      Positioned(
-                                        left: 0,
-                                        top: 0,
-                                        bottom: 0,
-                                        width: _fadeWidth,
-                                        child: IgnorePointer(
-                                          child: DecoratedBox(
-                                            decoration: BoxDecoration(
-                                              gradient: LinearGradient(
-                                                begin: Alignment.centerLeft,
-                                                end: Alignment.centerRight,
-                                                colors: [
-                                                  cs.surface,
-                                                  cs.surface.withValues(
-                                                    alpha: 0,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
+                                  ),
+                                ),
+                              if (_showTrailingFade)
+                                Positioned(
+                                  right: 0,
+                                  top: 0,
+                                  bottom: 0,
+                                  width: _fadeWidth,
+                                  child: IgnorePointer(
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.centerRight,
+                                          end: Alignment.centerLeft,
+                                          colors: [
+                                            cs.surface,
+                                            cs.surface.withValues(alpha: 0),
+                                          ],
                                         ),
                                       ),
-                                    if (_showTrailingFade)
-                                      Positioned(
-                                        right: 0,
-                                        top: 0,
-                                        bottom: 0,
-                                        width: _fadeWidth,
-                                        child: IgnorePointer(
-                                          child: DecoratedBox(
-                                            decoration: BoxDecoration(
-                                              gradient: LinearGradient(
-                                                begin: Alignment.centerRight,
-                                                end: Alignment.centerLeft,
-                                                colors: [
-                                                  cs.surface,
-                                                  cs.surface.withValues(
-                                                    alpha: 0,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      )
-                    : Row(
-                        children: [
-                          SostenutoIndicator(
-                            visualScaleMultiplier: widget.visualScaleMultiplier,
-                          ),
-                          SizedBox(
-                            width: pedalSlotWidth,
-                            child: _buildAnimatedPedal(),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: LayoutBuilder(
-                              builder: (context, constraints) {
-                                WidgetsBinding.instance.addPostFrameCallback((
-                                  _,
-                                ) {
-                                  if (mounted) _updateScrollFade();
-                                });
-
-                                return Stack(
-                                  children: [
-                                    CustomScrollView(
-                                      controller: _scrollController,
-                                      scrollDirection: Axis.horizontal,
-                                      physics: const BouncingScrollPhysics(),
-                                      slivers: [
-                                        SliverAnimatedList(
-                                          key: _notesKey,
-                                          initialItemCount: _notes.length,
-                                          itemBuilder:
-                                              (context, index, animation) {
-                                                final note = _notes[index];
-                                                final key = _chipKeys
-                                                    .putIfAbsent(
-                                                      note.id,
-                                                      GlobalKey.new,
-                                                    );
-                                                return _buildPaddedNoteChip(
-                                                  note,
-                                                  animation,
-                                                  key: key,
-                                                );
-                                              },
-                                        ),
-                                      ],
                                     ),
-                                    if (_showLeadingFade)
-                                      Positioned(
-                                        left: 0,
-                                        top: 0,
-                                        bottom: 0,
-                                        width: _fadeWidth,
-                                        child: IgnorePointer(
-                                          child: DecoratedBox(
-                                            decoration: BoxDecoration(
-                                              gradient: LinearGradient(
-                                                begin: Alignment.centerLeft,
-                                                end: Alignment.centerRight,
-                                                colors: [
-                                                  cs.surface,
-                                                  cs.surface.withValues(
-                                                    alpha: 0,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    if (_showTrailingFade)
-                                      Positioned(
-                                        right: 0,
-                                        top: 0,
-                                        bottom: 0,
-                                        width: _fadeWidth,
-                                        child: IgnorePointer(
-                                          child: DecoratedBox(
-                                            decoration: BoxDecoration(
-                                              gradient: LinearGradient(
-                                                begin: Alignment.centerRight,
-                                                end: Alignment.centerLeft,
-                                                colors: [
-                                                  cs.surface,
-                                                  cs.surface.withValues(
-                                                    alpha: 0,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                );
-                              },
-                            ),
-                          ),
-                        ],
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
                       ),
+                    ),
+                  ],
+                ),
               ),
-              _buildModeToggle(context, lookupActive: lookupActive),
+              if (lookupActive && _notes.isNotEmpty) ..._buildLookupEdits(),
+              _buildModeToggle(lookupActive: lookupActive),
             ],
           ),
         ),
@@ -557,27 +401,109 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
     );
   }
 
-  Widget _buildModeToggle(BuildContext context, {required bool lookupActive}) {
-    final cs = Theme.of(context).colorScheme;
-    // No outline, so nudge it toward the screen edge to reclaim a little width.
-    return Transform.translate(
-      offset: const Offset(8, 4),
-      child: IconButton(
-        key: widget.lookupButtonKey,
-        icon: Icon(lookupActive ? Icons.piano : Icons.search),
-        tooltip: lookupActive ? 'Back to keyboard' : 'Look up a chord',
-        style: IconButton.styleFrom(
-          foregroundColor: cs.primary,
-          shape: const CircleBorder(),
+  List<Widget> _buildLookupEdits() {
+    final notifier = ref.read(lookupModeProvider.notifier);
+    return [
+      for (final (icon, tooltip, edit) in [
+        (Icons.backspace_outlined, 'Undo', notifier.removeLast),
+        (Icons.clear, 'Clear', notifier.clear),
+      ])
+        Transform.translate(
+          offset: const Offset(_toggleOverhang, 0),
+          child: IconButton(
+            icon: Icon(icon),
+            iconSize: 22,
+            tooltip: tooltip,
+            onPressed: edit,
+          ),
         ),
-        onPressed: () {
-          final notifier = ref.read(lookupModeProvider.notifier);
-          if (lookupActive) {
-            notifier.exit();
-          } else {
-            notifier.enter();
-          }
-        },
+    ];
+  }
+
+  /// Switches between playing and entering notes. The button says what it does
+  /// while there are no notes, then folds down to its icon to make room.
+  Widget _buildModeToggle({required bool lookupActive}) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final showLabel = _notes.isEmpty && ref.watch(inputIdleEligibleProvider);
+    final label = lookupActive ? 'Show piano' : 'Enter notes';
+    final notifier = ref.read(lookupModeProvider.notifier);
+
+    return Transform.translate(
+      offset: const Offset(_toggleOverhang, 0),
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: Semantics(
+          button: true,
+          label: label,
+          excludeSemantics: true,
+          onTap: lookupActive ? notifier.exit : notifier.enter,
+          child: TextButton(
+            key: widget.lookupButtonKey,
+            onPressed: lookupActive ? notifier.exit : notifier.enter,
+            style: TextButton.styleFrom(
+              foregroundColor: cs.onSurface,
+              iconColor: cs.primary,
+              iconSize: 24,
+              minimumSize: const Size.square(48),
+              padding: const EdgeInsets.symmetric(horizontal: _toggleOverhang),
+              textStyle: theme.textTheme.labelLarge!.copyWith(
+                fontSize: 16 * widget.visualScaleMultiplier.clamp(1.0, 1.15),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ClipRect(
+                  child: AnimatedAlign(
+                    alignment: Alignment.centerRight,
+                    widthFactor: showLabel ? 1 : 0,
+                    duration: Motion.of(context)
+                        .travel(const Duration(milliseconds: 220)),
+                    curve: Curves.easeOutCubic,
+                    child: AnimatedOpacity(
+                      opacity: showLabel ? 1 : 0,
+                      duration: const Duration(milliseconds: 140),
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          softWrap: false,
+                          textScaler: MediaQuery.textScalerOf(context)
+                              .clamp(maxScaleFactor: 1.5),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (lookupActive)
+                  const Icon(Icons.piano)
+                else
+                  const NoteAddIcon(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPedals(double pedalSlotWidth) {
+    return Transform.translate(
+      // Lines the pedal marks' baseline up with the note names.
+      offset: const Offset(0, 4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SostenutoIndicator(
+            visualScaleMultiplier: widget.visualScaleMultiplier,
+          ),
+          SizedBox(width: pedalSlotWidth, child: _buildAnimatedPedal()),
+          const SizedBox(width: 8),
+        ],
       ),
     );
   }
@@ -628,6 +554,7 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
     return SizeTransition(
       sizeFactor: curved,
       axis: Axis.horizontal,
+      alignment: AlignmentDirectional.centerStart,
       child: FadeTransition(
         opacity: curved,
         child: InputNoteChip(
