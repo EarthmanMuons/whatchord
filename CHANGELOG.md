@@ -34,6 +34,11 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   playing, and a question mark means it is still unsure. Tablets still show
   every scale degree.
 
+### Fixed
+
+- "Why this chord?" now explains chords entered by hand instead of saying that
+  no details are available.
+
 ## [2026.12.27] - 2026-12-27
 
 ### Added

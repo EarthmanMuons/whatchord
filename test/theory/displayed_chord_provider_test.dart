@@ -145,6 +145,22 @@ void main() {
     expect(settledRoot(container), 0);
   });
 
+  test('entered notes explain their ranking', () async {
+    final container = await makeContainer();
+    final lookup = container.read(lookupModeProvider.notifier)..enter();
+    for (final pc in [0, 4, 7]) {
+      lookup.addNote(pc);
+    }
+    await pumpEventQueue();
+
+    final explained = container.read(rankedChordCandidateDebugProvider);
+    expect(explained, isNotEmpty);
+    expect(
+      explained.first.candidate.identity,
+      container.read(bestChordCandidateProvider)!.identity,
+    );
+  });
+
   test('the held display bridges the note-dyad-chord warmup', () async {
     final container = await makeContainer();
     final held = container.listen(heldIdentityDisplayProvider, (_, _) {});
