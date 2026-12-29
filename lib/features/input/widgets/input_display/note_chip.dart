@@ -80,8 +80,8 @@ class NoteChip extends StatelessWidget {
       label: semanticLabel,
       value: semanticValue,
       child: ExcludeSemantics(
-        child: AnimatedSize(
-          duration: motion.travel(_resizeDuration),
+        child: MotionSize(
+          duration: _resizeDuration,
           curve: Curves.easeOutCubic,
           alignment: Alignment.centerLeft,
           child: AnimatedSwitcher(

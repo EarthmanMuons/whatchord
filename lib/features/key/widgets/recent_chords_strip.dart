@@ -175,7 +175,6 @@ class _RecentChordsStripState extends ConsumerState<RecentChordsStrip> {
       notation: notation,
     );
     final motion = Motion.of(context);
-    final resizeDuration = motion.travel(const Duration(milliseconds: 90));
     final flipDuration = motion.travel(const Duration(milliseconds: 340));
 
     return SizeTransition(
@@ -188,8 +187,8 @@ class _RecentChordsStripState extends ConsumerState<RecentChordsStrip> {
           child: Semantics(
             label: 'Recent chord $symbol',
             child: ExcludeSemantics(
-              child: AnimatedSize(
-                duration: resizeDuration,
+              child: MotionSize(
+                duration: const Duration(milliseconds: 90),
                 curve: Curves.easeOutCubic,
                 alignment: Alignment.centerLeft,
                 child: AnimatedSwitcher(

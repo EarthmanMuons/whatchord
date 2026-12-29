@@ -32,7 +32,6 @@ class MidiStatusButton extends ConsumerWidget {
       _ => status.title,
     };
 
-    final motion = Motion.of(context);
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -88,14 +87,12 @@ class MidiStatusButton extends ConsumerWidget {
           ),
           // Keeps a longer name inside while the button shrinks.
           child: ClipRect(
-            child: motion.reduced
-                ? content
-                : AnimatedSize(
-                    duration: _changeDuration,
-                    curve: Curves.easeInOutCubic,
-                    alignment: Alignment.centerLeft,
-                    child: content,
-                  ),
+            child: MotionSize(
+              duration: _changeDuration,
+              curve: Curves.easeInOutCubic,
+              alignment: Alignment.centerLeft,
+              child: content,
+            ),
           ),
         ),
       ),

@@ -100,3 +100,31 @@ class _InheritedMotion extends InheritedWidget {
   bool updateShouldNotify(_InheritedMotion oldWidget) =>
       oldWidget.motion != motion;
 }
+
+/// An [AnimatedSize] that takes its child's size at once when motion is reduced.
+class MotionSize extends StatelessWidget {
+  const MotionSize({
+    super.key,
+    required this.duration,
+    this.curve = Curves.linear,
+    this.alignment = Alignment.center,
+    required this.child,
+  });
+
+  final Duration duration;
+  final Curve curve;
+  final AlignmentGeometry alignment;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // AnimatedSize fails an assertion when its duration is zero.
+    if (Motion.of(context).reduced) return child;
+    return AnimatedSize(
+      duration: duration,
+      curve: curve,
+      alignment: alignment,
+      child: child,
+    );
+  }
+}
