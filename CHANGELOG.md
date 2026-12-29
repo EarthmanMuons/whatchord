@@ -19,7 +19,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   small sample of each look.
 - Full screen shows only the chord and the piano, with the chord up to twice as
   large. Open it with the corner button on the main page, or by spreading two
-  fingers above the piano. Tap to show the exit button, or pinch to leave.
+  fingers above the piano. Tap to show the exit button, or pinch to leave. A
+  pedal held with a tap on "Ped." keeps its mark there so you can let go of it.
 
 ### Changed
 

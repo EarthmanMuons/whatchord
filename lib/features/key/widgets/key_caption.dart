@@ -13,7 +13,8 @@ class KeyCaption extends ConsumerWidget {
 
   final double textScaleMultiplier;
 
-  static const _height = 36.0;
+  /// Its height at a [textScaleMultiplier] of 1.
+  static const height = 36.0;
   static const _fade = Duration(milliseconds: 160);
 
   @override
@@ -37,7 +38,7 @@ class KeyCaption extends ConsumerWidget {
     final degree = tonality == selected
         ? ref.watch(detectedScaleDegreeAnalysisProvider)
         : null;
-    final height = _height * textScaleMultiplier;
+    final height = KeyCaption.height * textScaleMultiplier;
 
     return Semantics(
       container: true,
