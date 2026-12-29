@@ -56,6 +56,49 @@ void main() {
     );
   });
 
+  test('names a bass the way the symbol does', () {
+    const tonality = Tonality(Tonic.c, TonalityMode.major);
+    final start = constructionWithExtensions(
+      ChordConstruction(
+        rootPc: 1,
+        quality: ChordQuality.dominant7sus4,
+        extensions: const {},
+        bassPc: 1,
+      ),
+      const {
+        ChordExtension.flat9,
+        ChordExtension.sharp9,
+        ChordExtension.sharp11,
+        ChordExtension.flat13,
+      },
+    );
+
+    for (final bassPc in ChordExampleBuilder.canonicalBassPitchClasses(start)) {
+      if (bassPc == start.rootPc) continue;
+      final example = ChordExampleBuilder.build(
+        state: constructionWithBass(start, bassPc),
+        tonality: tonality,
+        notation: notation,
+      );
+      final presentation = example.presentation;
+      final bass = presentation.symbol.bass!;
+      final index = example.memberPitchClassesInOrder.indexOf(bassPc);
+
+      expect(example.bassNames[index], bass);
+      expect(presentation.longLabel, endsWith(' ${noteDisplayLabel(bass)}'));
+      expect(presentation.spokenLabel, endsWith(' ${noteDisplayLabel(bass)}'));
+    }
+
+    final sharpEleven = ChordExampleBuilder.build(
+      state: constructionWithBass(start, 7),
+      tonality: tonality,
+      notation: notation,
+    );
+    expect(sharpEleven.presentation.symbol.bass, 'G');
+    expect(sharpEleven.presentation.longLabel, endsWith('over G'));
+    expect(sharpEleven.members, contains('Fx'));
+  });
+
   test('rotates first-inversion slash bass above root position', () {
     final identity = _identity(
       root: 'C',

@@ -8,6 +8,7 @@ import '../../services/chord_member_degree_formatter.dart';
 import '../../services/chord_member_speller.dart';
 import '../../services/chord_quality_intervals.dart';
 import '../../services/chord_tone_roles.dart';
+import '../../services/note_spelling.dart';
 import '../models/chord_construction.dart';
 import '../models/chord_example.dart';
 import 'construction_derivation.dart';
@@ -78,6 +79,15 @@ abstract final class ChordExampleBuilder {
       ),
       memberPitchClasses: pitchClasses,
       memberPitchClassesInOrder: orderedPitchClasses,
+      bassNames: [
+        for (final interval in parts.intervals)
+          spellSlashBass(
+            (state.rootPc + interval) % 12,
+            tonality: tonality,
+            chordRootName: explicitRootName,
+            role: parts.toneRoles[interval % 12],
+          ),
+      ],
       normalizedVoicing: _canonicalVoicing(
         rootPc: state.rootPc,
         bassPc: bassPc,
