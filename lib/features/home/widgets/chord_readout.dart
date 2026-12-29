@@ -14,6 +14,7 @@ import 'package:whatchord_app/features/onboarding/onboarding.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import 'analysis_details_sheet.dart';
+import 'full_screen_flight.dart';
 import 'other_readings.dart';
 
 /// The chord being played with its full name.
@@ -62,7 +63,6 @@ class _Identity extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final spoken = ref.watch(spokenIdentityProvider);
-    final noteNameSystem = ref.watch(noteNameSystemProvider);
     final exploreSeed = ref.watch(exploreSeedIdentityProvider);
 
     void openExplore() => unawaited(
@@ -70,17 +70,6 @@ class _Identity extends ConsumerWidget {
     );
     void openDetails() =>
         unawaited(showAnalysisDetailsSheet(context, identity: identity));
-
-    final detail = identity.secondaryLabel;
-    final name = switch (identity) {
-      ChordDisplay(:final chordName) => chordName,
-      IntervalDisplay(:final longLabel) => longLabel,
-      NoteDisplay(:final longLabel) => detail ?? longLabel,
-    };
-    final (bass, qualifier) = switch (identity) {
-      ChordDisplay(:final bassName) => (bassName, detail),
-      _ => (null, null),
-    };
 
     return _ReadoutFrame(
       config: config,
@@ -102,62 +91,81 @@ class _Identity extends ConsumerWidget {
           child: child,
         ),
       ),
-      hero: switch (identity) {
-        ChordDisplay(:final symbol) => ChordSymbolText(
-          parts: chordSymbolDisplayParts(
-            symbol,
-            noteNameSystem: noteNameSystem,
-          ),
-          maxSize: config.chordSymbolSize,
-        ),
-        NoteDisplay(:final noteName) => ChordSymbolText(
-          parts: ChordSymbolDisplayParts(
-            root: noteName,
-            quality: '',
-            bass: null,
-          ),
-          maxSize: config.chordSymbolSize,
-        ),
-        IntervalDisplay(:final lowerName, :final upperName) =>
-          ChordSymbolText.interval(
-            lowerName,
-            upperName,
-            maxSize: config.chordSymbolSize,
-          ),
-      },
-      name: _FullName(
-        name: name,
-        bass: bass,
-        qualifier: qualifier,
-        config: config,
+      hero: FullScreenFlightText(
+        id: FullScreenText.symbol,
+        child: IdentitySymbol(identity, size: config.chordSymbolSize),
+      ),
+      name: FullScreenFlightText(
+        id: FullScreenText.name,
+        child: IdentityName(identity, config: config),
       ),
       showOtherReadings: config.isStacked,
     );
   }
 }
 
+/// What is being played, in large letters.
+class IdentitySymbol extends ConsumerWidget {
+  const IdentitySymbol(this.identity, {super.key, required this.size});
+
+  final IdentityDisplay identity;
+
+  /// The root's font size when there is room for it.
+  final double size;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => switch (identity) {
+    ChordDisplay(:final symbol) => ChordSymbolText(
+      parts: chordSymbolDisplayParts(
+        symbol,
+        noteNameSystem: ref.watch(noteNameSystemProvider),
+      ),
+      maxSize: size,
+    ),
+    NoteDisplay(:final noteName) => ChordSymbolText(
+      parts: ChordSymbolDisplayParts(root: noteName, quality: '', bass: null),
+      maxSize: size,
+    ),
+    IntervalDisplay(:final lowerName, :final upperName) =>
+      ChordSymbolText.interval(lowerName, upperName, maxSize: size),
+  };
+}
+
 /// The name in words, with the bass and inversion on a quieter line below. When
 /// space runs short the inversion goes first, then the line break, and then the
 /// text shrinks.
-class _FullName extends StatelessWidget {
-  const _FullName({
-    required this.name,
-    required this.bass,
-    required this.qualifier,
+class IdentityName extends StatelessWidget {
+  const IdentityName(
+    this.identity, {
+    super.key,
     required this.config,
+    this.scale = 1,
+    this.maxLines,
   });
 
-  final String name;
-  final String? bass;
-  final String? qualifier;
+  final IdentityDisplay identity;
   final AppLayoutConfig config;
+  final double scale;
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
-    final style = _nameStyle(context, config);
+    final detail = identity.secondaryLabel;
+    final name = switch (identity) {
+      ChordDisplay(:final chordName) => chordName,
+      IntervalDisplay(:final longLabel) => longLabel,
+      NoteDisplay(:final longLabel) => detail ?? longLabel,
+    };
+    final (bass, qualifier) = switch (identity) {
+      ChordDisplay(:final bassName) => (bassName, detail),
+      _ => (null, null),
+    };
+
+    final base = _nameStyle(context, config);
+    final style = base.copyWith(fontSize: base.fontSize! * scale);
     final scaler = readoutTextScaler(context);
     final direction = Directionality.of(context);
-    final maxLines = config.isLandscape ? 2 : 3;
+    final maxLines = this.maxLines ?? (config.isLandscape ? 2 : 3);
 
     TextSpan span(String separator, Iterable<String> rest) => TextSpan(
       text: name,

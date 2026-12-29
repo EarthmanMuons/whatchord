@@ -47,6 +47,11 @@ simple note-matching.
   the app's key context following your playing. When the evidence is ambiguous,
   it waits instead of guessing.
 
+- **Full screen**\
+  Hide everything but the chord and the piano, with the chord up to twice as
+  large. It is easy to read from a music stand, or on a shared screen in a
+  lesson.
+
 - **Manual chord lookup**\
   Enter notes directly to identify a chord from any instrument, sheet music, or
   recording. The first note entered sets the bass.

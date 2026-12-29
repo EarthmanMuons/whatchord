@@ -16,6 +16,9 @@ FEATURES
 - Automatic key detection
   Auto mode estimates the current key from recent live chords, shows confidence across major and minor keys, and can keep the app's key context following your playing.
 
+- Full screen
+  Hide everything but the chord and the piano. The large chord name is easy to read from a music stand or on a shared screen in a lesson.
+
 - Manual chord lookup
   Enter notes directly to identify a chord, choose its bass note, and inspect alternative interpretations without connecting a MIDI device.
 

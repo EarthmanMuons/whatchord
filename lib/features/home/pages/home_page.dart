@@ -19,8 +19,10 @@ import 'package:whatchord_app/features/onboarding/onboarding.dart';
 import 'package:whatchord_app/features/settings/settings.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
+import '../providers/full_screen_notifier.dart';
 import '../widgets/chord_readout.dart';
 import '../widgets/edge_to_edge_controller.dart';
+import '../widgets/full_screen.dart';
 import '../widgets/home_actions.dart';
 import '../widgets/other_readings.dart';
 import '../widgets/why_panel.dart';
@@ -93,6 +95,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final fullScreen = ref.watch(fullScreenActiveProvider);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -117,49 +120,75 @@ class _HomePageState extends ConsumerState<HomePage> {
         // full-bleed horizontally, so add the largest system cutout inset.
         final horizontalInset = config.pageInset + maxHorizontalCutout;
 
+        // The keyboard keeps its size when full screen hides the top bar.
+        final keyboardRoom =
+            constraints.maxHeight - toolbarHeight - mq.padding.top;
+
         return EdgeToEdgeController(
+          hideBars: fullScreen,
           child: WakelockController(
-            child: Scaffold(
-              body: Stack(
-                children: [
-                  Column(
-                    children: [
-                      ColoredBox(
-                        // Matches the key bar, so the two frame the chord.
-                        color: cs.surfaceContainerLow,
-                        child: SafeArea(
-                          bottom: false, // only protect status bar
-                          left: !isLandscape, // allow full-bleed in landscape
-                          right: !isLandscape,
-                          child: _HomeTopBar(
-                            toolbarHeight: toolbarHeight,
-                            contentBottomInset: toolbarBottomInset,
-                            horizontalInset: horizontalInset,
-                            onOpenMidiSettings: _openMidiSettings,
+            child: PopScope(
+              canPop: !fullScreen,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) ref.read(fullScreenProvider.notifier).exit();
+              },
+              child: Scaffold(
+                body: Stack(
+                  children: [
+                    Column(
+                      children: [
+                        FullScreenCollapse(
+                          child: ColoredBox(
+                            // Matches the key bar, so the two frame the chord.
+                            color: cs.surfaceContainerLow,
+                            child: SafeArea(
+                              bottom: false, // only protect status bar
+                              left:
+                                  !isLandscape, // allow full-bleed in landscape
+                              right: !isLandscape,
+                              child: _HomeTopBar(
+                                toolbarHeight: toolbarHeight,
+                                contentBottomInset: toolbarBottomInset,
+                                horizontalInset: horizontalInset,
+                                onOpenMidiSettings: _openMidiSettings,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
 
-                      Expanded(
-                        child: SafeArea(
-                          top: false, // already handled above
-                          bottom: false, // piano draws to bottom
-                          left: !isLandscape,
-                          right: !isLandscape,
-                          child: config.isStacked
-                              ? _HomeStacked(
-                                  config: config,
-                                  horizontalInset: horizontalInset,
-                                )
-                              : _HomeLandscapePhone(
-                                  config: config,
-                                  horizontalInset: horizontalInset,
-                                ),
+                        Expanded(
+                          child: SafeArea(
+                            top: false, // already handled above
+                            bottom: false, // piano draws to bottom
+                            left: !isLandscape,
+                            right: !isLandscape,
+                            child: config.isStacked
+                                ? _HomeStacked(
+                                    config: config,
+                                    horizontalInset: horizontalInset,
+                                    keyboardRoom: keyboardRoom,
+                                  )
+                                : _HomeLandscapePhone(
+                                    config: config,
+                                    horizontalInset: horizontalInset,
+                                    keyboardRoom: keyboardRoom,
+                                  ),
+                          ),
                         ),
+                      ],
+                    ),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: FullScreenBar(
+                        toolbarHeight: toolbarHeight,
+                        horizontalInset: horizontalInset,
+                        onOpenMidiSettings: _openMidiSettings,
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -355,9 +384,13 @@ class _HomeLandscapePhone extends ConsumerWidget {
     super.key,
     required this.config,
     required this.horizontalInset,
+    required this.keyboardRoom,
   });
   final AppLayoutConfig config;
   final double horizontalInset;
+
+  /// Height shared by the keyboard and the content above it.
+  final double keyboardRoom;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -366,73 +399,85 @@ class _HomeLandscapePhone extends ConsumerWidget {
     final lookupActive = ref.watch(lookupActiveProvider);
     final guiding = ref.watch(firstChordGuideActiveProvider);
 
-    return LayoutBuilder(
-      builder: (context, bodyConstraints) {
-        return Column(
-          children: [
-            Flexible(
-              fit: FlexFit.loose,
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: horizontalInset,
-                  vertical: 4,
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(flex: 7, child: ChordReadout(config: config)),
-                    const SizedBox(width: 24),
-                    Expanded(
-                      flex: 6,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            child: Align(
-                              alignment: Alignment.bottomLeft,
-                              child: SingleChildScrollView(
-                                primary: false,
-                                child: OtherReadings(config: config),
+    return Column(
+      children: [
+        Flexible(
+          fit: FlexFit.loose,
+          child: FullScreenSwitcher(
+            config: config,
+            horizontalInset: horizontalInset,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: horizontalInset,
+                    vertical: 4,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(flex: 7, child: ChordReadout(config: config)),
+                      const SizedBox(width: 24),
+                      Expanded(
+                        flex: 6,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.bottomLeft,
+                                child: SingleChildScrollView(
+                                  primary: false,
+                                  child: OtherReadings(config: config),
+                                ),
                               ),
                             ),
-                          ),
-                          HomeActions(config: config),
-                          InputDisplay(
-                            padding: EdgeInsets.zero,
-                            visualScaleMultiplier:
-                                config.inputDisplayVisualScale,
-                            showModeToggle: !guiding,
-                          ),
-                        ],
+                            HomeActions(config: config),
+                            InputDisplay(
+                              padding: EdgeInsets.zero,
+                              visualScaleMultiplier:
+                                  config.inputDisplayVisualScale,
+                              showModeToggle: !guiding,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+                Positioned(
+                  top: 4,
+                  right: horizontalInset - 12,
+                  child: const FullScreenButton(),
+                ),
+              ],
             ),
-            ResizableKeyboardArea(
-              config: config,
-              maxKeyboardHeight: maxKeyboardHeightForLayout(
-                availableHeight: bodyConstraints.maxHeight,
-                isLandscape: true,
-                reservedChrome: _tonalityBarHeight + 1, // bar + divider
-              ),
-              highlightedNotes: highlightedNotes,
-              impliedNotes: impliedNotes,
-              overlay: _LookupOverlay(active: lookupActive),
-              hasTonalityBar: true,
-              topBar: TonalityBar(
-                height: _tonalityBarHeight,
-                horizontalInset: horizontalInset,
-                textScaleMultiplier: config.tonalityBarTextScale,
-                onScaleDegreesTap: () =>
-                    Navigator.of(context)
-                        .push(ExplorePage.route(tab: ExploreTab.scale)),
-              ),
+          ),
+        ),
+        ResizableKeyboardArea(
+          config: config,
+          maxKeyboardHeight: maxKeyboardHeightForLayout(
+            availableHeight: keyboardRoom,
+            isLandscape: true,
+            reservedChrome: _tonalityBarHeight + 1, // bar + divider
+          ),
+          highlightedNotes: highlightedNotes,
+          impliedNotes: impliedNotes,
+          overlay: _LookupOverlay(active: lookupActive),
+          hasTonalityBar: true,
+          topBar: FullScreenCollapse(
+            child: TonalityBar(
+              height: _tonalityBarHeight,
+              horizontalInset: horizontalInset,
+              textScaleMultiplier: config.tonalityBarTextScale,
+              onScaleDegreesTap: () =>
+                  Navigator.of(context)
+                      .push(ExplorePage.route(tab: ExploreTab.scale)),
             ),
-          ],
-        );
-      },
+          ),
+        ),
+      ],
     );
   }
 }
@@ -446,9 +491,13 @@ class _HomeStacked extends ConsumerWidget {
     super.key,
     required this.config,
     required this.horizontalInset,
+    required this.keyboardRoom,
   });
   final AppLayoutConfig config;
   final double horizontalInset;
+
+  /// Height shared by the keyboard and the content above it.
+  final double keyboardRoom;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -477,66 +526,84 @@ class _HomeStacked extends ConsumerWidget {
         return Column(
           children: [
             Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(flex: 5, child: readout),
-                        if (panelBelow) ...[
-                          Padding(
-                            padding: sides,
-                            child: const Divider(height: 1),
-                          ),
+              child: FullScreenSwitcher(
+                config: config,
+                horizontalInset: horizontalInset,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
                           Expanded(
-                            flex: 4,
-                            child: WhyPanel(
-                              color: cs.surface,
-                              horizontalPadding: sides,
-                              columns: 2,
+                            flex: 5,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                readout,
+                                Positioned(
+                                  top: 4,
+                                  right: horizontalInset - 12,
+                                  child: const FullScreenButton(),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                        Padding(
-                          padding: sides,
-                          child: HomeActions(config: config),
-                        ),
-                        InputDisplay(
-                          padding: EdgeInsets.fromLTRB(
-                            horizontalInset,
-                            4,
-                            horizontalInset,
-                            8,
+                          if (panelBelow) ...[
+                            Padding(
+                              padding: sides,
+                              child: const Divider(height: 1),
+                            ),
+                            Expanded(
+                              flex: 4,
+                              child: WhyPanel(
+                                color: cs.surface,
+                                horizontalPadding: sides,
+                                columns: 2,
+                              ),
+                            ),
+                          ],
+                          Padding(
+                            padding: sides,
+                            child: HomeActions(config: config),
                           ),
-                          visualScaleMultiplier: config.inputDisplayVisualScale,
-                          showModeToggle: !guiding,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (panelBeside)
-                    SizedBox(
-                      width: (bodyConstraints.maxWidth * 0.34).clamp(
-                        300.0,
-                        460.0,
-                      ),
-                      child: WhyPanel(
-                        color: cs.surfaceContainerLow,
-                        horizontalPadding: EdgeInsets.only(
-                          left: 28,
-                          right: horizontalInset,
-                        ),
+                          InputDisplay(
+                            padding: EdgeInsets.fromLTRB(
+                              horizontalInset,
+                              4,
+                              horizontalInset,
+                              8,
+                            ),
+                            visualScaleMultiplier:
+                                config.inputDisplayVisualScale,
+                            showModeToggle: !guiding,
+                          ),
+                        ],
                       ),
                     ),
-                ],
+                    if (panelBeside)
+                      SizedBox(
+                        width: (bodyConstraints.maxWidth * 0.34).clamp(
+                          300.0,
+                          460.0,
+                        ),
+                        child: WhyPanel(
+                          color: cs.surfaceContainerLow,
+                          horizontalPadding: EdgeInsets.only(
+                            left: 28,
+                            right: horizontalInset,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
             ResizableKeyboardArea(
               config: config,
               maxKeyboardHeight: maxKeyboardHeightForLayout(
-                availableHeight: bodyConstraints.maxHeight,
+                availableHeight: keyboardRoom,
                 isLandscape: config.isLandscape,
                 // Tonality bar + 1px felt line, plus the buttons and notes
                 // above.
@@ -552,14 +619,16 @@ class _HomeStacked extends ConsumerWidget {
               impliedNotes: impliedNotes,
               overlay: _LookupOverlay(active: lookupActive),
               hasTonalityBar: true,
-              topBar: TonalityBar(
-                height: _tonalityBarHeight,
-                horizontalInset: horizontalInset,
-                textScaleMultiplier: config.tonalityBarTextScale,
-                showAllDegrees: config.isRoomy,
-                onScaleDegreesTap: () =>
-                    Navigator.of(context)
-                        .push(ExplorePage.route(tab: ExploreTab.scale)),
+              topBar: FullScreenCollapse(
+                child: TonalityBar(
+                  height: _tonalityBarHeight,
+                  horizontalInset: horizontalInset,
+                  textScaleMultiplier: config.tonalityBarTextScale,
+                  showAllDegrees: config.isRoomy,
+                  onScaleDegreesTap: () =>
+                      Navigator.of(context)
+                          .push(ExplorePage.route(tab: ExploreTab.scale)),
+                ),
               ),
             ),
           ],

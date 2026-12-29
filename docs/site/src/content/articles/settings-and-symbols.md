@@ -82,6 +82,20 @@ Tap the connection button to open MIDI Settings. While a keyboard is connected,
 WhatChord keeps your device awake. After two minutes without playing or touching
 the screen, the app turns black. Play a note or tap the screen to bring it back.
 
+### Full Screen
+
+Full screen shows only the chord and the keyboard, with the chord as large as it
+fits. It suits a phone on a music stand or a class watching a shared screen. The
+key and scale degree move to the top corner.
+
+To open it, tap the arrows in the corner of the main screen before you play, or
+spread two fingers above the keyboard at any time. Tap to show the bar with
+**Exit full screen**, or pinch to go straight back.
+
+Drag the handle above the keyboard to change its height, and the chord resizes
+to fit. With no playing or touching, the screen goes black after ten minutes
+instead of two, and any note or tap wakes it.
+
 ## On-Screen Keyboard
 
 <figure class="app-figure">

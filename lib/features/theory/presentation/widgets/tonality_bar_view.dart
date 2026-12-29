@@ -7,6 +7,8 @@ import 'package:whatchord/whatchord.dart';
 
 import '../../state/providers/analysis_context_provider.dart';
 import '../../state/providers/theory_preferences_notifier.dart';
+import '../services/key_label.dart';
+import 'auto_key_mark.dart';
 import 'scale_degrees.dart';
 import 'tonality_picker_sheet.dart';
 
@@ -67,17 +69,12 @@ class TonalityBarView extends ConsumerWidget {
         PlayingContext.ensemble;
 
     final displayTonality = autoKey ? autoKeyTonality : tonality;
-    final keySemanticLabel = autoKey
-        ? (displayTonality == null
-              ? 'Detected key: not enough evidence yet'
-              : 'Detected key: '
-                    '${tonalitySemanticLabel(displayTonality, noteNameSystem: noteNameSystem)}'
-                    '${autoKeyUncertain ? ', uncertain' : ''}')
-        : 'Key: ${tonalitySemanticLabel(tonality, noteNameSystem: noteNameSystem)}';
-    final keyLabel = displayTonality == null
-        ? 'No key yet'
-        : '${tonalityDisplayLabel(displayTonality, noteNameSystem: noteNameSystem)}'
-              '${autoKey && autoKeyUncertain ? '?' : ''}';
+    final key = keyLabel(
+      displayTonality,
+      auto: autoKey,
+      uncertain: autoKeyUncertain,
+      noteNameSystem: noteNameSystem,
+    );
 
     final fontSize = 16.0 * textScaleMultiplier.clamp(1.0, 1.3);
     final style = Theme.of(context).textTheme.labelLarge!.copyWith(
@@ -101,7 +98,7 @@ class TonalityBarView extends ConsumerWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final keyWidth =
-                  _textWidth(context, TextSpan(text: keyLabel), style, scaler) +
+                  _textWidth(context, TextSpan(text: key.text), style, scaler) +
                   (autoKey ? _autoMarkWidth : 0) +
                   _buttonPadding * 2;
               final room =
@@ -116,8 +113,8 @@ class TonalityBarView extends ConsumerWidget {
                       children: [
                         Flexible(
                           child: _KeyButton(
-                            label: keyLabel,
-                            semanticLabel: keySemanticLabel,
+                            label: key.text,
+                            semanticLabel: key.spoken,
                             style: style,
                             textScaler: scaler,
                             auto: autoKey,
@@ -236,7 +233,7 @@ class _KeyButton extends StatelessWidget {
                       width: _autoMarkWidth,
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: _AutoMark(),
+                        child: AutoKeyMark(),
                       ),
                     ),
                   Flexible(
@@ -261,39 +258,6 @@ class _KeyButton extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AutoMark extends StatelessWidget {
-  const _AutoMark();
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onSurface;
-    return Container(
-      width: 20,
-      height: 20,
-      alignment: Alignment.center,
-      // Centers the capital itself, which sits low in its line.
-      padding: const EdgeInsets.only(bottom: 2),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: color, width: 1.5),
-      ),
-      child: Text(
-        'A',
-        textScaler: TextScaler.noScaling,
-        // The inherited symbol font would set the line's height and push the
-        // letter down.
-        style: TextStyle(
-          fontFamily: 'Inter',
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          height: 1,
         ),
       ),
     );
