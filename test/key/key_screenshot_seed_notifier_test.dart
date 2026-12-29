@@ -81,13 +81,24 @@ void main() {
     expect(container.read(selectedTonalityProvider), tonalityBefore);
   });
 
-  test('the seed poses as a live MIDI connection', () async {
-    final container = await makeContainer();
-    container.read(keyScreenshotSeedProvider.notifier).toggle();
+  test('ending clears the seed once and does nothing without one', () async {
+    final container = await makeContainer({
+      'theory.selectedTonality': 'D|major',
+    });
+    final notifier = container.read(keyScreenshotSeedProvider.notifier)
+      ..toggle();
+    await pumpEventQueue();
+    expect(container.read(selectedTonalityProvider).tonicPitchClass, 7);
 
-    final status = container.read(midiConnectionStatusProvider);
-    expect(status.phase, MidiConnectionPhase.connected);
-    expect(status.deviceName, 'Demo MIDI');
+    notifier.end();
+    await pumpEventQueue();
+    expect(container.read(keyScreenshotSeedProvider), isFalse);
+    expect(container.read(selectedTonalityProvider).tonicPitchClass, 2);
+    expect(container.read(keyModeProvider), KeyMode.manual);
+
+    await container.read(keyModeProvider.notifier).setMode(KeyMode.auto);
+    notifier.end();
+    expect(container.read(keyModeProvider), KeyMode.auto);
   });
 
   test('a pre-seed auto mode survives the round trip', () async {

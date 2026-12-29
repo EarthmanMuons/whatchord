@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:whatchord_app/features/demo/demo.dart';
-import 'package:whatchord_app/features/key/key.dart';
 
 import '../models/bluetooth_unavailability.dart';
 import '../models/midi_connection.dart';
@@ -13,12 +12,7 @@ import 'midi_connection_notifier.dart';
 
 /// Provides UI-friendly presentation of MIDI connection information.
 final midiConnectionStatusProvider = Provider<MidiConnectionStatus>((ref) {
-  final demoEnabled = ref.watch(demoModeProvider);
-  // The key page screenshot seed poses as live play, so it shows the same
-  // demo connection.
-  final showDemoConnection =
-      ref.watch(keyScreenshotSeedProvider) || demoEnabled;
-  if (showDemoConnection) {
+  if (ref.watch(demoModeProvider)) {
     return const MidiConnectionStatus(
       phase: MidiConnectionPhase.connected,
       title: 'Connected',
