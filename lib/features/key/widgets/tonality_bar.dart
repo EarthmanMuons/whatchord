@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:whatchord_app/features/demo/demo.dart';
 import 'package:whatchord_app/features/settings/settings.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
@@ -37,10 +36,10 @@ class TonalityBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // The demo sets its own key and is not listened to.
+    // A previewed key is not the one being detected.
     final autoKey =
         ref.watch(keyModeProvider) == KeyMode.auto &&
-        !ref.watch(demoModeProvider);
+        !ref.watch(tonalityPreviewingProvider);
     // Watching here is what activates live key detection; the inferred state
     // stays warm for the Key page's auto view even in manual mode.
     final inferred = ref.watch(inferredKeyProvider);

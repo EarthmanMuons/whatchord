@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:whatchord_app/core/core.dart';
+import 'package:whatchord_app/features/history/history.dart';
 import 'package:whatchord_app/features/home/widgets/why_panel.dart';
 import 'package:whatchord_app/features/key/key.dart';
 import 'package:whatchord_app/features/midi/models/midi_device.dart';
@@ -155,6 +156,39 @@ class Stage {
   Future<void> connect() async {
     unawaited(connectInstrument(container, _midi, device: _piano));
     await settle();
+    _hearCMajor();
+    await settle();
+  }
+
+  /// Gives automatic key detection something to go on.
+  void _hearCMajor() {
+    // Detection only runs while something watches it, and the app is not up yet.
+    container
+      ..listen(keyModeProvider, (_, _) {})
+      ..listen(inferredKeyProvider, (_, _) {});
+    final history = container.read(chordHistoryProvider.notifier);
+    final start = container.read(historyClockProvider)();
+    for (final (index, notes) in const [
+      [48, 60, 64, 67],
+      [53, 60, 65, 69],
+      [55, 59, 62, 65],
+      [48, 60, 64, 67],
+      [50, 60, 65, 69],
+      [55, 59, 62, 65],
+      [48, 60, 64, 67],
+    ].indexed) {
+      history.record(
+        KeyScreenshotSeedNotifier.chordEvent(
+          container.read(chordAnalyzerProvider),
+          notes,
+          start.add(Duration(milliseconds: index + 1)),
+          const Duration(seconds: 1),
+        ),
+      );
+    }
+    if (container.read(inferredKeyProvider).claim == null) {
+      throw StateError('The staged chords did not settle on a key.');
+    }
   }
 
   Future<void> settle() => wait(const Duration(milliseconds: 1600));

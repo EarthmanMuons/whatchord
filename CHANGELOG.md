@@ -20,6 +20,10 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 ### Changed
 
+- Automatic key detection is now on by default. The key bar says "No key yet"
+  until WhatChord has heard enough chords from your keyboard. If you have
+  already chosen a key, it stays as you left it. To turn detection off, tap the
+  key and switch to Manual.
 - The main page has a new look. The chord takes the place of the card in large
   condensed lettering with its full name below. It holds its position as you
   play, and long names shrink before moving to a second line.
@@ -64,7 +68,10 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   pages you open from the main one. A detected key is lettered like a chord.
 - While Auto has no key, chords are named as they would be in C major, the scale
   explorer opens on C major, and the key bar hides its scale degrees. Switching
-  back to Manual restores the key you last had.
+  back to Manual restores the key you last had. With no keyboard connected, the
+  Key Signature page explains how to get a key.
+- Opening a shared chord shows it in the key it was shared in, then returns to
+  your own key when you close it. It used to replace your key.
 
 ### Fixed
 

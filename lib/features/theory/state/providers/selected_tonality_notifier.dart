@@ -10,60 +10,78 @@ final selectedTonalityProvider =
       SelectedTonalityNotifier.new,
     );
 
+/// Whether the demo, the guide, or a shared chord is showing a key of its own.
+final tonalityPreviewingProvider =
+    NotifierProvider<TonalityPreviewingNotifier, bool>(
+      TonalityPreviewingNotifier.new,
+    );
+
+class TonalityPreviewingNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    ref.watch(settingsStoreProvider);
+    return false;
+  }
+
+  void _set(bool value) => state = value;
+}
+
 class SelectedTonalityNotifier extends Notifier<Tonality> {
   static const _defaultTonality = Tonality(Tonic.c, TonalityMode.major);
 
-  bool _previewing = false;
   bool _forgotten = false;
 
   @override
   Tonality build() {
     ref.watch(settingsStoreProvider);
-    _previewing = false;
     _forgotten = false;
     return _readSaved();
   }
 
-  Tonality _readSaved() {
+  Tonality _readSaved() => saved() ?? _defaultTonality;
+
+  /// The key last chosen or detected, if any.
+  Tonality? saved() {
     final store = ref.read(settingsStoreProvider);
     final stored = store.getString(TheoryPreferencesKeys.selectedTonality);
-    if (stored == null) return _defaultTonality;
-
-    return _deserializeTonality(stored) ?? _defaultTonality;
+    return stored == null ? null : _deserializeTonality(stored);
   }
 
   /// Shows [tonality] without saving it, until [endPreview].
   void preview(Tonality tonality) {
-    _previewing = true;
+    _setPreviewing(true);
     state = tonality;
   }
 
   void endPreview() {
     state = _forgotten ? _defaultTonality : _readSaved();
-    _previewing = false;
+    _setPreviewing(false);
   }
 
   /// Falls back to C major while no key is known, keeping the saved one for
   /// [recall].
   void forget() {
     _forgotten = true;
-    if (!_previewing) state = _defaultTonality;
+    if (!isPreviewing()) state = _defaultTonality;
   }
 
   void recall() {
     if (!_forgotten) return;
     _forgotten = false;
-    if (!_previewing) state = _readSaved();
+    if (!isPreviewing()) state = _readSaved();
   }
 
   /// Whether the current tonality only stands in for a missing key.
   bool isForgotten() => _forgotten;
 
   /// Whether the current tonality is a [preview] nobody chose.
-  bool isPreviewing() => _previewing;
+  bool isPreviewing() => ref.read(tonalityPreviewingProvider);
+
+  void _setPreviewing(bool value) =>
+      ref.read(tonalityPreviewingProvider.notifier)._set(value);
 
   Future<void> setTonality(Tonality tonality) async {
-    _previewing = false;
+    _setPreviewing(false);
     _forgotten = false;
     state = tonality;
     final store = ref.read(settingsStoreProvider);

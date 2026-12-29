@@ -138,10 +138,11 @@ void main() {
 
   test('naming tonality follows the claim only in auto key mode', () async {
     final container = await setUpContainer();
+    await container.read(keyModeProvider.notifier).setMode(KeyMode.manual);
     record(container, _gCadence());
     await flushMicrotasks();
 
-    // Manual mode (the default): live naming stays with the user's key.
+    // Manual mode: live naming stays with the user's key.
     expect(container.read(ensembleNamingTonalityProvider), isNull);
 
     await container.read(keyModeProvider.notifier).setMode(KeyMode.auto);

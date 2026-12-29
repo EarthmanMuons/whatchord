@@ -64,6 +64,7 @@ void main() {
 
   test('toggling off clears evidence and restores mode and tonality', () async {
     final container = await makeContainer();
+    await container.read(keyModeProvider.notifier).setMode(KeyMode.manual);
     final tonalityBefore = container.read(selectedTonalityProvider);
     final notifier = container.read(keyScreenshotSeedProvider.notifier);
 

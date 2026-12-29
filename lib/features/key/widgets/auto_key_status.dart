@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:whatkey/whatkey.dart';
 
 import 'package:whatchord_app/core/core.dart';
+import 'package:whatchord_app/features/midi/midi.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import '../models/inferred_key_state.dart';
@@ -27,14 +28,23 @@ class AutoKeyStatus extends ConsumerWidget {
     final InlineSpan headline;
     final String detail;
     if (displayKey == null) {
+      // Only live playing is listened to, not notes entered by hand.
+      final connected = ref.watch(
+        midiConnectionStatusProvider.select(
+          (status) => status.phase == MidiConnectionPhase.connected,
+        ),
+      );
       headline = TextSpan(
-        text: 'Listening…',
+        text: connected ? 'Listening…' : 'No key yet',
         style: theme.textTheme.headlineMedium?.copyWith(
           fontWeight: FontWeight.w600,
           color: cs.onSurfaceVariant,
         ),
       );
-      detail = state.freshness == InferredKeyFreshness.none
+      detail = !connected
+          ? 'Connect a keyboard to detect the key as you play, or choose one '
+                'in Manual.'
+          : state.freshness == InferredKeyFreshness.none
           ? 'Play a few chords to detect the key.'
           : 'Not enough evidence yet. Keep playing.';
     } else {
