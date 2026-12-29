@@ -69,16 +69,10 @@ class ScaleChordList extends StatelessWidget {
     );
   }
 
-  String _notes(ScaleHarmony harmony, ScaleDegreeHarmony degree) {
-    final names = harmony.toneNames;
-    return [
-      for (final step in [0, 2, 4, if (showSevenths) 6])
-        noteDisplayLabel(
-          names[(degree.ordinal - 1 + step) % names.length],
-          noteNameSystem: noteNameSystem,
-        ),
-    ].join(' ');
-  }
+  String _notes(ScaleHarmony harmony, ScaleDegreeHarmony degree) => [
+    for (final name in harmony.chordToneNames(degree, seventh: showSevenths))
+      noteDisplayLabel(name, noteNameSystem: noteNameSystem),
+  ].join(' ');
 }
 
 class _ColumnHeaders extends StatelessWidget {

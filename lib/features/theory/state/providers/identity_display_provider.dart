@@ -5,6 +5,7 @@ import 'package:whatchord/whatchord.dart';
 
 import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/input/input.dart';
+import 'package:whatchord_app/features/lookup/lookup.dart';
 
 import '../../presentation/models/identity_display.dart';
 import '../../presentation/services/analysis_details_formatter.dart';
@@ -127,8 +128,12 @@ final identityDisplayProvider = Provider<IdentityDisplay?>((ref) {
         final extensionLabels = extensions
             .map((e) => toGlyphAccidentals(e.shortLabel))
             .toList();
+        // The notes behind the chord on screen, not those left as it is let go.
+        final shownNotes = ref.watch(lookupActiveProvider)
+            ? null
+            : ref.watch(displayedChordProvider)?.voicing.midiNotes;
         final debugText = analysisDetailsForChord(
-          midis: midis,
+          midis: shownNotes ?? midis,
           keyName: keyName,
           chosenSymbol: chordSymbolTextLabel(
             presentation.symbol,

@@ -18,6 +18,8 @@ class ScaleList extends StatefulWidget {
 }
 
 class _ScaleListState extends State<ScaleList> {
+  static const _revealed = 'revealedScale';
+
   final _selectedKey = GlobalKey();
 
   @override
@@ -26,9 +28,24 @@ class _ScaleListState extends State<ScaleList> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final row = _selectedKey.currentContext;
       if (!mounted || row == null) return;
+      // Once per scale, so that coming back keeps the place in the list.
+      final last = PageStorage.of(context)
+          .readState(context, identifier: _revealed);
+      if (last == widget.selected) return;
+      _remember();
       unawaited(Scrollable.ensureVisible(row, alignment: 0.5));
     });
   }
+
+  @override
+  void didUpdateWidget(ScaleList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selected != oldWidget.selected) _remember();
+  }
+
+  void _remember() =>
+      PageStorage.of(context)
+          .writeState(context, widget.selected, identifier: _revealed);
 
   @override
   Widget build(BuildContext context) {

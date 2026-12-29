@@ -133,10 +133,12 @@ class TonalityBarView extends ConsumerWidget {
                       keyKnown: displayTonality == tonality,
                       analysis: scaleDegreeAnalysis,
                       mode: tonality.mode,
-                      keyName: tonalitySemanticLabel(
-                        tonality,
-                        noteNameSystem: noteNameSystem,
-                      ),
+                      keyName: displayTonality == null
+                          ? null
+                          : tonalitySemanticLabel(
+                              displayTonality,
+                              noteNameSystem: noteNameSystem,
+                            ),
                       showAllDegrees: showAllDegrees,
                       availableWidth: room,
                       style: style,
@@ -283,7 +285,9 @@ class _ScaleButton extends StatelessWidget {
   final bool keyKnown;
   final ScaleDegreeAnalysis? analysis;
   final TonalityMode mode;
-  final String keyName;
+
+  /// The key named beside this button, if there is one.
+  final String? keyName;
   final bool showAllDegrees;
   final double availableWidth;
   final TextStyle style;
@@ -330,7 +334,7 @@ class _ScaleButton extends StatelessWidget {
                   ? ScaleDegrees(
                       current: analysis,
                       mode: mode,
-                      tonalityDisplayName: keyName,
+                      tonalityDisplayName: keyName ?? '',
                       maxHeight: _buttonHeight,
                       textScaleMultiplier: textScaleMultiplier,
                     )
@@ -355,9 +359,14 @@ class _ScaleButton extends StatelessWidget {
     return Semantics(
       container: true,
       label: 'Scale degree',
-      value: keyKnown
-          ? scaleDegreeSemanticsValue(analysis, keyName: keyName)
-          : 'No key yet',
+      value: switch (keyName) {
+        null => 'No key yet',
+        final name when keyKnown => scaleDegreeSemanticsValue(
+          analysis,
+          keyName: name,
+        ),
+        final name => name,
+      },
       button: onTap != null,
       hint: onTap == null ? null : 'Open scale explorer',
       onTap: onTap,

@@ -135,6 +135,16 @@ class ScaleHarmony {
 
   /// Shorthand for `tones.toneNames`.
   List<String> get toneNames => tones.toneNames;
+
+  /// The spelled tones of the chord on [degree], stacked in thirds from its
+  /// root.
+  List<String> chordToneNames(
+    ScaleDegreeHarmony degree, {
+    required bool seventh,
+  }) => [
+    for (var step = 0; step <= (seventh ? 6 : 4); step += 2)
+      toneNames[(degree.ordinal - 1 + step) % toneNames.length],
+  ];
 }
 
 /// Harmonizes a [Scale] by stacking thirds within the scale for each degree.

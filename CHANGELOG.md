@@ -90,6 +90,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   the piano's resize handle.
 - A chord shared from Ensemble mode opens in the key it was named in, even after
   WhatChord has detected another one.
+- Explore opens the chord on screen even if you tap it while letting go of the
+  keys.
 
 ## [2026.12.27] - 2026-12-27
 

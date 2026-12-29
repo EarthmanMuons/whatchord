@@ -24,8 +24,7 @@ enum ExploreHeaderLayout {
 /// What is being explored: its symbol, its name in words, and its notes.
 ///
 /// The height never depends on the chord, so sliding through options leaves
-/// everything in place. Tapping the symbol plays it and holding it copies it,
-/// as the buttons do.
+/// everything in place. Tapping the symbol plays it and holding it copies it.
 class ExploreHeader extends StatefulWidget {
   const ExploreHeader({
     super.key,
@@ -39,6 +38,7 @@ class ExploreHeader extends StatefulWidget {
     required this.copyChoices,
     required this.playLabel,
     required this.onPlay,
+    this.onSymbolTap,
   });
 
   final AppLayoutConfig config;
@@ -51,6 +51,9 @@ class ExploreHeader extends StatefulWidget {
   final List<CopyChoice> copyChoices;
   final String playLabel;
   final VoidCallback onPlay;
+
+  /// What tapping the symbol does, where that is not to press Play.
+  final VoidCallback? onSymbolTap;
 
   static const _symbolBoxScale = 1.04;
 
@@ -133,11 +136,14 @@ class _ExploreHeaderState extends State<ExploreHeader> {
       container: true,
       header: true,
       label: widget.semanticLabel,
+      // Elsewhere the Play button already does this.
+      hint: widget.onSymbolTap == null ? null : 'Plays the whole scale',
+      onTap: widget.onSymbolTap,
       excludeSemantics: true,
       child: SizedBox(
         height: symbolSize * ExploreHeader._symbolBoxScale,
         child: GestureDetector(
-          onTap: _pressPlay,
+          onTap: widget.onSymbolTap ?? _pressPlay,
           onLongPress: () {
             unawaited(Feedback.forLongPress(context));
             _copy();

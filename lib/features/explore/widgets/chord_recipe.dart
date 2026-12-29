@@ -21,6 +21,8 @@ class ChordRecipe extends StatefulWidget {
     required this.example,
     required this.noteNameSystem,
     required this.expanded,
+    required this.open,
+    required this.onOpen,
     required this.onChanged,
     required this.slide,
   });
@@ -29,6 +31,11 @@ class ChordRecipe extends StatefulWidget {
   final ChordExample example;
   final NoteNameSystem noteNameSystem;
   final bool expanded;
+
+  /// The part that shows its options on phones. The page keeps it, so leaving
+  /// the tab does not lose the place.
+  final RecipePart? open;
+  final ValueChanged<RecipePart?> onOpen;
 
   /// Receives a function from the chord a slide began on to the new chord.
   final ValueChanged<ChordConstruction Function(ChordConstruction from)>
@@ -40,9 +47,11 @@ class ChordRecipe extends StatefulWidget {
 }
 
 class _ChordRecipeState extends State<ChordRecipe> {
+  static const _revealed = 'revealedPart';
+
   final _listKey = GlobalKey();
   final _openKey = GlobalKey();
-  RecipePart? _open = RecipePart.quality;
+  RecipePart? get _open => widget.open;
 
   /// Keeps the list from shortening mid-slide, which could scroll the options
   /// out from under the finger.
@@ -58,23 +67,27 @@ class _ChordRecipeState extends State<ChordRecipe> {
   );
 
   void _toggle(RecipePart part) {
-    setState(() {
-      _open = _open == part ? null : part;
-      _heldHeight = 0;
-    });
-    if (_open != null) _revealOpenPart();
+    final opens = part != _open;
+    setState(() => _heldHeight = 0);
+    widget.onOpen(opens ? part : null);
+    if (opens) _revealOpenPart();
   }
 
   @override
   void initState() {
     super.initState();
-    if (!widget.expanded) _revealOpenPart();
+    if (!widget.expanded) _revealOpenPart(onlyIfNew: true);
   }
 
-  void _revealOpenPart() {
+  /// With [onlyIfNew], coming back to a part keeps the place on the page.
+  void _revealOpenPart({bool onlyIfNew = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final opened = _openKey.currentContext;
       if (!mounted || opened == null) return;
+      final storage = PageStorage.of(context);
+      final last = storage.readState(context, identifier: _revealed);
+      storage.writeState(context, _open, identifier: _revealed);
+      if (onlyIfNew && last == _open) return;
       unawaited(
         Scrollable.ensureVisible(
           opened,
