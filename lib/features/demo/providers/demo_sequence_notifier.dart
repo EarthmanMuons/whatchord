@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 
+import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import 'demo_mode_variant_notifier.dart';
@@ -36,10 +36,10 @@ class DemoSequenceState {
 class DemoStep {
   final Set<int>? notes;
   final bool? pedalDown;
-  final ThemeMode? themeMode;
+  final AppLook? look;
   final Tonality? tonality;
 
-  const DemoStep({this.notes, this.pedalDown, this.themeMode, this.tonality});
+  const DemoStep({this.notes, this.pedalDown, this.look, this.tonality});
 }
 
 class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
@@ -47,19 +47,19 @@ class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
     // Dm7 -- ii chord, root position
     const DemoStep(
       notes: {62, 65, 69, 72},
-      themeMode: ThemeMode.dark,
+      look: AppLook.dark,
       tonality: Tonality(Tonic.c, TonalityMode.major),
     ),
     // G7/B -- V chord, first inversion
     const DemoStep(
       notes: {59, 62, 65, 67},
-      themeMode: ThemeMode.dark,
+      look: AppLook.dark,
       tonality: Tonality(Tonic.c, TonalityMode.major),
     ),
     // Cmaj7 -- I chord, root position
     const DemoStep(
       notes: {60, 64, 67, 71},
-      themeMode: ThemeMode.dark,
+      look: AppLook.dark,
       tonality: Tonality(Tonic.c, TonalityMode.major),
     ),
   ];
@@ -68,7 +68,7 @@ class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
     // 1) SCREENSHOT: portrait, light mode, Key: C major -> Dm7, home
     const DemoStep(
       notes: {62, 65, 69, 72},
-      themeMode: ThemeMode.light,
+      look: AppLook.light,
       tonality: Tonality(Tonic.c, TonalityMode.major),
     ),
 
@@ -76,14 +76,14 @@ class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
     // Also home screen for website real_time.webp
     const DemoStep(
       notes: {59, 62, 65, 67},
-      themeMode: ThemeMode.dark,
+      look: AppLook.dark,
       tonality: Tonality(Tonic.c, TonalityMode.major),
     ),
 
     // 3) SCREENSHOT: portrait, light mode, Key: C major -> C major, Explore, Scale tab
     const DemoStep(
       notes: {60, 64, 67},
-      themeMode: ThemeMode.light,
+      look: AppLook.light,
       tonality: Tonality(Tonic.c, TonalityMode.major),
     ),
 
@@ -92,7 +92,7 @@ class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
     const DemoStep(
       notes: {59, 62, 65, 69},
       pedalDown: true,
-      themeMode: ThemeMode.dark,
+      look: AppLook.dark,
       tonality: Tonality(Tonic.c, TonalityMode.major),
     ),
 
@@ -102,7 +102,7 @@ class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
     // 6) SCREENSHOT: landscape, light mode, Key: C major -> G7b9, home
     const DemoStep(
       notes: {55, 59, 62, 65, 68},
-      themeMode: ThemeMode.light,
+      look: AppLook.light,
       tonality: Tonality(Tonic.c, TonalityMode.major),
     ),
 
@@ -110,7 +110,7 @@ class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
     // For website explore_modes.mp4 (chord/scale mode switch)
     const DemoStep(
       notes: {57, 60, 64, 67},
-      themeMode: ThemeMode.light,
+      look: AppLook.light,
       tonality: Tonality(Tonic.a, TonalityMode.minor),
     ),
 
@@ -119,7 +119,7 @@ class DemoSequenceNotifier extends Notifier<DemoSequenceState> {
     const DemoStep(
       notes: {59, 62, 65, 69},
       pedalDown: true,
-      themeMode: ThemeMode.light,
+      look: AppLook.light,
       tonality: Tonality(Tonic.c, TonalityMode.major),
     ),
   ];

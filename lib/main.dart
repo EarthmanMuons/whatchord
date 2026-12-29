@@ -48,7 +48,7 @@ class MyApp extends ConsumerWidget {
     ref.watch(appPolychordLifecycleProvider);
     ref.watch(appDeepLinkProvider);
 
-    final themeMode = ref.watch(appThemeModeProvider);
+    final look = ref.watch(appLookProvider);
     final palette = ref.watch(appPaletteProvider);
 
     return MaterialApp(
@@ -56,9 +56,12 @@ class MyApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       navigatorKey: ref.watch(appNavigatorKeyProvider),
 
-      themeMode: themeMode,
-      theme: buildAppTheme(palette: palette, brightness: Brightness.light),
-      darkTheme: buildAppTheme(palette: palette, brightness: Brightness.dark),
+      themeMode: look.themeMode,
+      theme: buildAppTheme(palette: palette, look: AppLook.light),
+      darkTheme: buildAppTheme(
+        palette: palette,
+        look: look == AppLook.colorful ? look : AppLook.dark,
+      ),
 
       builder: (context, child) {
         return MotionScope(

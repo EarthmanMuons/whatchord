@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/look_colors.dart';
 import 'modal_panel_header.dart';
 import 'modal_sheet_sizing.dart';
 
@@ -9,9 +10,7 @@ Future<T?> showAdaptiveSelectionSheet<T>({
   required WidgetBuilder builder,
   required String title,
 }) {
-  final panelColor = Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFF151515)
-      : const Color(0xFFF4F4F4);
+  final panelColor = LookColors.of(context).panel;
 
   final shortestSide = MediaQuery.sizeOf(context).shortestSide;
   final isCompact = shortestSide < 600;

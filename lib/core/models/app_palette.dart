@@ -22,4 +22,15 @@ extension AppPaletteProperties on AppPalette {
     AppPalette.purple => const Color(0xFF6750A4),
     AppPalette.neutral => const Color(0xFF6B6B6B),
   };
+
+  /// The page color of the colorful look, dark enough for white lettering.
+  Color get pageColor => switch (this) {
+    AppPalette.blue => const Color(0xFF1D4F91),
+    AppPalette.teal => const Color(0xFF0B5A58),
+    AppPalette.green => const Color(0xFF2C5A1C),
+    AppPalette.orange => const Color(0xFF863A0E),
+    AppPalette.pink => const Color(0xFF8E1547),
+    AppPalette.purple => const Color(0xFF50399A),
+    AppPalette.neutral => const Color(0xFF434549),
+  };
 }

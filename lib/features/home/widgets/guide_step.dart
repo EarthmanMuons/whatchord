@@ -57,7 +57,7 @@ class GuideStep extends StatelessWidget {
   }
 }
 
-/// Underlines [child] in red as if by hand, drawing the stroke once.
+/// Underlines [child] as if by hand, drawing the stroke once.
 class _Underlined extends StatelessWidget {
   const _Underlined({required this.child});
 
@@ -65,12 +65,7 @@ class _Underlined extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = Color.lerp(
-      theme.colorScheme.error,
-      const Color(0xFFE53935),
-      theme.brightness == Brightness.dark ? 0.82 : 0.2,
-    )!;
+    final color = LookColors.of(context).underline;
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:whatchord_app/core/core.dart';
@@ -46,7 +45,7 @@ Map<String, Object?> _settingsIn(ProviderContainer container) {
   final piano = container.read(pianoViewSettingsProvider);
   final midi = container.read(midiPreferencesProvider);
   return {
-    'theme': container.read(appThemeModeProvider),
+    'theme': container.read(appLookProvider),
     'palette': container.read(appPaletteProvider),
     'notation': container.read(chordNotationStyleProvider),
     'noteNames': container.read(noteNameSystemProvider),
@@ -94,7 +93,7 @@ void main() {
     final (container, _) = await containerWith(_saved);
 
     expect(_settingsIn(container), {
-      'theme': ThemeMode.dark,
+      'theme': AppLook.dark,
       'palette': AppPalette.teal,
       'notation': ChordNotationStyle.symbolic,
       'noteNames': NoteNameSystem.fixedDo,
@@ -119,7 +118,7 @@ void main() {
   test('the names choices are saved under do not change', () {
     List<String> names(List<Enum> values) => [for (final v in values) v.name];
 
-    expect(names(ThemeMode.values), ['system', 'light', 'dark']);
+    expect(names(AppLook.values), ['system', 'light', 'dark', 'colorful']);
     expect(names(AppPalette.values), [
       'blue',
       'teal',

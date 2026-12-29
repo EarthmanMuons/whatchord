@@ -26,9 +26,11 @@ class SectionHeader extends StatelessWidget {
             ),
             const SizedBox(width: 10),
           ],
-          Semantics(
-            header: true,
-            child: Text(title.toUpperCase(), style: style),
+          Flexible(
+            child: Semantics(
+              header: true,
+              child: Text(title.toUpperCase(), style: style),
+            ),
           ),
         ],
       ),

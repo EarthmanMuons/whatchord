@@ -2,15 +2,17 @@ export 'audio/soundfont_assets.dart';
 
 export 'models/app_activity_state.dart';
 export 'models/app_colors.dart';
+export 'models/app_look.dart';
 export 'models/app_palette.dart';
 export 'models/chord_colors.dart';
+export 'models/look_colors.dart';
 export 'models/selection_colors.dart';
 
 export 'providers/app_activity_notifier.dart';
 export 'providers/app_navigator_key_provider.dart';
+export 'providers/app_look_notifier.dart';
 export 'providers/app_palette_notifier.dart';
 export 'providers/app_resume_wakeup_provider.dart';
-export 'providers/app_theme_mode_notifier.dart';
 export 'providers/app_version_provider.dart';
 export 'providers/settings_store_provider.dart';
 export 'providers/shared_preferences_provider.dart';
