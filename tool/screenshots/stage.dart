@@ -38,7 +38,10 @@ class Scene {
 
 final scenes = <String, Scene>{
   // The stores, in the order they appear there.
-  '1-home': Scene((s) => s.play([62, 65, 69, 72])),
+  '1-home': Scene((s) async {
+    await s.play([62, 65, 69, 72]);
+    await s.holdPedal();
+  }),
   '2-key': Scene(_key),
   '3-explore-chord': Scene((s) async {
     await s.play([59, 62, 65, 67]);
@@ -61,7 +64,11 @@ final scenes = <String, Scene>{
   'explore_modes': Scene(exploreMinorSeventh),
   for (final look in [AppLook.light, AppLook.dark])
     'theme-${look.name}': Scene(
-      (s) => s.play([59, 62, 65, 69]),
+      (s) async {
+        await s.play([59, 62, 65, 69]);
+        // One of the pair shows the pedal in use.
+        if (look == AppLook.dark) await s.holdPedal();
+      },
       look: look,
       landscape: true,
     ),
@@ -206,6 +213,19 @@ class Stage {
   void press(List<int> notes) => _send(MidiMessageType.noteOn, notes);
 
   void release(List<int> notes) => _send(MidiMessageType.noteOff, notes);
+
+  /// Holds the piano's sustain pedal down.
+  Future<void> holdPedal() async {
+    _midi.emitMessage(
+      const MidiMessage(
+        type: MidiMessageType.controlChange,
+        channel: 0,
+        ccNumber: 64,
+        ccValue: 127,
+      ),
+    );
+    await settle();
+  }
 
   Future<void> enterNotes(List<String> names) async {
     await tap(byTooltip('Enter notes'));
