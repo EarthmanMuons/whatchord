@@ -98,7 +98,7 @@ Here's WhatChord in action:
 <p>
   <img
     src="docs/site/public/images/theme_modes.webp"
-    alt="WhatChord identifying a C13#11 chord from the notes C, E, Bb, D, F#, and A, shown in light and dark themes."
+    alt="WhatChord identifying a Bm7(b5) chord from the notes B, D, F, and A, shown in light and dark themes."
     style="width: 800px"
   >
 </p>
