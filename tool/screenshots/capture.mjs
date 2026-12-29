@@ -336,6 +336,8 @@ async function android() {
         );
         writeFileSync(file, png);
       });
+      // Its icons would stay behind at the next size, beside the new ones.
+      await demo("exit");
     }
   } finally {
     await cleanUp();
@@ -343,12 +345,14 @@ async function android() {
   }
 }
 
+function demo(command, ...extras) {
+  return adb(
+    ...["shell", "am", "broadcast", "-a", "com.android.systemui.demo"],
+    ...["-e", "command", command, ...extras],
+  );
+}
+
 async function demoStatusBar() {
-  const demo = (command, ...extras) =>
-    adb(
-      ...["shell", "am", "broadcast", "-a", "com.android.systemui.demo"],
-      ...["-e", "command", command, ...extras],
-    );
   await demo("enter");
   await demo("clock", "-e", "hhmm", "0941");
   await demo("battery", "-e", "level", "100", "-e", "plugged", "false");
