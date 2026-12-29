@@ -102,6 +102,8 @@ if (chosen.includes("--list")) {
   console.log(list);
   process.exit();
 }
+// Both halves of the theme picture have to match.
+if (words.some((word) => /^theme-/.test(word))) words.push("theme");
 const unknown = words.filter(
   (word) =>
     !Object.values(allScenes)
@@ -293,6 +295,9 @@ async function android() {
     .split("\n")
     .at(-1);
   if (!avd) throw new Error("Create an Android emulator first.");
+  // Everything below would otherwise change an emulator someone else started.
+  if ((await run(`${sdk}/platform-tools/adb`, ["devices"])).includes(adbSerial))
+    throw new Error(`${adbSerial} is already running. Close it first.`);
   // Read-only, so nothing done here is saved to the emulator.
   const emulator = spawn(
     `${sdk}/emulator/emulator`,
@@ -302,13 +307,17 @@ async function android() {
     ],
     { stdio: "ignore" },
   );
+  let quit = false;
+  emulator.once("exit", () => (quit = true));
   cleanUp = async () => void emulator.kill();
   try {
-    await adb("wait-for-device");
-    await until(
-      async () =>
-        (await adb("shell", "getprop", "sys.boot_completed")).trim() === "1",
-    );
+    await until(async () => {
+      if (quit) return true;
+      return (
+        (await adb("shell", "getprop", "sys.boot_completed")).trim() === "1"
+      );
+    });
+    if (quit) throw new Error("The Android emulator could not start.");
     await adb("install", "-r", "build/app/outputs/flutter-apk/app-debug.apk");
     await adb("forward", "tcp:8765", "tcp:8765");
     await adb("shell", "settings", "put", "global", "sysui_demo_allowed", "1");
