@@ -233,7 +233,6 @@ async function setStatusBar(device) {
 // also blackens the rounded corners.
 async function addIsland(device, file) {
   const masked = `${file}.masked.png`;
-  await simctl("io", device, "screenshot", "--mask=black", masked);
   const { width, height } = await size(file);
   const [long, across] = [150, 400];
   const areas =
@@ -243,6 +242,18 @@ async function addIsland(device, file) {
           [long, across, width - long - 30, (height - across) / 2],
         ]
       : [[across, long, (width - across) / 2, 30]];
+  // The simulator sometimes leaves the island out.
+  await until(async () => {
+    await simctl("io", device, "screenshot", "--mask=black", masked);
+    for (const [w, h, x, y] of areas) {
+      const middle = `%[pixel:p{${x + w / 2},${y + h / 2}}]`;
+      const color = await run("magick", [masked, "-format", middle, "info:"]);
+      if (/^(black|gray\(0\)|s?rgba?\(0,0,0(,1)?\))$/.test(color.trim())) {
+        return true;
+      }
+    }
+    return false;
+  }, "Timed out waiting for the Dynamic Island.");
   await run("magick", [
     file,
     ...areas.flatMap(([w, h, x, y]) => [
@@ -332,6 +343,11 @@ async function android() {
       await adb("shell", "wm", "density", density);
       await sleep(4000);
       await demoStatusBar();
+      // After a fresh start, the emulator's own Wi-Fi symbol stays beside this
+      // one until the second time.
+      await demo("exit");
+      await sleep(1000);
+      await demoStatusBar();
       await adb(
         ...["shell", "am", "start", "-n", `${bundleId}/.MainActivity`],
         // The emulator's default, OpenGL, leaves large letters jagged.
@@ -388,11 +404,11 @@ async function photograph(name, shoot) {
   }
 }
 
-async function until(ready) {
+async function until(ready, problem = "Timed out waiting to start.") {
   const deadline = Date.now() + 120_000;
   while (true) {
     if (await ready().catch(() => false)) return;
-    if (Date.now() > deadline) throw new Error("Timed out waiting to start.");
+    if (Date.now() > deadline) throw new Error(problem);
     await sleep(500);
   }
 }
