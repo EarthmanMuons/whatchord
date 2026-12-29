@@ -149,9 +149,6 @@ void main() {
   testWidgets('scale keyboard', (tester) async {
     final app = await _App.start(tester);
     await app.show(const ExplorePage(initialTab: ExploreTab.scale));
-    // Clears the tonic chord, which starts out highlighted.
-    await tester.tap(find.bySemanticsLabel(RegExp('^Scale degree I, ')));
-    await app.settle();
     await app.capture('keyboard-scale', find.byType(ScrollablePianoKeyboard));
     await app.close();
   });
@@ -248,7 +245,10 @@ class _App {
     );
 
     // ignore: invalid_use_of_visible_for_testing_member
-    SharedPreferences.setMockInitialValues({'onboarding.hasSeenTour': true});
+    SharedPreferences.setMockInitialValues({
+      'onboarding.hasSeenTour': true,
+      'key.autoModeEnabled': false,
+    });
     final midi = FakeMidiBleService();
     final container = ProviderContainer(
       overrides: [

@@ -54,7 +54,7 @@ class KeyScreenshotSeedNotifier extends Notifier<bool> {
     final analyzer = ref.read(chordAnalyzerProvider);
     for (final (i, (notes, duration)) in _phrase.indexed) {
       history.record(
-        _event(
+        chordEvent(
           analyzer,
           notes,
           start.add(Duration(milliseconds: i + 1)),
@@ -111,7 +111,7 @@ class KeyScreenshotSeedNotifier extends Notifier<bool> {
     spellingPolicy: const NoteSpellingPolicy(preferFlats: false),
   );
 
-  static ChordEvent _event(
+  static ChordEvent chordEvent(
     ChordAnalyzer analyzer,
     List<int> midiNotes,
     DateTime timestamp,

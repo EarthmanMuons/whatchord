@@ -141,14 +141,14 @@ class _ModeSegments extends ConsumerWidget {
     return SegmentedButton<KeyMode>(
       segments: const [
         ButtonSegment(
-          value: KeyMode.manual,
-          label: Text('Manual'),
-          icon: Icon(Icons.music_note),
-        ),
-        ButtonSegment(
           value: KeyMode.auto,
           label: Text('Auto'),
           icon: Icon(Icons.hdr_auto),
+        ),
+        ButtonSegment(
+          value: KeyMode.manual,
+          label: Text('Manual'),
+          icon: Icon(Icons.music_note),
         ),
       ],
       selected: {mode},

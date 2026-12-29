@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:whatchord_app/core/core.dart';
+import 'package:whatchord_app/features/demo/demo.dart';
 import 'package:whatchord_app/features/lookup/lookup.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
@@ -19,13 +20,22 @@ final deepLinkServiceProvider = Provider<DeepLinkService>(
 final appDeepLinkProvider = Provider<void>((ref) {
   final service = ref.watch(deepLinkServiceProvider);
 
+  var showsLinkedKey = false;
+  ref.listen(lookupActiveProvider, (_, active) {
+    if (active || !showsLinkedKey) return;
+    showsLinkedKey = false;
+    // Lands between provider passes, since live notes can close the pad.
+    scheduleMicrotask(() {
+      if (!ref.mounted || ref.read(demoModeProvider)) return;
+      final tonality = ref.read(selectedTonalityProvider.notifier);
+      if (tonality.isPreviewing()) tonality.endPreview();
+    });
+  });
+
   void handle(Uri uri) {
     final seed = ChordLink.parse(uri);
     if (seed == null) return;
 
-    unawaited(
-      ref.read(selectedTonalityProvider.notifier).setTonality(seed.tonality),
-    );
     // The linked reading only reproduces under the sharer's playing context;
     // the mode change is visible in the tonality bar badge and in Settings.
     unawaited(
@@ -36,6 +46,10 @@ final appDeepLinkProvider = Provider<void>((ref) {
     final lookup = ref.read(lookupModeProvider.notifier);
     lookup.enter();
     lookup.clear();
+    // The link's key lasts as long as its chord is open. Set after entering,
+    // which can end another preview.
+    ref.read(selectedTonalityProvider.notifier).preview(seed.tonality);
+    showsLinkedKey = true;
     for (final pc in seed.pitchClasses) {
       lookup.addNote(pc);
     }

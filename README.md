@@ -42,10 +42,10 @@ simple note-matching.
   familiar stacked notation.
 
 - **Automatic key detection**\
-  Auto mode listens to your recent live chords, estimates the current key, shows
-  confidence across all 24 major and minor keys, and can keep the app's key
-  context following your playing. When the evidence is ambiguous, it waits
-  instead of guessing.
+  Auto mode, on by default, listens to your recent live chords, estimates the
+  current key, shows confidence across all 24 major and minor keys, and can keep
+  the app's key context following your playing. When the evidence is ambiguous,
+  it waits instead of guessing.
 
 - **Manual chord lookup**\
   Enter notes directly to identify a chord from any instrument, sheet music, or

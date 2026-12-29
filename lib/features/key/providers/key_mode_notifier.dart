@@ -44,7 +44,10 @@ class KeyModeNotifier extends Notifier<KeyMode> {
     ref.listen(inferredKeyProvider, _onInferredKey);
     ref.listen(selectedTonalityProvider, _onTonalityChanged);
     final store = ref.watch(settingsStoreProvider);
-    final auto = store.getBool(KeyPreferencesKeys.autoModeEnabled) ?? false;
+    // Auto unless a key was chosen before Auto became the default.
+    final auto =
+        store.getBool(KeyPreferencesKeys.autoModeEnabled) ??
+        ref.read(selectedTonalityProvider.notifier).saved() == null;
     if (auto) _forgetIfUnknown();
     return auto ? KeyMode.auto : KeyMode.manual;
   }
@@ -111,6 +114,12 @@ class KeyModeNotifier extends Notifier<KeyMode> {
     scheduleMicrotask(() {
       if (!ref.mounted) return;
       if (state != KeyMode.auto || _lastAutoWrite != tonality) return;
+      // Saved with the key, which would otherwise look like a chosen one.
+      unawaited(
+        ref
+            .read(settingsStoreProvider)
+            .setBool(KeyPreferencesKeys.autoModeEnabled, true),
+      );
       unawaited(
         ref.read(selectedTonalityProvider.notifier).setTonality(tonality),
       );

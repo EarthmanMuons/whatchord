@@ -82,16 +82,32 @@ void main() {
     events.forEach(history.record);
   }
 
-  test('defaults to manual and restores a persisted auto mode', () async {
-    final manual = await makeContainer();
+  test('defaults to auto unless a key was already chosen', () async {
+    final fresh = await makeContainer();
+    expect(fresh.read(keyModeProvider), KeyMode.auto);
+
+    final chosen = await makeContainer({'theory.selectedTonality': 'A|minor'});
+    expect(chosen.read(keyModeProvider), KeyMode.manual);
+    expect(chosen.read(selectedTonalityProvider), _aMinorTonality);
+
+    final manual = await makeContainer({'key.autoModeEnabled': false});
     expect(manual.read(keyModeProvider), KeyMode.manual);
 
     final auto = await makeContainer({'key.autoModeEnabled': true});
     expect(auto.read(keyModeProvider), KeyMode.auto);
   });
 
-  test('manual mode never writes the tonality back', () async {
+  test('a detected key keeps the default mode after a restart', () async {
     final container = await makeContainer();
+    record(container, _gMajorPhrase());
+    await pumpEventQueue();
+    final prefs = container.read(sharedPreferencesProvider);
+    expect(prefs.getString('theory.selectedTonality'), 'G|major');
+    expect(prefs.getBool('key.autoModeEnabled'), isTrue);
+  });
+
+  test('manual mode never writes the tonality back', () async {
+    final container = await makeContainer({'key.autoModeEnabled': false});
     record(container, _gMajorPhrase());
     expect(container.read(inferredKeyProvider).claim, isNotNull);
     expect(container.read(selectedTonalityProvider), _cMajorTonality);
@@ -110,7 +126,7 @@ void main() {
   });
 
   test('enabling auto adopts an already standing fresh claim', () async {
-    final container = await makeContainer();
+    final container = await makeContainer({'key.autoModeEnabled': false});
     record(container, _gMajorPhrase());
     expect(container.read(selectedTonalityProvider), _cMajorTonality);
 

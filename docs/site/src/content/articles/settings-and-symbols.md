@@ -141,8 +141,9 @@ played** lists notes the name does not explain.
 ## Key Signature Page
 
 To open this page, tap the key button at the left of the bar above the keyboard.
-**Manual** lets you pick a key from the list. **Auto** follows your playing and
-shows how sure it is.
+**Auto** follows your playing and shows how sure it is. It is on until you
+choose a key, and it needs a connected keyboard. **Manual** lets you pick a key
+from the list.
 
 In Auto, the wheel shows how likely each key is. Major keys are on the outside,
 and minor keys, in lowercase, are on the inside. A stronger color means more

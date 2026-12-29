@@ -33,7 +33,7 @@ tag: "How-To"
 title: "Get Better Results from WhatChord"
 ---
 
-## Set the Key
+## Know What the Key Does
 
 The key affects two parts of a chord name:
 
@@ -44,20 +44,21 @@ The key affects two parts of a chord name:
   bass, are named <span class="chord">C6</span> in C major and
   <span class="chord">Am7/C</span> in G major.
 
-To set it, tap the key button at the left of the bar above the keyboard, then
-choose your key. It stays set until you change it.
+The bar above the keyboard shows the key at its left. Until WhatChord finds one,
+it says **No key yet** and names chords as it would in C major.
 
 ## Let WhatChord Find the Key
 
-If you are improvising or moving between songs, tap the key button and switch
-from **Manual** to **Auto**. WhatChord then works out the key from the chords
-you play.
+With **Auto** on, WhatChord works out the key from the chords you play. It is on
+unless you have chosen a key yourself. To turn it back on, tap the key button
+and switch from **Manual** to **Auto**.
 
 - **Give it a few chords.** One chord fits many keys, so it waits for enough
   evidence. Single notes and two-note intervals do not count.
 - **Expect it to forget.** After about two minutes without a chord, it starts
   fresh.
-- **Picking a key yourself turns Auto off.** Your choice always wins.
+- **Use a connected keyboard.** Notes entered by hand do not count, because they
+  are often unrelated chords.
 
 If the key changes too often or too slowly, open **Settings** and find **Key
 Detection**:
@@ -67,6 +68,12 @@ Detection**:
 - **Reactive** closely tracks wherever the music is centered right now.
 
 If you already know the key, setting it yourself is still the surest choice.
+
+## Set the Key Yourself
+
+Tap the key button, switch to **Manual**, and choose your key. Do this if you
+enter notes by hand, too. Your choice always wins, and it stays set until you
+change it or turn Auto back on.
 
 ## Tell It Who Has the Bass
 
