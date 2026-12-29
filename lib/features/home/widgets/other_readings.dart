@@ -6,6 +6,7 @@ import 'package:whatchord_app/features/layout/layout.dart';
 import 'package:whatchord_app/features/onboarding/onboarding.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
+import 'full_screen_flight.dart';
 import 'guide_step.dart';
 import 'why_panel.dart';
 
@@ -13,6 +14,36 @@ import 'why_panel.dart';
 /// only part of the way.
 TextScaler readoutTextScaler(BuildContext context) =>
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5);
+
+/// Another name for the chord, lettered like the chord itself.
+TextSpan otherNameSpan(
+  BuildContext context,
+  WidgetRef ref,
+  ChordCandidate candidate, {
+  required double size,
+}) => chordSymbolSpan(
+  chordSymbolDisplayParts(
+    ChordSymbolBuilder.fromIdentity(
+      identity: candidate.identity,
+      tonality: _tonality(ref),
+      notation: ref.watch(chordNotationStyleProvider),
+    ),
+    noteNameSystem: ref.watch(noteNameSystemProvider),
+  ),
+  size: size,
+  colors: ChordColors.of(context),
+);
+
+String spokenOtherName(WidgetRef ref, ChordCandidate candidate) =>
+    ChordLongFormFormatter.format(
+      identity: candidate.identity,
+      tonality: _tonality(ref),
+      noteNameSystem: ref.watch(noteNameSystemProvider),
+      accidentalStyle: ChordLongFormAccidentalStyle.plainText,
+    );
+
+Tonality _tonality(WidgetRef ref) =>
+    ref.watch(analysisContextProvider.select((c) => c.tonality));
 
 /// Other names for the chord being played, and its polychord reading. While the
 /// first-chord guide runs, its instructions go here instead.
@@ -77,37 +108,13 @@ class _Alternatives extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
-    final tonality = ref.watch(
-      analysisContextProvider.select((c) => c.tonality),
-    );
-    final notation = ref.watch(chordNotationStyleProvider);
-    final noteNameSystem = ref.watch(noteNameSystemProvider);
-
-    final colors = ChordColors.of(context);
     final size = 28 * config.readoutTextScale;
     final names = [
       for (final candidate in candidates)
-        chordSymbolSpan(
-          chordSymbolDisplayParts(
-            ChordSymbolBuilder.fromIdentity(
-              identity: candidate.identity,
-              tonality: tonality,
-              notation: notation,
-            ),
-            noteNameSystem: noteNameSystem,
-          ),
-          size: size,
-          colors: colors,
-        ),
+        otherNameSpan(context, ref, candidate, size: size),
     ];
     final spoken = [
-      for (final candidate in candidates)
-        ChordLongFormFormatter.format(
-          identity: candidate.identity,
-          tonality: tonality,
-          noteNameSystem: noteNameSystem,
-          accidentalStyle: ChordLongFormAccidentalStyle.plainText,
-        ),
+      for (final candidate in candidates) spokenOtherName(ref, candidate),
     ];
 
     // The open panel already compares them.
@@ -150,18 +157,30 @@ class _Alternatives extends ConsumerWidget {
                           if (i == 0)
                             Padding(
                               padding: const EdgeInsets.only(right: 10),
-                              child: Text(
-                                'or',
-                                textScaler: scaler,
-                                style: Theme.of(context).textTheme.titleMedium!
-                                    .copyWith(
-                                      fontSize: 18 * config.readoutTextScale,
-                                      fontWeight: FontWeight.w400,
-                                      color: cs.onSurfaceVariant,
-                                    ),
+                              child: FullScreenFlightText(
+                                id: FullScreenText.or,
+                                child: Text(
+                                  'or',
+                                  textScaler: scaler,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium!
+                                      .copyWith(
+                                        fontSize: 18 * config.readoutTextScale,
+                                        fontWeight: FontWeight.w400,
+                                        color: cs.onSurfaceVariant,
+                                      ),
+                                ),
                               ),
                             ),
-                          Flexible(child: Text.rich(name, textScaler: scaler)),
+                          Flexible(
+                            child: i == 0
+                                ? FullScreenFlightText(
+                                    id: FullScreenText.other,
+                                    child: Text.rich(name, textScaler: scaler),
+                                  )
+                                : Text.rich(name, textScaler: scaler),
+                          ),
                           if (i == names.length - 1 && onTap != null)
                             Icon(
                               Icons.chevron_right,

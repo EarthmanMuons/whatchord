@@ -11,9 +11,10 @@ final appActivityProvider =
       AppActivityNotifier.new,
     );
 
-final idleAfterProvider = Provider<Duration>((ref) {
-  return const Duration(minutes: 2);
-});
+/// How long without playing or touching before the screen goes black.
+final idleAfterProvider = Provider<Duration>((ref) => defaultIdleAfter);
+
+const defaultIdleAfter = Duration(minutes: 2);
 
 class AppActivityNotifier extends Notifier<AppActivityState> {
   Timer? _idleTimer;

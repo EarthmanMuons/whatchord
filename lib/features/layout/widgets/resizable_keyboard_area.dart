@@ -137,8 +137,6 @@ class ResizableKeyboardArea extends ConsumerWidget {
           ],
         );
 
-        if (!canResize) return column;
-
         // Overlay the splitter so its bottom sits just above the felt line and
         // its touch target reaches down over the keys. Anchored from the bottom
         // (the keyboard height is known), so it lands correctly whether the room
@@ -153,30 +151,32 @@ class ResizableKeyboardArea extends ConsumerWidget {
           clipBehavior: Clip.none,
           children: [
             column,
-            Positioned(
-              left: 0,
-              right: 0,
-              height: PianoResizeHandle.hitHeight,
-              bottom: metrics.height - PianoResizeHandle.hitHeight + aboveFelt,
-              child: Center(
-                child: PianoResizeHandle(
-                  baseHeight: metrics.baseHeight,
-                  currentHeight: metrics.height,
-                  maxHeight: metrics.maxHeight,
-                  onHeightChanged: (height) => unawaited(
-                    ref
-                        .read(pianoViewSettingsProvider.notifier)
-                        .setHeightScale(
-                          heightScaleForHeight(
-                            height: height,
-                            baseHeight: metrics.baseHeight,
+            if (canResize)
+              Positioned(
+                left: 0,
+                right: 0,
+                height: PianoResizeHandle.hitHeight,
+                bottom:
+                    metrics.height - PianoResizeHandle.hitHeight + aboveFelt,
+                child: Center(
+                  child: PianoResizeHandle(
+                    baseHeight: metrics.baseHeight,
+                    currentHeight: metrics.height,
+                    maxHeight: metrics.maxHeight,
+                    onHeightChanged: (height) => unawaited(
+                      ref
+                          .read(pianoViewSettingsProvider.notifier)
+                          .setHeightScale(
+                            heightScaleForHeight(
+                              height: height,
+                              baseHeight: metrics.baseHeight,
+                            ),
                           ),
-                        ),
+                    ),
+                    onReset: resetSize,
                   ),
-                  onReset: resetSize,
                 ),
               ),
-            ),
           ],
         );
       },

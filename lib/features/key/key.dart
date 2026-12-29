@@ -10,6 +10,7 @@ export 'providers/key_behavior_notifier.dart';
 export 'providers/key_mode_notifier.dart';
 export 'providers/key_screenshot_seed_notifier.dart';
 export 'widgets/auto_key_status.dart';
+export 'widgets/key_caption.dart';
 export 'widgets/key_posterior_strip.dart';
 export 'widgets/key_posterior_wheel.dart';
 export 'widgets/recent_chords_strip.dart';

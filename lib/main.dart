@@ -28,7 +28,10 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        idleAfterProvider.overrideWith(fullScreenIdleAfter),
+      ],
       child: const MyApp(),
     ),
   );
