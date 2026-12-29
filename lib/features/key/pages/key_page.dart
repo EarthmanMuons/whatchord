@@ -9,8 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/input/input.dart';
 import 'package:whatchord_app/features/layout/layout.dart';
-import 'package:whatchord_app/features/midi/midi.dart';
-import 'package:whatchord_app/features/settings/settings.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import '../providers/inferred_key_notifier.dart';
@@ -415,29 +413,6 @@ class _KeyTopBar extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Semantics(header: true, namesRoute: true, child: title),
-              ),
-              const SizedBox(width: 4),
-              const MidiStatusIcon(),
-              const SizedBox(width: 4),
-              Transform.translate(
-                offset: const Offset(6, 0),
-                child: IconButton(
-                  constraints: const BoxConstraints(
-                    minWidth: 48,
-                    minHeight: 48,
-                  ),
-                  tooltip: 'Settings',
-                  onPressed: () {
-                    unawaited(
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const SettingsPage(),
-                        ),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.tune),
-                ),
               ),
             ],
           ),

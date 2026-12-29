@@ -58,6 +58,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   a labeled way into the scale. A circled "A" marks a key that follows your
   playing, and a question mark means it is still unsure. Tablets still show
   every scale degree.
+- The Key Signature page keeps only its title and a way back, like the other
+  pages you open from the main one. A detected key is lettered like a chord.
 
 ### Fixed
 

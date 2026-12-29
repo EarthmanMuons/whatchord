@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:whatkey/whatkey.dart';
 
+import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import '../models/inferred_key_state.dart';
@@ -13,6 +14,8 @@ import '../providers/key_behavior_notifier.dart';
 class AutoKeyStatus extends ConsumerWidget {
   const AutoKeyStatus({super.key});
 
+  static const _keySize = 44.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(inferredKeyProvider);
@@ -21,17 +24,32 @@ class AutoKeyStatus extends ConsumerWidget {
     final cs = theme.colorScheme;
 
     final displayKey = state.displayKey;
-    final String headline;
+    final InlineSpan headline;
     final String detail;
     if (displayKey == null) {
-      headline = 'Listening…';
+      headline = TextSpan(
+        text: 'Listening…',
+        style: theme.textTheme.headlineMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: cs.onSurfaceVariant,
+        ),
+      );
       detail = state.freshness == InferredKeyFreshness.none
           ? 'Play a few chords to detect the key.'
           : 'Not enough evidence yet. Keep playing.';
     } else {
-      headline = tonalityDisplayLabel(
-        displayKey.tonality,
-        noteNameSystem: noteNameSystem,
+      final tonality = displayKey.tonality;
+      headline = chordSymbolSpan(
+        ChordSymbolDisplayParts(
+          root: noteDisplayLabel(
+            tonality.tonic.label,
+            noteNameSystem: noteNameSystem,
+          ),
+          quality: tonality.isMajor ? ' major' : ' minor',
+          bass: null,
+        ),
+        size: _keySize,
+        colors: ChordColors.of(context),
       );
       final confidence = _calibratedConfidence(
         state,
@@ -51,11 +69,24 @@ class AutoKeyStatus extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          headline,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: displayKey == null ? cs.onSurfaceVariant : cs.onSurface,
+        // One height, so finding a key does not move the page.
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: MediaQuery.textScalerOf(context).scale(_keySize) * 1.1,
+          ),
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text.rich(
+              headline,
+              semanticsLabel: displayKey == null
+                  ? null
+                  : tonalitySemanticLabel(
+                      displayKey.tonality,
+                      noteNameSystem: noteNameSystem,
+                    ),
+            ),
           ),
         ),
         const SizedBox(height: 4),
