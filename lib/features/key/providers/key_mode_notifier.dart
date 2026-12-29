@@ -29,7 +29,8 @@ final keyModeProvider = NotifierProvider<KeyModeNotifier, KeyMode>(
 /// persists for [autoKeyAdoptionStreakProvider] events (or is already
 /// standing fresh when auto is enabled) is adopted via
 /// [SelectedTonalityNotifier.setTonality], updating spelling, scale degrees,
-/// and ranking context exactly as picking it manually would. Write-back is
+/// and ranking context exactly as picking it manually would. While the detector
+/// has no key at all, the tonality falls back to C major. Write-back is
 /// never silent in manual mode, and any tonality change auto did not write
 /// (the picker, a settings restore) drops the mode back to manual so the
 /// user always wins.
@@ -43,20 +44,23 @@ class KeyModeNotifier extends Notifier<KeyMode> {
     ref.listen(inferredKeyProvider, _onInferredKey);
     ref.listen(selectedTonalityProvider, _onTonalityChanged);
     final store = ref.watch(settingsStoreProvider);
-    return (store.getBool(KeyPreferencesKeys.autoModeEnabled) ?? false)
-        ? KeyMode.auto
-        : KeyMode.manual;
+    final auto = store.getBool(KeyPreferencesKeys.autoModeEnabled) ?? false;
+    if (auto) _forgetIfUnknown();
+    return auto ? KeyMode.auto : KeyMode.manual;
   }
 
   Future<void> setMode(KeyMode mode) async {
     if (mode == state) return;
     state = mode;
     if (mode == KeyMode.auto) {
-      final inferred = ref.read(inferredKeyProvider);
-      if (inferred.claim != null &&
-          inferred.freshness == InferredKeyFreshness.fresh) {
-        _adopt(inferred.claim!.tonality);
+      // The key bar shows this key from now on, however old it is.
+      if (ref.read(inferredKeyProvider).displayKey case final key?) {
+        _adopt(key.tonality);
+      } else {
+        _forgetIfUnknown();
       }
+    } else {
+      ref.read(selectedTonalityProvider.notifier).recall();
     }
     final store = ref.read(settingsStoreProvider);
     await store.setBool(
@@ -69,6 +73,7 @@ class KeyModeNotifier extends Notifier<KeyMode> {
     if (next.freshness == InferredKeyFreshness.none) {
       _streakTonality = null;
       _streak = 0;
+      if (state == KeyMode.auto) _forgetIfUnknown();
       return;
     }
     // Only committed events advance the streak; freshness timer transitions
@@ -94,7 +99,10 @@ class KeyModeNotifier extends Notifier<KeyMode> {
 
   void _adopt(Tonality tonality) {
     _lastAutoWrite = tonality;
-    if (tonality == ref.read(selectedTonalityProvider)) return;
+    if (tonality == ref.read(selectedTonalityProvider) &&
+        !ref.read(selectedTonalityProvider.notifier).isForgotten()) {
+      return;
+    }
     // Adoption fires inside provider notifications (history -> inferred key),
     // while a refresh pass may still be flushing. Writing the tonality
     // synchronously re-dirties display providers that already rebuilt in that
@@ -109,9 +117,20 @@ class KeyModeNotifier extends Notifier<KeyMode> {
     });
   }
 
+  /// Lands between provider passes, as [_adopt] does.
+  void _forgetIfUnknown() {
+    scheduleMicrotask(() {
+      if (!ref.mounted || state != KeyMode.auto) return;
+      if (ref.read(inferredKeyProvider).displayKey != null) return;
+      _lastAutoWrite = null;
+      ref.read(selectedTonalityProvider.notifier).forget();
+    });
+  }
+
   void _onTonalityChanged(Tonality? previous, Tonality next) {
     if (state != KeyMode.auto || next == _lastAutoWrite) return;
-    if (ref.read(selectedTonalityProvider.notifier).isPreviewing()) return;
+    final selected = ref.read(selectedTonalityProvider.notifier);
+    if (selected.isPreviewing() || selected.isForgotten()) return;
     state = KeyMode.manual;
     unawaited(
       ref

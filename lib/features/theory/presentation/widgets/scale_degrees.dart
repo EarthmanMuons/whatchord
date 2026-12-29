@@ -266,6 +266,42 @@ class _ScaleDegreesState extends State<ScaleDegrees> {
   }
 }
 
+/// Only the current degree, marked as it is among the others.
+class CurrentScaleDegree extends StatelessWidget {
+  const CurrentScaleDegree({
+    super.key,
+    required this.analysis,
+    required this.maxHeight,
+    this.textScaleMultiplier = 1.0,
+  });
+
+  final ScaleDegreeAnalysis analysis;
+  final double maxHeight;
+  final double textScaleMultiplier;
+
+  double width(BuildContext context) => _indicatorWidth(
+    context,
+    label: analysis.romanNumeral,
+    isCurrent: true,
+    maxHeight: maxHeight,
+    textScaleMultiplier: textScaleMultiplier,
+  ).ceilToDouble();
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    richMessage: scaleDegreeTooltip(analysis),
+    child: SizedBox(
+      width: width(context),
+      child: _ScaleDegreeIndicator(
+        label: analysis.romanNumeral,
+        isCurrent: true,
+        maxHeight: maxHeight,
+        textScaleMultiplier: textScaleMultiplier,
+      ),
+    ),
+  );
+}
+
 class _ScaleDegreeIndicator extends StatelessWidget {
   final String label;
   final bool isCurrent;

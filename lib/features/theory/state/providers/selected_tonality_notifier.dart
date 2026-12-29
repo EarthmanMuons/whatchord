@@ -14,11 +14,13 @@ class SelectedTonalityNotifier extends Notifier<Tonality> {
   static const _defaultTonality = Tonality(Tonic.c, TonalityMode.major);
 
   bool _previewing = false;
+  bool _forgotten = false;
 
   @override
   Tonality build() {
     ref.watch(settingsStoreProvider);
     _previewing = false;
+    _forgotten = false;
     return _readSaved();
   }
 
@@ -37,15 +39,32 @@ class SelectedTonalityNotifier extends Notifier<Tonality> {
   }
 
   void endPreview() {
-    state = _readSaved();
+    state = _forgotten ? _defaultTonality : _readSaved();
     _previewing = false;
   }
+
+  /// Falls back to C major while no key is known, keeping the saved one for
+  /// [recall].
+  void forget() {
+    _forgotten = true;
+    if (!_previewing) state = _defaultTonality;
+  }
+
+  void recall() {
+    if (!_forgotten) return;
+    _forgotten = false;
+    if (!_previewing) state = _readSaved();
+  }
+
+  /// Whether the current tonality only stands in for a missing key.
+  bool isForgotten() => _forgotten;
 
   /// Whether the current tonality is a [preview] nobody chose.
   bool isPreviewing() => _previewing;
 
   Future<void> setTonality(Tonality tonality) async {
     _previewing = false;
+    _forgotten = false;
     state = tonality;
     final store = ref.read(settingsStoreProvider);
     await store.setString(

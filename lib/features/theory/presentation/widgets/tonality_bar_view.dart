@@ -7,7 +7,6 @@ import 'package:whatchord/whatchord.dart';
 
 import '../../state/providers/analysis_context_provider.dart';
 import '../../state/providers/theory_preferences_notifier.dart';
-import 'scale_degree_roman_text.dart';
 import 'scale_degrees.dart';
 import 'tonality_picker_sheet.dart';
 
@@ -133,6 +132,8 @@ class TonalityBarView extends ConsumerWidget {
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: math.max(room, 120)),
                     child: _ScaleButton(
+                      // Degrees only mean something in the key beside them.
+                      keyKnown: displayTonality == tonality,
                       analysis: scaleDegreeAnalysis,
                       mode: tonality.mode,
                       keyName: tonalitySemanticLabel(
@@ -169,6 +170,9 @@ const _buttonConstraints = BoxConstraints(
 const _autoMarkWidth = 28.0;
 const _ensembleBadgeWidth = 48.0;
 const _chevronWidth = 20.0;
+
+/// How long a detected key takes to appear or go, along with its degrees.
+const _keyFade = Duration(milliseconds: 400);
 
 double _textWidth(
   BuildContext context,
@@ -237,7 +241,7 @@ class _KeyButton extends StatelessWidget {
                     ),
                   Flexible(
                     child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 400),
+                      duration: _keyFade,
                       layoutBuilder: (current, previous) => Stack(
                         alignment: Alignment.centerLeft,
                         children: [...previous, ?current],
@@ -300,6 +304,7 @@ class _AutoMark extends StatelessWidget {
 /// before the numeral does when space runs out.
 class _ScaleButton extends StatelessWidget {
   const _ScaleButton({
+    required this.keyKnown,
     required this.analysis,
     required this.mode,
     required this.keyName,
@@ -311,6 +316,7 @@ class _ScaleButton extends StatelessWidget {
     required this.onTap,
   });
 
+  final bool keyKnown;
   final ScaleDegreeAnalysis? analysis;
   final TonalityMode mode;
   final String keyName;
@@ -321,17 +327,20 @@ class _ScaleButton extends StatelessWidget {
   final double textScaleMultiplier;
   final VoidCallback? onTap;
 
-  static const _gap = 10.0;
+  /// Wide enough that the numeral and the word do not read as one label.
+  static const _gap = 20.0;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final numeral = analysis == null
+    final current = analysis == null
         ? null
-        : TextSpan(children: scaleDegreeRomanSpans(analysis!.romanNumeral));
-    final numeralWidth = numeral == null
-        ? 0.0
-        : _textWidth(context, numeral, style, textScaler) + _gap;
+        : CurrentScaleDegree(
+            analysis: analysis!,
+            maxHeight: _buttonHeight,
+            textScaleMultiplier: textScaleMultiplier,
+          );
+    final numeralWidth = current == null ? 0.0 : current.width(context) + _gap;
     final wordWidth = _textWidth(
       context,
       const TextSpan(text: 'Scale'),
@@ -345,29 +354,29 @@ class _ScaleButton extends StatelessWidget {
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (showAllDegrees)
-          Flexible(
-            child: ScaleDegrees(
-              current: analysis,
-              mode: mode,
-              tonalityDisplayName: keyName,
-              maxHeight: _buttonHeight,
-              textScaleMultiplier: textScaleMultiplier,
-            ),
-          )
-        else if (numeral != null)
-          Tooltip(
-            richMessage: scaleDegreeTooltip(analysis),
-            child: Text.rich(
-              numeral,
-              style: style.copyWith(color: cs.primary),
-              textScaler: textScaler,
-              maxLines: 1,
+        Flexible(
+          // Fades with the key's name. Within a key, degrees change at once.
+          child: AnimatedSwitcher(
+            duration: _keyFade,
+            child: KeyedSubtree(
+              key: ValueKey(keyKnown),
+              child: !keyKnown
+                  ? const SizedBox.shrink()
+                  : showAllDegrees
+                  ? ScaleDegrees(
+                      current: analysis,
+                      mode: mode,
+                      tonalityDisplayName: keyName,
+                      maxHeight: _buttonHeight,
+                      textScaleMultiplier: textScaleMultiplier,
+                    )
+                  : current ?? const SizedBox.shrink(),
             ),
           ),
+        ),
         if (onTap != null) ...[
           if (showWord) ...[
-            const SizedBox(width: _gap),
+            SizedBox(width: showAllDegrees ? 10 : _gap),
             Text('Scale', style: style, textScaler: textScaler, maxLines: 1),
           ],
           Icon(
@@ -382,7 +391,9 @@ class _ScaleButton extends StatelessWidget {
     return Semantics(
       container: true,
       label: 'Scale degree',
-      value: scaleDegreeSemanticsValue(analysis, keyName: keyName),
+      value: keyKnown
+          ? scaleDegreeSemanticsValue(analysis, keyName: keyName)
+          : 'No key yet',
       button: onTap != null,
       hint: onTap == null ? null : 'Open scale explorer',
       onTap: onTap,
