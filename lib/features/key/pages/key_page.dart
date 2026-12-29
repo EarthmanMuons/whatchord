@@ -374,12 +374,14 @@ class _KeyTopBar extends ConsumerWidget {
       overflow: TextOverflow.ellipsis,
     );
     // Same gating as the main page's demo gestures: long-pressing the title
-    // toggles the screenshot seed for reproducible emulator captures.
+    // toggles the screenshot seed for reproducible emulator captures. Leaving
+    // the page ends it.
     if (demoGesturesEnabled) {
       title = GestureDetector(
         behavior: HitTestBehavior.translucent,
         onLongPress: () {
-          ref.read(keyScreenshotSeedProvider.notifier).toggle();
+          final seed = ref.read(keyScreenshotSeedProvider.notifier)..toggle();
+          unawaited(ModalRoute.of(context)?.popped.then((_) => seed.end()));
           unawaited(HapticFeedback.lightImpact());
         },
         child: title,

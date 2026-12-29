@@ -30,11 +30,17 @@ class KeyScreenshotSeedNotifier extends Notifier<bool> {
 
   void toggle() {
     if (state) {
-      _clear();
+      end();
     } else {
       _seed();
+      state = true;
     }
-    state = !state;
+  }
+
+  void end() {
+    if (!state) return;
+    _clear();
+    state = false;
   }
 
   void _seed() {
