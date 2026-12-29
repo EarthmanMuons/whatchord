@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:whatchord_app/core/core.dart';
+
 import '../../models/piano_key_decoration.dart';
 import '../../models/piano_palette.dart';
 import 'piano_keyboard_painter.dart';
@@ -57,7 +59,7 @@ class PianoKeyboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final cs = LookColors.of(context).piano;
     final palette = buildPianoPalette(cs);
     final resolvedHeight = height ?? _defaultHeight;
     final outOfScaleAccent = cs.outline;

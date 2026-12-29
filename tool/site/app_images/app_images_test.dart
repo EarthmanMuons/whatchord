@@ -258,10 +258,7 @@ class _App {
           key: _boundary,
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
-            theme: buildAppTheme(
-              palette: AppPalette.blue,
-              brightness: Brightness.light,
-            ),
+            theme: buildAppTheme(palette: AppPalette.blue, look: AppLook.light),
             builder: (_, child) => MotionScope(child: child!),
             home: Material(child: page),
           ),

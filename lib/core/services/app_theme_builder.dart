@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/app_look.dart';
 import '../models/app_palette.dart';
+import '../models/chord_colors.dart';
+import '../models/look_colors.dart';
 
 ColorScheme colorSchemeFor(AppPalette palette, Brightness brightness) {
   return switch (palette) {
@@ -15,17 +18,94 @@ ColorScheme colorSchemeFor(AppPalette palette, Brightness brightness) {
   };
 }
 
-ThemeData buildAppTheme({
-  required AppPalette palette,
-  required Brightness brightness,
-}) {
-  final cs = colorSchemeFor(palette, brightness);
+/// White lettering on the palette's own color. The accent is white too, as any
+/// other hue would fight with the page.
+ColorScheme colorfulSchemeFor(AppPalette palette) {
+  final page = palette.pageColor;
+  Color darker(double amount) => Color.lerp(page, Colors.black, amount)!;
+  Color lighter(double amount) => Color.lerp(page, Colors.white, amount)!;
+
+  return colorSchemeFor(palette, Brightness.dark).copyWith(
+    primary: Colors.white,
+    onPrimary: darker(0.2),
+    primaryContainer: lighter(0.14),
+    onPrimaryContainer: Colors.white,
+    secondary: lighter(0.84),
+    onSecondary: darker(0.2),
+    secondaryContainer: darker(0.26),
+    onSecondaryContainer: Colors.white,
+    tertiary: lighter(0.84),
+    onTertiary: darker(0.2),
+    tertiaryContainer: lighter(0.14),
+    onTertiaryContainer: Colors.white,
+    error: const Color(0xFFFFDAD6),
+    surface: page,
+    onSurface: lighter(0.95),
+    surfaceDim: darker(0.3),
+    surfaceBright: lighter(0.12),
+    surfaceContainerLowest: darker(0.34),
+    surfaceContainerLow: darker(0.24),
+    surfaceContainer: darker(0.18),
+    surfaceContainerHigh: darker(0.12),
+    surfaceContainerHighest: darker(0.42),
+    onSurfaceVariant: lighter(0.8),
+    outline: lighter(0.6),
+    outlineVariant: lighter(0.32),
+    inverseSurface: lighter(0.92),
+    onInverseSurface: darker(0.5),
+    inversePrimary: page,
+    surfaceTint: Colors.white,
+  );
+}
+
+/// The theme for [look]. [AppLook.system] resolves to light or dark before
+/// it gets here.
+ThemeData buildAppTheme({required AppPalette palette, required AppLook look}) {
+  final light = colorSchemeFor(palette, Brightness.light);
+  final (cs, colors) = switch (look) {
+    AppLook.system || AppLook.light => (
+      light,
+      LookColors(
+        piano: light,
+        panel: const Color(0xFFF4F4F4),
+        underline: Color.lerp(light.error, _underlineRed, 0.2)!,
+      ),
+    ),
+    AppLook.dark => switch (colorSchemeFor(palette, Brightness.dark)) {
+      final dark => (
+        dark,
+        LookColors(
+          piano: dark,
+          panel: const Color(0xFF151515),
+          underline: Color.lerp(dark.error, _underlineRed, 0.82)!,
+        ),
+      ),
+    },
+    AppLook.colorful => switch (colorfulSchemeFor(palette)) {
+      final colorful => (
+        colorful,
+        LookColors(
+          piano: light,
+          panel: colorful.surfaceContainerLow,
+          underline: const Color(0xFFFFD166),
+        ),
+      ),
+    },
+  };
+  final chordColors = look == AppLook.colorful
+      ? ChordColors(
+          root: Colors.white,
+          detail: Color.lerp(cs.surface, Colors.white, 0.8)!,
+          bass: Color.lerp(cs.surface, Colors.white, 0.68)!,
+        )
+      : ChordColors.fromScheme(cs);
 
   final base = ThemeData(
     useMaterial3: true,
     fontFamily: 'WhatChord Symbols',
     fontFamilyFallback: const ['Inter'],
     colorScheme: cs,
+    extensions: [chordColors, colors],
     appBarTheme: const AppBarTheme(centerTitle: false),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
@@ -42,11 +122,8 @@ ThemeData buildAppTheme({
   );
 
   return base.copyWith(
-    // Selection accent lives here so every SegmentedButton (such as the
-    // settings theme toggle) shares the app's
-    // primaryContainer selection accent rather than M3's default
-    // secondaryContainer. The note chips already use the
-    // same accent.
+    // Every SegmentedButton shares the selection accent of the note chips
+    // rather than M3's default secondaryContainer.
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
         backgroundColor: WidgetStateProperty.resolveWith((states) {
@@ -86,6 +163,8 @@ ThemeData buildAppTheme({
     ),
   );
 }
+
+const _underlineRed = Color(0xFFE53935);
 
 class _NeutralSchemes {
   static const light = ColorScheme(

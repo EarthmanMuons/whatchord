@@ -14,6 +14,9 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 - A first-chord guide replaces the tour. It walks you through building C major
   one note at a time. You can replay it from Help & Support.
+- Colorful, a third look beside Light and Dark, fills the app with your
+  palette's own color. The piano keeps its usual colors. Settings now shows a
+  small sample of each look.
 
 ### Changed
 
@@ -62,6 +65,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   no details are available.
 - A chord's full name now spells its bass the way the symbol does, such as "over
   G" for a chord ending in /G, instead of using a double sharp or flat.
+- Section headings in Settings wrap instead of running off the screen at large
+  text sizes.
 
 ## [2026.12.27] - 2026-12-27
 

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:whatchord_app/core/providers/app_theme_mode_notifier.dart';
+import 'package:whatchord_app/core/providers/app_look_notifier.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import 'demo_mode_variant_notifier.dart';
@@ -85,8 +85,8 @@ class DemoModeNotifier extends Notifier<bool> {
     final step = ref.read(demoCurrentStepProvider);
 
     // Previewed rather than set, so nothing the demo shows is ever saved.
-    if (step.themeMode case final themeMode?) {
-      ref.read(appThemeModeProvider.notifier).preview(themeMode);
+    if (step.look case final look?) {
+      ref.read(appLookProvider.notifier).preview(look);
     }
     if (step.tonality case final tonality?) {
       ref.read(selectedTonalityProvider.notifier).preview(tonality);
@@ -100,7 +100,7 @@ class DemoModeNotifier extends Notifier<bool> {
 
   void _exitDemo() {
     _cancelAutoAdvance();
-    ref.read(appThemeModeProvider.notifier).endPreview();
+    ref.read(appLookProvider.notifier).endPreview();
     ref.read(selectedTonalityProvider.notifier).endPreview();
 
     // Reset demo sequence so next session starts clean.

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:whatchord_app/core/core.dart';
@@ -89,6 +88,6 @@ void main() {
     }
 
     await setDemo(enabled: false, variant: DemoModeVariant.screenshot);
-    expect(container.read(appThemeModeProvider), ThemeMode.dark);
+    expect(container.read(appLookProvider), AppLook.dark);
   });
 }

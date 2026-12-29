@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/core/core.dart';
 
+import 'look_picker.dart';
+
 class AppearanceSection extends ConsumerWidget {
   const AppearanceSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode = ref.watch(appThemeModeProvider);
+    final look = ref.watch(appLookProvider);
     final palette = ref.watch(appPaletteProvider);
 
     return Column(
@@ -21,37 +23,16 @@ class AppearanceSection extends ConsumerWidget {
         const SubsectionLabel(title: 'Theme'),
         const SizedBox(height: 8),
 
-        SegmentedButton<ThemeMode>(
-          segments: const <ButtonSegment<ThemeMode>>[
-            ButtonSegment(
-              value: ThemeMode.system,
-              label: Text('System'),
-              icon: Icon(Icons.settings_outlined),
-            ),
-            ButtonSegment(
-              value: ThemeMode.light,
-              label: Text('Light'),
-              icon: Icon(Icons.light_mode_outlined),
-            ),
-            ButtonSegment(
-              value: ThemeMode.dark,
-              label: Text('Dark'),
-              icon: Icon(Icons.dark_mode_outlined),
-            ),
-          ],
-          selected: <ThemeMode>{themeMode},
-          onSelectionChanged: (selection) {
-            unawaited(
-              ref
-                  .read(appThemeModeProvider.notifier)
-                  .setThemeMode(selection.first),
-            );
-          },
+        LookPicker(
+          look: look,
+          palette: palette,
+          onChanged: (look) =>
+              unawaited(ref.read(appLookProvider.notifier).setLook(look)),
         ),
 
         const SizedBox(height: 8),
         ListTile(
-          leading: PaletteSwatch(palette: palette),
+          leading: PaletteSwatch(palette: palette, look: look),
           title: const Text('Color Palette'),
           subtitle: Text(palette.label),
           trailing: const Icon(Icons.chevron_right),
@@ -76,6 +57,7 @@ class _PaletteSelectionList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(appPaletteProvider);
+    final look = ref.watch(appLookProvider);
     final cs = Theme.of(context).colorScheme;
     final selectedRowColor = cs.primaryContainer.withValues(alpha: 0.55);
 
@@ -98,7 +80,7 @@ class _PaletteSelectionList extends ConsumerWidget {
                   selectedTileColor: selectedRowColor,
                   textColor: cs.onSurface,
                   iconColor: cs.onSurfaceVariant,
-                  leading: PaletteSwatch(palette: p),
+                  leading: PaletteSwatch(palette: p, look: look),
                   title: Text(p.label),
                   trailing: p == current
                       ? Icon(Icons.check, color: cs.primary)
