@@ -1,3 +1,4 @@
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -48,10 +49,7 @@ List<ChordEvent> _cCadence() => [
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Future<(ProviderContainer, InferredKeyNotifier)> setUpContainer({
-    Duration staleAfter = const Duration(seconds: 30),
-    Duration resetAfter = const Duration(minutes: 2),
-  }) async {
+  Future<(ProviderContainer, InferredKeyNotifier)> setUpContainer() async {
     SharedPreferences.setMockInitialValues(const {});
     final prefs = await SharedPreferences.getInstance();
     final container = ProviderContainer(
@@ -60,8 +58,12 @@ void main() {
         // Sever the live MIDI chain so the capture providers never reach the
         // real device manager; events are recorded directly in these tests.
         midiSoundingNoteNumbersProvider.overrideWith((ref) => const <int>{}),
-        inferredKeyStaleAfterProvider.overrideWithValue(staleAfter),
-        inferredKeyResetAfterProvider.overrideWithValue(resetAfter),
+        inferredKeyStaleAfterProvider.overrideWithValue(
+          const Duration(seconds: 30),
+        ),
+        inferredKeyResetAfterProvider.overrideWithValue(
+          const Duration(minutes: 2),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -108,38 +110,36 @@ void main() {
   test(
     'dims after the stale window and forgets after the reset window',
     () async {
-      final (container, _) = await setUpContainer(
-        staleAfter: const Duration(milliseconds: 40),
-        resetAfter: const Duration(milliseconds: 120),
-      );
-      record(container, _cCadence());
-      expect(container.read(inferredKeyProvider).emphasized, isTrue);
+      final (container, _) = await setUpContainer();
+      fakeAsync((async) {
+        record(container, _cCadence());
+        expect(container.read(inferredKeyProvider).emphasized, isTrue);
 
-      await Future<void>.delayed(const Duration(milliseconds: 70));
-      var state = container.read(inferredKeyProvider);
-      expect(state.freshness, InferredKeyFreshness.stale);
-      expect(state.displayKey, isNotNull);
-      expect(state.emphasized, isFalse);
+        async.elapse(const Duration(seconds: 31));
+        var state = container.read(inferredKeyProvider);
+        expect(state.freshness, InferredKeyFreshness.stale);
+        expect(state.displayKey, isNotNull);
+        expect(state.emphasized, isFalse);
 
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      state = container.read(inferredKeyProvider);
-      expect(state.freshness, InferredKeyFreshness.none);
-      expect(state.displayKey, isNull);
-      expect(state.ranked, isEmpty);
+        async.elapse(const Duration(seconds: 90));
+        state = container.read(inferredKeyProvider);
+        expect(state.freshness, InferredKeyFreshness.none);
+        expect(state.displayKey, isNull);
+        expect(state.ranked, isEmpty);
+      });
     },
   );
 
   test('a new event within the windows keeps the state fresh', () async {
-    final (container, _) = await setUpContainer(
-      staleAfter: const Duration(milliseconds: 80),
-      resetAfter: const Duration(seconds: 10),
-    );
-    record(container, _cCadence());
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    record(container, [
-      _event(4, [0, 4, 7], ChordQuality.major),
-    ]);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final (container, _) = await setUpContainer();
+    fakeAsync((async) {
+      record(container, _cCadence());
+      async.elapse(const Duration(seconds: 20));
+      record(container, [
+        _event(4, [0, 4, 7], ChordQuality.major),
+      ]);
+      async.elapse(const Duration(seconds: 20));
+    });
 
     expect(
       container.read(inferredKeyProvider).freshness,
@@ -148,12 +148,11 @@ void main() {
   });
 
   test('reset after silence restarts the detector warmup', () async {
-    final (container, _) = await setUpContainer(
-      staleAfter: const Duration(milliseconds: 20),
-      resetAfter: const Duration(milliseconds: 40),
-    );
-    record(container, _cCadence());
-    await Future<void>.delayed(const Duration(milliseconds: 80));
+    final (container, _) = await setUpContainer();
+    fakeAsync((async) {
+      record(container, _cCadence());
+      async.elapse(const Duration(seconds: 121));
+    });
     expect(
       container.read(inferredKeyProvider).freshness,
       InferredKeyFreshness.none,

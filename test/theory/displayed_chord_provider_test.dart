@@ -81,6 +81,33 @@ void main() {
 
   void advance(Duration duration) => now = now.add(duration);
 
+  late ProviderContainer container;
+
+  /// Runs [body] on a fake clock that also drives the display's own.
+  Future<void> timed(void Function(FakeAsync async) body) async {
+    container = await makeContainer();
+    fakeAsync((async) {
+      container
+        ..listen(displayedChordProvider, (_, _) {})
+        ..listen(spokenIdentityProvider, (_, _) {});
+      async.flushMicrotasks();
+      body(async);
+    });
+  }
+
+  void wait(FakeAsync async, int ms) {
+    // Step the clock with the timers, so each reads the time it fires at.
+    for (var i = 0; i < ms; i++) {
+      now = now.add(const Duration(milliseconds: 1));
+      async.elapse(const Duration(milliseconds: 1));
+    }
+  }
+
+  void set(FakeAsync async, Set<int> notes) {
+    container.read(_midiNotesProvider.notifier).set(notes);
+    async.elapse(Duration.zero);
+  }
+
   int? settledRoot(ProviderContainer container) =>
       container.read(settledChordProvider)?.identity.rootPc;
 
@@ -111,14 +138,14 @@ void main() {
     expect(settledRoot(container), 5);
   });
 
-  test('the warmup timer promotes without an input change', () async {
-    final container = await makeContainer();
-    await play(container, cMajor);
-    expect(container.read(settledChordProvider), isNull);
+  test('the warmup timer promotes without an input change', () {
+    return timed((async) {
+      set(async, cMajor);
+      expect(container.read(settledChordProvider), isNull);
 
-    advance(const Duration(milliseconds: 250));
-    await Future<void>.delayed(const Duration(milliseconds: 260));
-    expect(settledRoot(container), 0);
+      wait(async, 210);
+      expect(settledRoot(container), 0);
+    });
   });
 
   test('silence clears the settled chord', () async {
@@ -161,27 +188,27 @@ void main() {
     );
   });
 
-  test('the held display bridges the note-dyad-chord warmup', () async {
-    final container = await makeContainer();
-    final held = container.listen(heldIdentityDisplayProvider, (_, _) {});
-    addTearDown(held.close);
+  test('the held display bridges the note-dyad-chord warmup', () {
+    return timed((async) {
+      final held = container.listen(heldIdentityDisplayProvider, (_, _) {});
 
-    await play(container, {60});
-    expect(held.read(), isA<NoteDisplay>());
+      set(async, {60});
+      expect(held.read(), isA<NoteDisplay>());
 
-    await play(container, {60, 64});
-    expect(held.read(), isA<IntervalDisplay>());
+      set(async, {60, 64});
+      expect(held.read(), isA<IntervalDisplay>());
 
-    // The third note enters chord mode; the interval label holds until the
-    // chord shows instead of flashing the waiting placeholder.
-    await play(container, cMajor);
-    expect(held.read(), isA<IntervalDisplay>());
+      // The third note enters chord mode; the interval label holds until the
+      // chord shows instead of flashing the waiting placeholder.
+      set(async, cMajor);
+      expect(held.read(), isA<IntervalDisplay>());
 
-    await Future<void>.delayed(const Duration(milliseconds: 40));
-    expect(held.read(), isA<ChordDisplay>());
+      wait(async, 30);
+      expect(held.read(), isA<ChordDisplay>());
 
-    await play(container, const <int>{});
-    expect(held.read(), isNull);
+      set(async, const {});
+      expect(held.read(), isNull);
+    });
   });
 
   test('lookup bypasses the timing for instant manual feedback', () async {
@@ -194,33 +221,6 @@ void main() {
   });
 
   group('on screen', () {
-    late ProviderContainer container;
-
-    /// Runs [body] on a fake clock that also drives the display's own.
-    Future<void> timed(void Function(FakeAsync async) body) async {
-      container = await makeContainer();
-      fakeAsync((async) {
-        container
-          ..listen(displayedChordProvider, (_, _) {})
-          ..listen(spokenIdentityProvider, (_, _) {});
-        async.flushMicrotasks();
-        body(async);
-      });
-    }
-
-    void wait(FakeAsync async, int ms) {
-      // Step the clock with the timers, so each reads the time it fires at.
-      for (var i = 0; i < ms; i++) {
-        now = now.add(const Duration(milliseconds: 1));
-        async.elapse(const Duration(milliseconds: 1));
-      }
-    }
-
-    void set(FakeAsync async, Set<int> notes) {
-      container.read(_midiNotesProvider.notifier).set(notes);
-      async.elapse(Duration.zero);
-    }
-
     int? shownRoot() => container.read(displayedChordProvider)?.identity.rootPc;
     String? spoken() => container.read(spokenIdentityProvider)?.semanticLabel;
 
