@@ -67,15 +67,12 @@ void main() {
     ),
 
     // -------------------------------------------------------------------------
-    // Slash bass readability: a color/altered tone in the bass names the
-    // sounding pitch, not its interior role, so it avoids wrap and double
-    // accidental spellings. The chord body still carries the harmonic role.
+    // A slash bass is spelled by its role in the chord, like every other chord
+    // tone, even where that takes a wrap letter or a double accidental.
     // -------------------------------------------------------------------------
-
-    // A #9 in the bass would functionally spell as B# (a wrap); prefer C.
     golden(
-      description: 'sharp-nine bass avoids wrap spelling',
-      expectedSymbol: 'A7#9/C',
+      description: 'sharp-nine bass keeps wrap spelling',
+      expectedSymbol: 'A7#9/B#',
       pcs: ['A', 'C#', 'E', 'G', 'C'],
       bass: 'C',
       expectedRoot: 'A',
@@ -83,10 +80,9 @@ void main() {
       expectedQuality: ChordQuality.dominant7,
     ),
 
-    // A #9 in the bass would functionally spell as Cx (double sharp); prefer D.
     golden(
-      description: 'sharp-nine bass avoids double-sharp spelling',
-      expectedSymbol: 'B7#9/D',
+      description: 'sharp-nine bass keeps double-sharp spelling',
+      expectedSymbol: 'B7#9/Cx',
       pcs: ['B', 'D#', 'F#', 'A', 'D'],
       bass: 'D',
       expectedRoot: 'B',
@@ -94,10 +90,9 @@ void main() {
       expectedQuality: ChordQuality.dominant7,
     ),
 
-    // Stacked tensions in the bass stay readable while the body names the roles.
     golden(
-      description: 'upper-structure tension bass stays readable',
-      expectedSymbol: 'A13(#9,#11)/C',
+      description: 'upper-structure tension bass keeps wrap spelling',
+      expectedSymbol: 'A13(#9,#11)/B#',
       pcs: ['A', 'C#', 'E', 'G', 'C', 'D#', 'F#'],
       bass: 'C',
       expectedRoot: 'A',
@@ -105,8 +100,7 @@ void main() {
       expectedQuality: ChordQuality.dominant7,
     ),
 
-    // Contrast: a genuine chord-tone inversion keeps its functional spelling
-    // even as a wrap letter. In C# major the major seventh is B#, not C.
+    // In C# major the major seventh is B#, not C.
     golden(
       description: 'major-seventh bass inversion keeps wrap spelling',
       expectedSymbol: 'C#maj7/B#',

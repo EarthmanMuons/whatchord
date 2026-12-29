@@ -8,7 +8,6 @@ import '../../services/chord_member_degree_formatter.dart';
 import '../../services/chord_member_speller.dart';
 import '../../services/chord_quality_intervals.dart';
 import '../../services/chord_tone_roles.dart';
-import '../../services/note_spelling.dart';
 import '../models/chord_construction.dart';
 import '../models/chord_example.dart';
 import 'construction_derivation.dart';
@@ -32,7 +31,12 @@ abstract final class ChordExampleBuilder {
     required ChordNotationStyle notation,
     NoteNameSystem noteNameSystem = NoteNameSystem.international,
   }) {
-    final displayIdentity = buildConstructionIdentity(state);
+    final parts = _canonicalExampleParts(state);
+    final displayIdentity = _withImpliedBass(
+      buildConstructionIdentity(state),
+      state.bassPc,
+      parts,
+    );
     final presentation = ChordPresentationBuilder.fromIdentity(
       identity: displayIdentity,
       tonality: tonality,
@@ -41,7 +45,6 @@ abstract final class ChordExampleBuilder {
       rootName: state.root.label,
     );
 
-    final parts = _canonicalExampleParts(state);
     final pitchClasses =
         ChordPresentationBuilder.chordMemberPitchClassesFromMask(
           rootPc: state.rootPc,
@@ -79,21 +82,33 @@ abstract final class ChordExampleBuilder {
       ),
       memberPitchClasses: pitchClasses,
       memberPitchClassesInOrder: orderedPitchClasses,
-      bassNames: [
-        for (final interval in parts.intervals)
-          spellSlashBass(
-            (state.rootPc + interval) % 12,
-            tonality: tonality,
-            chordRootName: explicitRootName,
-            role: parts.toneRoles[interval % 12],
-          ),
-      ],
       normalizedVoicing: _canonicalVoicing(
         rootPc: state.rootPc,
         bassPc: bassPc,
         intervals: parts.intervals,
         identity: canonicalExampleIdentity,
       ),
+    );
+  }
+
+  /// Puts a member that the symbol only implies in the bass, such as the ninth
+  /// of a thirteenth chord.
+  static ChordIdentity _withImpliedBass(
+    ChordIdentity identity,
+    int bassPc,
+    _CanonicalExampleParts parts,
+  ) {
+    final interval = (bassPc - identity.rootPc) % 12;
+    final role = parts.toneRoles[interval];
+    if (bassPc == identity.bassPc || role == null) return identity;
+
+    return ChordIdentity(
+      rootPc: identity.rootPc,
+      bassPc: bassPc,
+      quality: identity.quality,
+      extensions: identity.extensions,
+      toneRolesByInterval: {...identity.toneRolesByInterval, interval: role},
+      presentIntervalsMask: identity.presentIntervalsMask | (1 << interval),
     );
   }
 

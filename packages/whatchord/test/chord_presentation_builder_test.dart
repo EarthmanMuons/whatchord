@@ -56,47 +56,65 @@ void main() {
     );
   });
 
-  test('names a bass the way the symbol does', () {
+  test('a bass is spelled like the same note in the chord', () {
     const tonality = Tonality(Tonic.c, TonalityMode.major);
-    final start = constructionWithExtensions(
-      ChordConstruction(
-        rootPc: 1,
-        quality: ChordQuality.dominant7sus4,
-        extensions: const {},
-        bassPc: 1,
-      ),
-      const {
-        ChordExtension.flat9,
-        ChordExtension.sharp9,
-        ChordExtension.sharp11,
-        ChordExtension.flat13,
-      },
-    );
+    var checked = 0;
 
-    for (final bassPc in ChordExampleBuilder.canonicalBassPitchClasses(start)) {
-      if (bassPc == start.rootPc) continue;
-      final example = ChordExampleBuilder.build(
-        state: constructionWithBass(start, bassPc),
-        tonality: tonality,
-        notation: notation,
-      );
-      final presentation = example.presentation;
-      final bass = presentation.symbol.bass!;
-      final index = example.memberPitchClassesInOrder.indexOf(bassPc);
+    for (final root in Tonic.values) {
+      for (final quality in ChordQuality.values) {
+        for (final extension in [null, ...ChordExtension.values]) {
+          final start = constructionWithExtensions(
+            ChordConstruction(
+              rootPc: root.pitchClass,
+              quality: quality,
+              extensions: const {},
+              bassPc: root.pitchClass,
+            ).copyWith(root: root),
+            {?extension},
+          );
+          for (final bassPc in ChordExampleBuilder.canonicalBassPitchClasses(
+            start,
+          )) {
+            if (bassPc == start.rootPc) continue;
+            final example = ChordExampleBuilder.build(
+              state: constructionWithBass(start, bassPc),
+              tonality: tonality,
+              notation: notation,
+            );
+            final index = example.memberPitchClassesInOrder.indexOf(bassPc);
+            final note = example.members[index];
+            final ChordPresentation(:symbol, :longLabel, :spokenLabel) =
+                example.presentation;
 
-      expect(example.bassNames[index], bass);
-      expect(presentation.longLabel, endsWith(' ${noteDisplayLabel(bass)}'));
-      expect(presentation.spokenLabel, endsWith(' ${noteDisplayLabel(bass)}'));
+            expect(symbol.bass, note, reason: '$symbol');
+            expect(longLabel, endsWith(' ${noteDisplayLabel(note)}'));
+            expect(spokenLabel, endsWith(' ${noteDisplayLabel(note)}'));
+            checked++;
+          }
+        }
+      }
     }
+    expect(checked, greaterThan(1000));
+  });
 
-    final sharpEleven = ChordExampleBuilder.build(
-      state: constructionWithBass(start, 7),
-      tonality: tonality,
-      notation: notation,
-    );
-    expect(sharpEleven.presentation.symbol.bass, 'G');
-    expect(sharpEleven.presentation.longLabel, endsWith('over G'));
-    expect(sharpEleven.members, contains('Fx'));
+  test('spells altered fifths and diminished sevenths in the bass', () {
+    String symbol(Tonic root, ChordQuality quality, int interval) =>
+        ChordExampleBuilder.build(
+          state: ChordConstruction(
+            rootPc: root.pitchClass,
+            quality: quality,
+            extensions: const {},
+            bassPc: (root.pitchClass + interval) % 12,
+          ).copyWith(root: root),
+          tonality: const Tonality(Tonic.c, TonalityMode.major),
+          notation: notation,
+        ).presentation.symbol.bass!;
+
+    expect(symbol(Tonic.b, ChordQuality.augmented, 8), 'Fx');
+    expect(symbol(Tonic.fSharp, ChordQuality.augmented, 8), 'Cx');
+    expect(symbol(Tonic.c, ChordQuality.diminished7, 9), 'Bbb');
+    expect(symbol(Tonic.cSharp, ChordQuality.major, 4), 'E#');
+    expect(symbol(Tonic.gFlat, ChordQuality.major, 4), 'Bb');
   });
 
   test('rotates first-inversion slash bass above root position', () {
