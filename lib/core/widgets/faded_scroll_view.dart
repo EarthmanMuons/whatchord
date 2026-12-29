@@ -7,12 +7,16 @@ class FadedScrollView extends StatefulWidget {
     this.padding,
     this.fadeColor,
     this.maintainVisualPositionOnResize = false,
+    this.topToken,
   });
 
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final Color? fadeColor;
   final bool maintainVisualPositionOnResize;
+
+  /// Returns to the top when this changes, for content that starts over.
+  final Object? topToken;
 
   @override
   State<FadedScrollView> createState() => _FadedScrollViewState();
@@ -38,6 +42,9 @@ class _FadedScrollViewState extends State<FadedScrollView> {
   @override
   void didUpdateWidget(covariant FadedScrollView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.topToken != oldWidget.topToken && _controller.hasClients) {
+      _controller.jumpTo(0);
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _updateFades();
     });

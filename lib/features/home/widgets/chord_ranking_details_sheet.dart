@@ -142,12 +142,29 @@ class ChordRankingDetails extends StatefulWidget {
 }
 
 class _ChordRankingDetailsState extends State<ChordRankingDetails> {
-  final _faceKeys = List.generate(5, (_) => GlobalKey<_RankedCandidateState>());
+  /// Which side shows, apart from the readings in [_turned].
+  bool _showCosts = false;
+  final _turned = <ChordIdentity>{};
 
-  void _toggleAllFaces() {
-    for (final key in _faceKeys) {
-      key.currentState?._toggleFace();
-    }
+  bool _showsCosts(ChordIdentity identity) =>
+      _showCosts != _turned.contains(identity);
+
+  void _turn(ChordIdentity identity) => setState(() {
+    if (!_turned.remove(identity)) _turned.add(identity);
+  });
+
+  void _turnAllWith(ChordIdentity identity) => setState(() {
+    _showCosts = !_showsCosts(identity);
+    _turned.clear();
+  });
+
+  @override
+  void didUpdateWidget(ChordRankingDetails old) {
+    super.didUpdateWidget(old);
+    _turned.retainAll([
+      for (final row in _visibleCandidates(widget.candidates))
+        row.candidate.identity,
+    ]);
   }
 
   @override
@@ -160,7 +177,6 @@ class _ChordRankingDetailsState extends State<ChordRankingDetails> {
     Widget row(int i) {
       final identity = visible[i].candidate.identity;
       return _RankedCandidate(
-        key: _faceKeys[i],
         rank: i + 1,
         row: visible[i],
         thisCandidate: visible[i].candidate,
@@ -175,12 +191,15 @@ class _ChordRankingDetailsState extends State<ChordRankingDetails> {
           noteNameSystem: widget.noteNameSystem,
         ),
         inPanel: widget.inPanel,
-        onLongPress: _toggleAllFaces,
+        showCosts: _showsCosts(identity),
+        onTap: () => _turn(identity),
+        onLongPress: () => _turnAllWith(identity),
       );
     }
 
     return FadedScrollView(
       fadeColor: widget.fadeColor,
+      topToken: visible.first.candidate.identity,
       padding: widget.padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -241,9 +260,8 @@ List<ExplainedCandidate> _visibleCandidates(
   return candidates.take(5).toList(growable: false);
 }
 
-class _RankedCandidate extends StatefulWidget {
+class _RankedCandidate extends StatelessWidget {
   const _RankedCandidate({
-    super.key,
     required this.rank,
     required this.row,
     required this.thisCandidate,
@@ -254,6 +272,8 @@ class _RankedCandidate extends StatefulWidget {
     required this.noteNameSystem,
     required this.longLabel,
     required this.inPanel,
+    required this.showCosts,
+    required this.onTap,
     required this.onLongPress,
   });
 
@@ -267,50 +287,39 @@ class _RankedCandidate extends StatefulWidget {
   final NoteNameSystem noteNameSystem;
   final String longLabel;
   final bool inPanel;
+  final bool showCosts;
+  final VoidCallback onTap;
   final VoidCallback onLongPress;
-
-  @override
-  State<_RankedCandidate> createState() => _RankedCandidateState();
-}
-
-class _RankedCandidateState extends State<_RankedCandidate> {
-  bool _showCosts = false;
-
-  void _toggleFace() {
-    setState(() => _showCosts = !_showCosts);
-  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final tier = widget.rank == 1
+    final tier = rank == 1
         ? _CandidateTier.chosen
-        : (widget.isAlternative
-              ? _CandidateTier.possible
-              : _CandidateTier.unlikely);
+        : (isAlternative ? _CandidateTier.possible : _CandidateTier.unlikely);
     final motion = Motion.of(context);
 
     return Semantics(
       button: true,
-      toggled: _showCosts,
-      label: '${widget.longLabel}, rank ${widget.rank}',
-      hint: _showCosts
+      toggled: showCosts,
+      label: '$longLabel, rank $rank',
+      hint: showCosts
           ? 'Tap to show the plain-language explanation. '
                 'Long press to flip all ranked chords'
           : 'Tap to show cost details. Long press to flip all ranked chords',
       child: Material(
-        color: widget.inPanel ? Colors.transparent : cs.surface,
+        color: inPanel ? Colors.transparent : cs.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: widget.rank == 1 && !widget.inPanel
+          side: rank == 1 && !inPanel
               ? BorderSide(color: cs.outlineVariant)
               : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: _toggleFace,
-          onLongPress: widget.onLongPress,
+          onTap: onTap,
+          onLongPress: onLongPress,
           child: MotionSize(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeInOutCubic,
@@ -334,31 +343,31 @@ class _RankedCandidateState extends State<_RankedCandidate> {
                 ),
               ),
               child: Padding(
-                key: ValueKey(_showCosts),
-                padding: widget.inPanel
+                key: ValueKey(showCosts),
+                padding: inPanel
                     ? const EdgeInsets.symmetric(vertical: 12)
                     : const EdgeInsets.all(12),
-                child: _showCosts
+                child: showCosts
                     ? _CandidateCostBack(
-                        rank: widget.rank,
+                        rank: rank,
                         tier: tier,
-                        row: widget.row,
-                        symbol: widget.symbol,
-                        inPanel: widget.inPanel,
-                        tonality: widget.tonality,
-                        noteNameSystem: widget.noteNameSystem,
-                        decision: widget.nextDecision,
-                        winner: widget.thisCandidate,
+                        row: row,
+                        symbol: symbol,
+                        inPanel: inPanel,
+                        tonality: tonality,
+                        noteNameSystem: noteNameSystem,
+                        decision: nextDecision,
+                        winner: thisCandidate,
                       )
                     : _CandidateExplanationFront(
-                        rank: widget.rank,
-                        row: widget.row,
-                        symbol: widget.symbol,
-                        inPanel: widget.inPanel,
-                        longLabel: widget.longLabel,
+                        rank: rank,
+                        row: row,
+                        symbol: symbol,
+                        inPanel: inPanel,
+                        longLabel: longLabel,
                         tier: tier,
-                        nextDecision: widget.nextDecision,
-                        winner: widget.thisCandidate,
+                        nextDecision: nextDecision,
+                        winner: thisCandidate,
                       ),
               ),
             ),

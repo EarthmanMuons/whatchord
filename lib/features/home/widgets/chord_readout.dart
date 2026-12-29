@@ -32,7 +32,7 @@ class ChordReadout extends ConsumerWidget {
 
     return AnimatedSwitcher(
       // The prompt eases in, while chords appear at once.
-      duration: Duration(milliseconds: identity == null ? 400 : 140),
+      duration: Duration(milliseconds: identity == null ? 400 : 0),
       reverseDuration: const Duration(milliseconds: 90),
       layoutBuilder: (current, previous) =>
           Stack(fit: StackFit.expand, children: [...previous, ?current]),
