@@ -62,6 +62,9 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   every scale degree.
 - The Key Signature page keeps only its title and a way back, like the other
   pages you open from the main one. A detected key is lettered like a chord.
+- While Auto has no key, chords are named as they would be in C major, the scale
+  explorer opens on C major, and the key bar hides its scale degrees. Switching
+  back to Manual restores the key you last had.
 
 ### Fixed
 

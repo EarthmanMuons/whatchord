@@ -142,6 +142,40 @@ void main() {
     expect(container.read(selectedTonalityProvider), _aMinorTonality);
   });
 
+  test('auto mode falls back to C major until a key is found', () async {
+    final container = await makeContainer({
+      'key.autoModeEnabled': true,
+      'theory.selectedTonality': 'A|minor',
+    });
+    await pumpEventQueue();
+    expect(container.read(selectedTonalityProvider), _cMajorTonality);
+    expect(container.read(keyModeProvider), KeyMode.auto);
+
+    record(container, _gMajorPhrase());
+    await pumpEventQueue();
+    expect(container.read(selectedTonalityProvider).tonic, Tonic.g);
+
+    container.read(inferredKeyProvider.notifier).reset();
+    await pumpEventQueue();
+    expect(container.read(selectedTonalityProvider), _cMajorTonality);
+    expect(container.read(keyModeProvider), KeyMode.auto);
+  });
+
+  test('trying auto without playing keeps the manual key', () async {
+    final container = await makeContainer({
+      'theory.selectedTonality': 'A|minor',
+    });
+    expect(container.read(selectedTonalityProvider), _aMinorTonality);
+
+    final mode = container.read(keyModeProvider.notifier);
+    await mode.setMode(KeyMode.auto);
+    await pumpEventQueue();
+    expect(container.read(selectedTonalityProvider), _cMajorTonality);
+
+    await mode.setMode(KeyMode.manual);
+    expect(container.read(selectedTonalityProvider), _aMinorTonality);
+  });
+
   test('adoption waits for the claim streak', () async {
     final container = await makeContainer({'key.autoModeEnabled': true});
     // The shipped warmup gate is one event, so a clear G major triad claims

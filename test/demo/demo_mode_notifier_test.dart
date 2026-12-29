@@ -58,9 +58,13 @@ void main() {
     await setDemo(enabled: true);
     await setDemo(enabled: false);
 
-    expect(container.read(selectedTonalityProvider), _gMajor);
+    // Nothing has been detected yet, so the saved key waits for manual mode.
+    expect(container.read(selectedTonalityProvider), _cMajor);
     expect(container.read(keyModeProvider), KeyMode.auto);
     expect(stored(), _saved);
+
+    await container.read(keyModeProvider.notifier).setMode(KeyMode.manual);
+    expect(container.read(selectedTonalityProvider), _gMajor);
   });
 
   test('a key picked during the demo is kept', () async {
