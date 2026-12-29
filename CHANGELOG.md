@@ -41,7 +41,7 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - The opening prompt returns three seconds after you stop playing instead of
   eight. With no keyboard connected, it suggests connecting one.
 - The top bar shows the name of the connected instrument, or what the connection
-  needs.
+  needs. It fades from one to the next.
 - Entering notes by hand is easier. The button is now a labeled note with a plus
   instead of a magnifying glass, Undo and Clear sit beside the notes they
   change, and the note buttons are wider.

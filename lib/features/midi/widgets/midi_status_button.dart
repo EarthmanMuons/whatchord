@@ -1,10 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:whatchord_app/core/core.dart';
+
 import '../models/midi_connection.dart';
 import '../models/midi_connection_status.dart';
 import '../models/midi_device.dart';
 import '../providers/midi_connection_status_provider.dart';
+
+const _changeDuration = Duration(milliseconds: 300);
 
 /// The connection as an icon and a name: the instrument's when connected, or
 /// what needs doing.
@@ -27,6 +31,35 @@ class MidiStatusButton extends ConsumerWidget {
       MidiConnectionPhase.idle => 'Connect MIDI',
       _ => status.title,
     };
+
+    final motion = Motion.of(context);
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _CrossFade(
+          // Reconnecting keeps the spinner that connecting started.
+          id: _isBusy(status.phase)
+              ? null
+              : (status.phase, status.deviceTransport),
+          child: _phaseIcon(status, color: cs.primary, badgeColor: cs.error),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: _CrossFade(
+            id: label,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textScaler: MediaQuery.textScalerOf(context)
+                  .clamp(maxScaleFactor: 1.6),
+              style: Theme.of(context).textTheme.labelLarge!
+                  .copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ),
+      ],
+    );
 
     return Semantics(
       container: true,
@@ -53,28 +86,60 @@ class MidiStatusButton extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(12, 4, 16, 4),
             iconSize: 18,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _phaseIcon(status, color: cs.primary, badgeColor: cs.error),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textScaler: MediaQuery.textScalerOf(context)
-                      .clamp(maxScaleFactor: 1.6),
-                  style: Theme.of(context).textTheme.labelLarge!
-                      .copyWith(fontSize: 15, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
+          // Keeps a longer name inside while the button shrinks.
+          child: ClipRect(
+            child: motion.reduced
+                ? content
+                : AnimatedSize(
+                    duration: _changeDuration,
+                    curve: Curves.easeInOutCubic,
+                    alignment: Alignment.centerLeft,
+                    child: content,
+                  ),
           ),
         ),
       ),
     );
   }
+}
+
+bool _isBusy(MidiConnectionPhase phase) =>
+    phase == MidiConnectionPhase.connecting ||
+    phase == MidiConnectionPhase.retrying;
+
+/// Fades one child out and then the next one in, taking the next one's size.
+class _CrossFade extends StatelessWidget {
+  const _CrossFade({required this.id, required this.child});
+
+  final Object? id;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => AnimatedSwitcher(
+      duration: _changeDuration,
+      switchInCurve: const Interval(0.4, 1),
+      switchOutCurve: const Interval(0.6, 1),
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.centerLeft,
+        clipBehavior: Clip.none,
+        children: [
+          for (final child in previous)
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+                child: Center(widthFactor: 1, child: child),
+              ),
+            ),
+          ?current,
+        ],
+      ),
+      child: KeyedSubtree(key: ValueKey(id), child: child),
+    ),
+  );
 }
 
 Widget _phaseIcon(
@@ -91,10 +156,20 @@ Widget _phaseIcon(
   }),
   MidiConnectionPhase.connecting ||
   MidiConnectionPhase.retrying => SizedBox.square(
-    dimension: 20,
-    child: CircularProgressIndicator.adaptive(
-      strokeWidth: 2,
-      valueColor: AlwaysStoppedAnimation<Color>(color),
+    // The size of the icons, so the name beside it stays put.
+    dimension: 18,
+    child: FittedBox(
+      child: Padding(
+        // Room for the stroke, which straddles the edge.
+        padding: const EdgeInsets.all(1),
+        child: SizedBox.square(
+          dimension: 20,
+          child: CircularProgressIndicator.adaptive(
+            strokeWidth: 2,
+            valueColor: AlwaysStoppedAnimation<Color>(color),
+          ),
+        ),
+      ),
     ),
   ),
   MidiConnectionPhase.bluetoothUnavailable ||
