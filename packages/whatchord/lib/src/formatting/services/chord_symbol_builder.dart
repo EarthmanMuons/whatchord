@@ -23,7 +23,7 @@ class ChordSymbolBuilder {
     if (identity.hasSlashBass && !identity.hasImpliedRoot) {
       final interval = (identity.bassPc - identity.rootPc) % 12;
       final role = identity.toneRolesByInterval[interval];
-      bass = spellSlashBass(
+      bass = spellPitchClass(
         identity.bassPc,
         tonality: tonality,
         chordRootName: root,

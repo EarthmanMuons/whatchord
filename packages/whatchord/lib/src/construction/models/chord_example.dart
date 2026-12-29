@@ -14,7 +14,6 @@ class ChordExample {
     required this.memberDegrees,
     required this.memberPitchClasses,
     required this.memberPitchClassesInOrder,
-    required this.bassNames,
     required this.normalizedVoicing,
   });
 
@@ -35,10 +34,6 @@ class ChordExample {
 
   /// Member pitch classes in stack order, aligned with [members].
   final List<int> memberPitchClassesInOrder;
-
-  /// Each member spelled as a slash bass, aligned with [members]. A bass avoids
-  /// the double sharps and flats that a member's role can call for.
-  final List<String> bassNames;
 
   /// Example MIDI voicing in a playable register, low to high.
   final List<int> normalizedVoicing;

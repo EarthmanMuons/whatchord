@@ -386,13 +386,14 @@ D</span>. The seventh belongs to the quality rather than the extensions, so it
 never drops out this way and <span class="chord">C7 / B♭</span> stays
 <span class="chord">C7 / B♭</span>.
 
-The slash note names the pitch a player sounds, so it favors a readable
-spelling. When the bass is a genuine chord tone, its conventional inversion
-spelling is kept, even where that means a less common letter, as with
-<span class="chord">C♯maj7 / B♯</span>. But when the bass is a color or altered
-tone, the sounding spelling wins, so a sharp ninth in the bass is
-<span class="chord">A7(♯9) / C</span>, not <span class="chord not-used">A7(♯9) /
-B♯</span>, and double accidentals are avoided.
+The slash note follows the same spelling it would have higher in the chord. The
+raised fifth of B augmented is F𝄪, so with that note in the bass the chord is
+<span class="chord">Baug / F𝄪</span>, not <span class="chord not-used">Baug /
+G</span>. A G would represent a lowered sixth above B. The same rule gives
+<span class="chord">C♯maj7 / B♯</span> and <span class="chord">A7(♯9) /
+B♯</span>. Lead sheets and written arrangements sometimes favor simpler
+enharmonic spellings for readability or musical context. WhatChord consistently
+spells each note according to its role in the identified chord.
 
 ## Polychords
 

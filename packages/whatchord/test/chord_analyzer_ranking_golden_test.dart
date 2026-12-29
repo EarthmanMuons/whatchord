@@ -555,7 +555,7 @@ void main() {
     golden(
       description:
           'complete altered dominant sharp-nine bass beats sus add-color',
-      expectedSymbol: 'A7(#5,#9)/C',
+      expectedSymbol: 'A7(#5,#9)/B#',
       pcs: ['C', 'Db', 'F', 'G', 'A'],
       bass: 'C',
       expectedRoot: 'A',
@@ -578,7 +578,7 @@ void main() {
     golden(
       description:
           'complete sharp-nine sharp-eleven dominant beats split-third sixth',
-      expectedSymbol: 'A7(#9,#11)/C',
+      expectedSymbol: 'A7(#9,#11)/B#',
       pcs: ['C', 'Db', 'Eb', 'E', 'G', 'A'],
       bass: 'C',
       expectedRoot: 'A',
@@ -614,7 +614,7 @@ void main() {
     golden(
       description:
           'complete altered dominant thirteenth beats colored split-third sixth',
-      expectedSymbol: 'A13(#9,#11)/C',
+      expectedSymbol: 'A13(#9,#11)/B#',
       expectedAlternatives: ['Eb(13,b9,#9,#11)/C'],
       pcs: ['C', 'Db', 'Eb', 'E', 'F#', 'G', 'A'],
       bass: 'C',
@@ -696,7 +696,7 @@ void main() {
     golden(
       description:
           'complete flat-thirteenth altered dominant beats root-position add-eleven split-third sixth',
-      expectedSymbol: 'F#7(#9,#11,b13)/A',
+      expectedSymbol: 'F#7(#9,#11,b13)/Gx',
       pcs: ['C', 'Db', 'D', 'E', 'F#', 'A', 'Bb'],
       bass: 'A',
       expectedRoot: 'F#',
@@ -1199,7 +1199,7 @@ void main() {
       description:
           'seventh-bass flat-five dominant beats altered-fifth bass dominant',
       expectedSymbol: 'D9b5/C',
-      expectedAlternatives: ['E9#5/C', 'Ab7(#5,#11)/C'],
+      expectedAlternatives: ['E9#5/B#', 'Ab7(#5,#11)/C'],
       pcs: ['C', 'D', 'E', 'F#', 'Ab'],
       bass: 'C',
       expectedRoot: 'D',
@@ -1234,7 +1234,7 @@ void main() {
     golden(
       description:
           'complete lydian flat-thirteen dominant beats remote altered fifth dominant',
-      expectedSymbol: 'F#(9,#11,b13)/C',
+      expectedSymbol: 'F#(9,#11,b13)/B#',
       pcs: ['C', 'Db', 'D', 'E', 'F#', 'Ab', 'Bb'],
       bass: 'C',
       expectedRoot: 'F#',
@@ -1315,7 +1315,7 @@ void main() {
       description:
           'complete altered flat-nine dominant beats remote minor thirteenth',
       expectedSymbol: 'C9(b9,#11)',
-      expectedAlternatives: ['F#7(b9,#11,b13)/C'],
+      expectedAlternatives: ['F#7(b9,#11,b13)/B#'],
       pcs: ['C', 'Db', 'D', 'E', 'F#', 'G', 'Bb'],
       bass: 'C',
       expectedRoot: 'C',

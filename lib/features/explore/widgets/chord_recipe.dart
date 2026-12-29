@@ -306,7 +306,7 @@ class _ChordRecipeState extends State<ChordRecipe> {
   List<StripOption> _bassOptions() {
     final example = widget.example;
     return [
-      for (final (index, name) in example.bassNames.indexed)
+      for (final (index, name) in example.members.indexed)
         if (example.memberPitchClassesInOrder[index] case final pc)
           _choice(
             pc == widget.state.rootPc

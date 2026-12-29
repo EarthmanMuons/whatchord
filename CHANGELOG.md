@@ -74,6 +74,9 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   explorer opens on C major, and the key bar hides its scale degrees. Switching
   back to Manual restores the key you last had. With no keyboard connected, the
   Key Signature page explains how to get a key.
+- A bass note is spelled by its place in the chord, matching the chord's own
+  notes. B augmented over its raised fifth is now Baug/F𝄪 instead of Baug/G, and
+  A7(♯9) over its ninth is A7(♯9)/B♯ instead of A7(♯9)/C.
 - Opening a shared chord shows it in the key it was shared in, then returns to
   your own key when you close it. It used to replace your key.
 
@@ -81,8 +84,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 - "Why this chord?" now explains chords entered by hand instead of saying that
   no details are available.
-- A chord's full name now spells its bass the way the symbol does, such as "over
-  G" for a chord ending in /G, instead of using a double sharp or flat.
+- Choosing the ninth of an 11th or 13th chord as the bass in Explore now shows
+  it in the symbol and name.
 - Section headings in Settings wrap instead of running off the screen at large
   text sizes.
 - The note buttons for entering notes by hand follow the Note Names setting. On
