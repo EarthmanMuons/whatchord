@@ -51,6 +51,16 @@ class LookupPad extends ConsumerWidget {
   // bottom safe-area inset are the real limiters.
   static const double _maxCellHeight = 120;
 
+  static const double _topPadding = 6;
+
+  /// Enough for two rows of [minTapTarget], counting the gaps, which also take
+  /// taps.
+  static double minHeight(BuildContext context) =>
+      _topPadding + minTapTarget * 2 + _bottomPadding(context);
+
+  static double _bottomPadding(BuildContext context) =>
+      math.max(8, MediaQuery.paddingOf(context).bottom);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
@@ -64,8 +74,11 @@ class LookupPad extends ConsumerWidget {
     }
     final bassPc = pcs.isEmpty ? null : pcs.first;
 
-    String labelFor(int pc) =>
-        noteDisplayLabel(normalizeNoteNameToAscii(names[pc]));
+    final noteNameSystem = ref.watch(noteNameSystemProvider);
+    String labelFor(int pc) => noteDisplayLabel(
+      normalizeNoteNameToAscii(names[pc]),
+      noteNameSystem: noteNameSystem,
+    );
 
     // Keep the buttons clear of the screen's safe areas (home indicator and
     // bottom rounded corners, plus side cutouts in landscape where the section
@@ -73,7 +86,6 @@ class LookupPad extends ConsumerWidget {
     // inset. The bottom inset already provides its margin, so don't stack an
     // extra one on top of it.
     final safeArea = MediaQuery.paddingOf(context);
-    final bottomPadding = safeArea.bottom > 8 ? safeArea.bottom : 8.0;
     // Symmetric side inset (largest cutout applied to both sides) to match the
     // app bar and tonality bar.
     final sideInset =
@@ -82,7 +94,12 @@ class LookupPad extends ConsumerWidget {
     return ColoredBox(
       color: cs.surfaceContainerLow,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(sideInset, 6, sideInset, bottomPadding),
+        padding: EdgeInsets.fromLTRB(
+          sideInset,
+          _topPadding,
+          sideInset,
+          _bottomPadding(context),
+        ),
         child: LayoutBuilder(
           builder: (context, constraints) {
             // Rows grow with available height (capped), vertically
