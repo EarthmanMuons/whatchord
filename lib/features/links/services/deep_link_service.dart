@@ -10,6 +10,6 @@ class DeepLinkService {
   /// The link that cold-launched the app, if any.
   Future<Uri?> getInitialLink() => _appLinks.getInitialLink();
 
-  /// Links delivered while the app is already running.
+  /// Every link, starting with the one that launched the app.
   Stream<Uri> get uriLinkStream => _appLinks.uriLinkStream;
 }

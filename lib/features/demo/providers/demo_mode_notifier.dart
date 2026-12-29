@@ -89,7 +89,9 @@ class DemoModeNotifier extends Notifier<bool> {
       ref.read(appLookProvider.notifier).preview(look);
     }
     if (step.tonality case final tonality?) {
-      ref.read(selectedTonalityProvider.notifier).preview(tonality);
+      ref
+          .read(selectedTonalityProvider.notifier)
+          .preview(tonality, TonalityPreview.demo);
     }
   }
 
@@ -101,7 +103,9 @@ class DemoModeNotifier extends Notifier<bool> {
   void _exitDemo() {
     _cancelAutoAdvance();
     ref.read(appLookProvider.notifier).endPreview();
-    ref.read(selectedTonalityProvider.notifier).endPreview();
+    ref
+        .read(selectedTonalityProvider.notifier)
+        .endPreview(TonalityPreview.demo);
 
     // Reset demo sequence so next session starts clean.
     ref.read(demoSequenceProvider.notifier).reset();

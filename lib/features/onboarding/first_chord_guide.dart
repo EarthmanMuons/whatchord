@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:whatchord_app/features/theory/theory.dart';
+
 /// What the first-chord guide says next.
 @immutable
 class FirstChordGuide {
@@ -13,16 +15,21 @@ class FirstChordGuide {
 
   /// The step for the notes entered so far. It leads to C major and then
   /// Cmaj7, but any three different notes make a first chord.
-  factory FirstChordGuide.forNotes(List<int> pitchClasses) {
+  factory FirstChordGuide.forNotes(
+    List<int> pitchClasses, {
+    NoteNameSystem noteNameSystem = NoteNameSystem.international,
+  }) {
+    String name(int note) =>
+        noteDisplayLabel(_names[note]!, noteNameSystem: noteNameSystem);
     final notes = pitchClasses.toSet();
     final onPath =
         notes.isEmpty ||
         (pitchClasses.first == _path.first && notes.every(_path.contains));
 
     if (setEquals(notes, _path.toSet())) {
-      return const FirstChordGuide(
+      return FirstChordGuide(
         title: "That's your first chord",
-        hint: 'Add B to see it change.',
+        hint: 'Add ${name(_seventh)} to see it change.',
         nextPitchClass: _seventh,
         canFinish: true,
       );
@@ -50,7 +57,7 @@ class FirstChordGuide {
 
     final next = _path.firstWhere((note) => !notes.contains(note));
     return FirstChordGuide(
-      title: notes.isEmpty ? 'Tap C' : 'Now tap ${_names[next]}',
+      title: '${notes.isEmpty ? 'Tap' : 'Now tap'} ${name(next)}',
       hint: switch (notes.length) {
         0 => 'Or connect a MIDI keyboard to play.',
         1 => 'Two notes make an interval.',
@@ -63,7 +70,7 @@ class FirstChordGuide {
 
   static const _path = [0, 4, 7];
   static const _seventh = 11;
-  static const _names = {0: 'C', 4: 'E', 7: 'G'};
+  static const _names = {0: 'C', 4: 'E', 7: 'G', 11: 'B'};
 
   final String title;
   final String hint;

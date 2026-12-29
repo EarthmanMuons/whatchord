@@ -17,6 +17,7 @@ final firstChordGuideProvider = Provider<FirstChordGuide?>((ref) {
   if (!ref.watch(firstChordGuideActiveProvider)) return null;
   return FirstChordGuide.forNotes(
     ref.watch(lookupModeProvider.select((s) => s.pitchClasses)),
+    noteNameSystem: ref.watch(noteNameSystemProvider),
   );
 });
 
@@ -38,7 +39,10 @@ class FirstChordGuideNotifier extends Notifier<bool> {
       ..clear();
     ref
         .read(selectedTonalityProvider.notifier)
-        .preview(const Tonality(Tonic.c, TonalityMode.major));
+        .preview(
+          const Tonality(Tonic.c, TonalityMode.major),
+          TonalityPreview.guide,
+        );
     state = true;
   }
 
@@ -49,10 +53,14 @@ class FirstChordGuideNotifier extends Notifier<bool> {
     ref.read(lookupModeProvider.notifier).exit();
   }
 
+  /// Ends the guide but leaves note entry open, for a chord that takes over.
+  void yieldToChord() => _end();
+
   void _end() {
     if (!state) return;
     state = false;
-    final tonality = ref.read(selectedTonalityProvider.notifier);
-    if (tonality.isPreviewing()) tonality.endPreview();
+    ref
+        .read(selectedTonalityProvider.notifier)
+        .endPreview(TonalityPreview.guide);
   }
 }

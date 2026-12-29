@@ -52,7 +52,9 @@ class _HomePageState extends ConsumerState<HomePage> {
   void initState() {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeStartGuide());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_maybeStartGuide());
+    });
 
     _midiSub = ref.listenManual(midiConnectionStateProvider, (prev, next) {
       if (!mounted) return;
@@ -77,9 +79,15 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   /// Starts the first-chord guide on the first launch, unless an instrument is
-  /// already connected.
-  void _maybeStartGuide() {
+  /// already connected. A launch from a shared chord leaves it for next time.
+  Future<void> _maybeStartGuide() async {
     if (!mounted || ref.read(guideSeenProvider)) return;
+    final link = await ref.read(initialLinkProvider.future);
+    if (!mounted || (link != null && ChordLink.parse(link) != null)) return;
+    // One may also have arrived while waiting.
+    if (ref.read(tonalityPreviewProvider) == TonalityPreview.sharedChord) {
+      return;
+    }
 
     unawaited(ref.read(guideSeenProvider.notifier).markSeen());
     final connected =
@@ -313,24 +321,30 @@ class _ShareButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final link = ref.watch(shareLinkProvider);
+    final sounding = ref.watch(
+      soundingNotesProvider.select((notes) => notes.isNotEmpty),
+    );
     final idle = ref.watch(playPromptVisibleProvider);
 
     return FadeIn(
-      visible: link != null || !idle,
-      dimmed: link == null,
+      visible: sounding || !idle,
+      dimmed: !sounding,
       child: IconButton(
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         icon: const Icon(Icons.ios_share),
         tooltip: 'Share chord',
         // The fade shows when it is out of use.
         disabledColor: Theme.of(context).colorScheme.onSurfaceVariant,
-        onPressed: link == null ? null : () => _share(context, link),
+        onPressed: sounding ? () => _share(context, ref) : null,
       ),
     );
   }
 
-  void _share(BuildContext context, Uri link) {
+  void _share(BuildContext context, WidgetRef ref) {
+    // Read on demand, since choosing its key can take another analysis.
+    final link = ref.read(shareLinkProvider);
+    if (link == null) return;
+
     // Anchor the iPad popover to the button.
     final box = context.findRenderObject() as RenderBox?;
     final overlay =
@@ -470,6 +484,7 @@ class _HomeLandscapePhone extends ConsumerWidget {
           highlightedNotes: highlightedNotes,
           impliedNotes: impliedNotes,
           overlay: _LookupOverlay(active: lookupActive),
+          openOverlayHeight: lookupActive ? LookupPad.minHeight(context) : null,
           hasTonalityBar: true,
           topBar: FullScreenCollapse(
             child: TonalityBar(
@@ -623,6 +638,9 @@ class _HomeStacked extends ConsumerWidget {
               highlightedNotes: highlightedNotes,
               impliedNotes: impliedNotes,
               overlay: _LookupOverlay(active: lookupActive),
+              openOverlayHeight: lookupActive
+                  ? LookupPad.minHeight(context)
+                  : null,
               hasTonalityBar: true,
               topBar: FullScreenCollapse(
                 child: TonalityBar(

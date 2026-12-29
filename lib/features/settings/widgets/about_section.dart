@@ -66,7 +66,8 @@ class AboutSection extends ConsumerWidget {
               context,
               onReplayGuide: () {
                 ref.read(firstChordGuideActiveProvider.notifier).start();
-                Navigator.of(context).pop();
+                // Settings can also open from Explore.
+                Navigator.of(context).popUntil((route) => route.isFirst);
               },
             ),
           ),

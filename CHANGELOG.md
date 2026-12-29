@@ -88,6 +88,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - The note buttons for entering notes by hand follow the Note Names setting. On
   short screens they are taller, and taps near their top edge no longer reach
   the piano's resize handle.
+- A chord shared from Ensemble mode opens in the key it was named in, even after
+  WhatChord has detected another one.
 
 ## [2026.12.27] - 2026-12-27
 

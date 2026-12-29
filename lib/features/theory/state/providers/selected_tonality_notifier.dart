@@ -10,20 +10,27 @@ final selectedTonalityProvider =
       SelectedTonalityNotifier.new,
     );
 
-/// Whether the demo, the guide, or a shared chord is showing a key of its own.
-final tonalityPreviewingProvider =
-    NotifierProvider<TonalityPreviewingNotifier, bool>(
-      TonalityPreviewingNotifier.new,
+/// What can show a key of its own for a while.
+enum TonalityPreview { demo, guide, sharedChord }
+
+/// What is showing a key of its own, if anything. The latest one wins.
+final tonalityPreviewProvider =
+    NotifierProvider<TonalityPreviewNotifier, TonalityPreview?>(
+      TonalityPreviewNotifier.new,
     );
 
-class TonalityPreviewingNotifier extends Notifier<bool> {
+final tonalityPreviewingProvider = Provider<bool>(
+  (ref) => ref.watch(tonalityPreviewProvider) != null,
+);
+
+class TonalityPreviewNotifier extends Notifier<TonalityPreview?> {
   @override
-  bool build() {
+  TonalityPreview? build() {
     ref.watch(settingsStoreProvider);
-    return false;
+    return null;
   }
 
-  void _set(bool value) => state = value;
+  void _set(TonalityPreview? value) => state = value;
 }
 
 class SelectedTonalityNotifier extends Notifier<Tonality> {
@@ -47,15 +54,17 @@ class SelectedTonalityNotifier extends Notifier<Tonality> {
     return stored == null ? null : _deserializeTonality(stored);
   }
 
-  /// Shows [tonality] without saving it, until [endPreview].
-  void preview(Tonality tonality) {
-    _setPreviewing(true);
+  /// Shows [tonality] without saving it, until [source] ends its preview.
+  void preview(Tonality tonality, TonalityPreview source) {
+    _setPreview(source);
     state = tonality;
   }
 
-  void endPreview() {
+  /// Does nothing once something else has taken over from [source].
+  void endPreview(TonalityPreview source) {
+    if (ref.read(tonalityPreviewProvider) != source) return;
     state = _forgotten ? _defaultTonality : _readSaved();
-    _setPreviewing(false);
+    _setPreview(null);
   }
 
   /// Falls back to C major while no key is known, keeping the saved one for
@@ -75,13 +84,13 @@ class SelectedTonalityNotifier extends Notifier<Tonality> {
   bool isForgotten() => _forgotten;
 
   /// Whether the current tonality is a [preview] nobody chose.
-  bool isPreviewing() => ref.read(tonalityPreviewingProvider);
+  bool isPreviewing() => ref.read(tonalityPreviewProvider) != null;
 
-  void _setPreviewing(bool value) =>
-      ref.read(tonalityPreviewingProvider.notifier)._set(value);
+  void _setPreview(TonalityPreview? source) =>
+      ref.read(tonalityPreviewProvider.notifier)._set(source);
 
   Future<void> setTonality(Tonality tonality) async {
-    _setPreviewing(false);
+    _setPreview(null);
     _forgotten = false;
     state = tonality;
     final store = ref.read(settingsStoreProvider);

@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:whatchord_app/core/core.dart';
-import 'package:whatchord_app/features/demo/demo.dart';
 import 'package:whatchord_app/features/lookup/lookup.dart';
+import 'package:whatchord_app/features/onboarding/onboarding.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import '../models/chord_link.dart';
@@ -14,21 +16,30 @@ final deepLinkServiceProvider = Provider<DeepLinkService>(
   (ref) => DeepLinkService(),
 );
 
+/// The link that launched the app, if any. [appDeepLinkProvider] opens it.
+final initialLinkProvider = FutureProvider<Uri?>((ref) async {
+  try {
+    return await ref.watch(deepLinkServiceProvider).getInitialLink();
+  } on Exception catch (error) {
+    debugPrint('Could not read the launch link: $error');
+    return null;
+  }
+}, retry: (_, _) => null);
+
 /// App-lifecycle hook: applies incoming `/try` deep links by seeding the lookup
-/// pad and tonality. Watched once near the app root; handles both the
-/// cold-start link and warm links delivered while running.
+/// pad and tonality. Watched once near the app root. The stream also delivers
+/// the link that launched the app, once something listens.
 final appDeepLinkProvider = Provider<void>((ref) {
   final service = ref.watch(deepLinkServiceProvider);
 
-  var showsLinkedKey = false;
   ref.listen(lookupActiveProvider, (_, active) {
-    if (active || !showsLinkedKey) return;
-    showsLinkedKey = false;
+    if (active) return;
     // Lands between provider passes, since live notes can close the pad.
     scheduleMicrotask(() {
-      if (!ref.mounted || ref.read(demoModeProvider)) return;
-      final tonality = ref.read(selectedTonalityProvider.notifier);
-      if (tonality.isPreviewing()) tonality.endPreview();
+      if (!ref.mounted || ref.read(lookupActiveProvider)) return;
+      ref
+          .read(selectedTonalityProvider.notifier)
+          .endPreview(TonalityPreview.sharedChord);
     });
   });
 
@@ -42,14 +53,17 @@ final appDeepLinkProvider = Provider<void>((ref) {
       ref.read(playingContextProvider.notifier).setContext(seed.playingContext),
     );
 
+    // The guide would go on giving instructions over the linked chord.
+    ref.read(firstChordGuideActiveProvider.notifier).yieldToChord();
+
     // Open the pad and replace any prior selection with the linked notes.
     final lookup = ref.read(lookupModeProvider.notifier);
     lookup.enter();
     lookup.clear();
-    // The link's key lasts as long as its chord is open. Set after entering,
-    // which can end another preview.
-    ref.read(selectedTonalityProvider.notifier).preview(seed.tonality);
-    showsLinkedKey = true;
+    // The link's key lasts as long as its chord is open.
+    ref
+        .read(selectedTonalityProvider.notifier)
+        .preview(seed.tonality, TonalityPreview.sharedChord);
     for (final pc in seed.pitchClasses) {
       lookup.addNote(pc);
     }
@@ -61,12 +75,6 @@ final appDeepLinkProvider = Provider<void>((ref) {
         .currentState
         ?.popUntil((route) => route.isFirst);
   }
-
-  unawaited(
-    service.getInitialLink().then((uri) {
-      if (uri != null) handle(uri);
-    }),
-  );
 
   final sub = service.uriLinkStream.listen(handle);
   ref.onDispose(sub.cancel);
