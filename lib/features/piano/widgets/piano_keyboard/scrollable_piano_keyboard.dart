@@ -11,9 +11,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:whatchord_app/core/core.dart';
 
 import '../../models/piano_key_decoration.dart';
+import '../../models/piano_view_settings.dart';
+import '../../services/detent.dart';
 import '../../services/piano_geometry.dart';
 import '../../services/piano_scroll_policy.dart';
 import 'piano_keyboard.dart';
+import 'sticky_scroll_physics.dart';
 
 /// Actions offered by the keyboard's long-press menu.
 enum _PianoQuickAction { center, resetSize }
@@ -146,13 +149,38 @@ class _ScrollablePianoKeyboardState extends State<ScrollablePianoKeyboard> {
   // Width scale captured at the start of a pinch; deltas multiply from here.
   double _zoomStartScale = 1.0;
 
+  // The fingers' own scale and the one it leads to, which catches on the
+  // default size.
+  double _pinchScale = 1.0;
+  double _zoomScale = 1.0;
+  final Detent _defaultWidth = Detent(hold: 0.04);
+
+  // The middle of the view where the app last put it, in white keys from the
+  // keyboard's left edge so it survives zooming.
+  double? _restingCenterKeys;
+
+  late final StickyScrollPhysics _physics = StickyScrollPhysics(spot: _spot);
+  late final StickyScrollSpot _spot = StickyScrollSpot(
+    target: () {
+      final center = _restingCenterKeys;
+      final viewport = _viewport();
+      if (center == null || viewport == null) return null;
+      return viewport.clampOffset(
+        center * viewport.whiteKeyWidth - viewport.width / 2,
+      );
+    },
+    canGlide: () => mounted && !Motion.of(context).reduced,
+    onArrive: () => unawaited(HapticFeedback.selectionClick()),
+  );
+
   // The point under the pinch, in white keys from the keyboard's left edge,
   // and where in the viewport the fingers hold it. Null while not pinching.
   double? _pinchAnchorKeys;
   double _pinchFocalX = 0;
 
   void _onScaleStart(ScaleStartDetails details) {
-    _zoomStartScale = widget.widthScale;
+    _zoomStartScale = _pinchScale = _zoomScale = widget.widthScale;
+    _defaultWidth.reset();
     final width = _cachedViewportWidth;
     if (details.pointerCount < 2 || width == null || !_ctl.hasClients) return;
 
@@ -187,7 +215,20 @@ class _ScrollablePianoKeyboardState extends State<ScrollablePianoKeyboard> {
         ),
       );
     }
-    widget.onWidthScaleChanged?.call(_zoomStartScale * details.scale);
+
+    final pinched = _zoomStartScale * details.scale;
+    final move = _defaultWidth.move(
+      from: _zoomScale,
+      delta: pinched - _pinchScale,
+      target: PianoViewSettings.minScale,
+    );
+    _pinchScale = pinched;
+    _zoomScale = move.position;
+    // Coming back from below the smallest size changes nothing on screen.
+    if (move.arrived && widget.widthScale > PianoViewSettings.minScale) {
+      unawaited(HapticFeedback.selectionClick());
+    }
+    widget.onWidthScaleChanged?.call(_zoomScale);
   }
 
   void _onScaleEnd(ScaleEndDetails _) {
@@ -244,6 +285,10 @@ class _ScrollablePianoKeyboardState extends State<ScrollablePianoKeyboard> {
     if (!_ctl.hasClients) return;
 
     final clamped = target.clamp(0.0, _ctl.position.maxScrollExtent);
+    if (_viewport() case final viewport?) {
+      _restingCenterKeys =
+          (clamped + viewport.width / 2) / viewport.whiteKeyWidth;
+    }
     final delta = (clamped - _ctl.offset).abs();
     if (delta < 1.0) return;
 
@@ -596,6 +641,7 @@ class _ScrollablePianoKeyboardState extends State<ScrollablePianoKeyboard> {
                     onNotification: (n) {
                       if (n is ScrollStartNotification &&
                           n.dragDetails != null) {
+                        _spot.startDrag();
                         _onUserScroll();
                       }
                       if (n is ScrollUpdateNotification &&
@@ -608,7 +654,7 @@ class _ScrollablePianoKeyboardState extends State<ScrollablePianoKeyboard> {
                       SingleChildScrollView(
                         controller: _ctl,
                         scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
+                        physics: _physics,
                         child: SizedBox(
                           width: contentWidth,
                           height: widget.height,
