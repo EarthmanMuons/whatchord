@@ -54,6 +54,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - Each bass note in Explore shows its degree, matching the notes above it.
 - Tablets show the whole chord recipe beside the chord, and a scale's tonic,
   family, and chords together.
+- The piano catches at its default size and its resting position when you drag
+  back to them, with a light tap you can feel.
 - The key bar is simpler. It shows the key, the current chord's place in it, and
   a labeled way into the scale. A circled "A" marks a key that follows your
   playing, and a question mark means it is still unsure. Tablets still show

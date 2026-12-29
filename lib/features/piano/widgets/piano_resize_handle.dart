@@ -1,7 +1,14 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../services/detent.dart';
+
 /// Drag-to-resize splitter for the keyboard. Dragging up grows the keyboard's
-/// vertical space; double-tapping restores the default size.
+/// vertical space; double-tapping restores the default size, which the drag also
+/// catches on.
 ///
 /// The host pins it to the top edge of the keyboard, on the separator band;
 /// the splitter sits at the top and the touch target reaches down over the
@@ -51,23 +58,34 @@ class _PianoResizeHandleState extends State<PianoResizeHandle> {
   // the live size rather than the (frame-lagged) provider value.
   double? _dragHeight;
 
+  final Detent _defaultHeight = Detent(hold: 8);
+
   void _onDragStart(DragStartDetails _) {
+    _defaultHeight.reset();
     _dragHeight = widget.currentHeight;
   }
 
   void _onDragUpdate(DragUpdateDetails details) {
     final start = _dragHeight ?? widget.currentHeight;
     // Dragging up (negative dy) grows the keyboard.
-    final next = (start - details.delta.dy).clamp(
-      widget.baseHeight,
-      widget.maxHeight,
+    final move = _defaultHeight.move(
+      from: start,
+      delta: -details.delta.dy,
+      target: widget.baseHeight,
     );
+    if (move.arrived) unawaited(HapticFeedback.selectionClick());
+    final next = move.position.clamp(widget.baseHeight, widget.maxHeight);
     _dragHeight = next;
     widget.onHeightChanged(next);
   }
 
   void _onDragEnd(DragEndDetails _) {
     _dragHeight = null;
+  }
+
+  void _reset() {
+    widget.onReset?.call();
+    unawaited(HapticFeedback.selectionClick());
   }
 
   /// How far one assistive-technology adjustment moves the height.
@@ -103,7 +121,7 @@ class _PianoResizeHandleState extends State<PianoResizeHandle> {
           onVerticalDragStart: _onDragStart,
           onVerticalDragUpdate: _onDragUpdate,
           onVerticalDragEnd: _onDragEnd,
-          onDoubleTap: widget.onReset,
+          onDoubleTap: widget.onReset == null ? null : _reset,
           child: SizedBox(
             width: PianoResizeHandle.hitWidth,
             height: PianoResizeHandle.hitHeight,
