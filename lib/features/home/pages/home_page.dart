@@ -34,6 +34,10 @@ const _tonalityBarHeight = 48.0;
 /// the keyboard keeps room for them.
 const _stackedInputReserve = 120.0;
 
+/// Room for the chord beside the buttons and notes on landscape phones, however
+/// large the keyboard grows.
+const _landscapeContentMinHeight = 128.0;
+
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
@@ -460,6 +464,7 @@ class _HomeLandscapePhone extends ConsumerWidget {
           maxKeyboardHeight: maxKeyboardHeightForLayout(
             availableHeight: keyboardRoom,
             isLandscape: true,
+            minContent: _landscapeContentMinHeight,
             reservedChrome: _tonalityBarHeight + 1, // bar + divider
           ),
           highlightedNotes: highlightedNotes,
