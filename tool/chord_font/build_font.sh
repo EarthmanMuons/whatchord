@@ -14,6 +14,23 @@ fi
 
 fonttools varLib.instancer "$source_font" wght=400:700 \
   --output "$work_dir/limited.ttf"
+
+# Chord symbols are mostly capitals and numbers, so use the parentheses the font
+# centers on capitals. The default ones hang low to suit lowercase text.
+python - "$work_dir/limited.ttf" <<'PY'
+import sys
+
+from fontTools.ttLib import TTFont
+
+path = sys.argv[1]
+font = TTFont(path)
+for table in font["cmap"].tables:
+    if table.isUnicode():
+        table.cmap[ord("(")] = "parenleft.case"
+        table.cmap[ord(")")] = "parenright.case"
+font.save(path)
+PY
+
 pyftsubset "$work_dir/limited.ttf" \
   --unicodes="U+0020-007E,U+00A0-00FF,U+2192" \
   --layout-features="kern,mark,mkmk,ccmp,locl" \
