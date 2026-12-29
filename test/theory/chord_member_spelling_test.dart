@@ -11,7 +11,7 @@ void main() {
   // Regression: a non-diatonic chord root must be spelled with chord context,
   // not the plain chromatic noteNameForPitchClass. Bbmaj9/D in C major identifies with root
   // pitch class 10; noteNameForPitchClass(10) is "A#", which would spell every member
-  // relative to A# (Cx, E#, Gx, B#). The chips must match the identity card's
+  // relative to A# (Cx, E#, Gx, B#). The chips must match the chord symbol's
   // Bb spelling instead.
   test('member chips use the chord-aware root spelling, not plain noteNameForPitchClass', () {
     const cMajor = Tonality(Tonic.c, TonalityMode.major);

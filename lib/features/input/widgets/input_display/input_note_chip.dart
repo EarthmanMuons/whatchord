@@ -1,15 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import '../../models/sounding_note.dart';
 import '../../providers/pedal_state_provider.dart';
 import 'input_display_sizing.dart';
+import 'note_chip.dart';
 
-/// A live-input chip wrapping the shared [NoteChip] with the note name and
-/// sustain-pedal state resolved from providers.
+/// A [NoteChip] with the note's name and pedal state resolved from providers.
 class InputNoteChip extends ConsumerWidget {
   const InputNoteChip({
     super.key,
@@ -55,7 +54,6 @@ class InputNoteChip extends ConsumerWidget {
 
     return NoteChip(
       label: displayLabel,
-      alternateLabel: displayLabel,
       semanticLabel: 'Note $semanticLabel',
       semanticValue: note.isSustained ? 'Sustained' : 'Pressed',
       state: state,

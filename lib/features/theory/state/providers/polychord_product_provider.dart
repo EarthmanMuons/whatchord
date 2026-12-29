@@ -8,7 +8,7 @@ import 'package:whatchord_app/features/input/input.dart';
 import 'displayed_chord_provider.dart';
 
 /// Matches the research replay's live `CaptureFrame` availability definition;
-/// this intentionally does not wait for the card's separate stability timer.
+/// this intentionally does not wait for the chord readout's separate stability timer.
 final polychordPrimaryDisplayableProvider = Provider<bool>((ref) {
   return ref.watch(displayFrameProvider) != null;
 });

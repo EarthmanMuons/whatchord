@@ -437,7 +437,7 @@
     return row;
   }
 
-  // Matches the app's identity card: the root note is emphasized (bold, larger)
+  // Matches the app's chord symbol: the root note is emphasized (bold, larger)
   // while the quality/extensions and any slash bass stay lighter and smaller.
   // The bass slash is wrapped only for visual spacing; its text stays "/" so
   // selection and copy/paste preserve the compact canonical chord symbol.

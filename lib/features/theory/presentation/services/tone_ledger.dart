@@ -14,7 +14,7 @@ class ToneEntry {
   final bool isBass;
 }
 
-/// The template-tone breakdown behind a candidate's cost card: the played
+/// The template-tone breakdown behind a candidate's cost details: the played
 /// tones the name accounts for, the required tones it is missing, and the
 /// extra tones played outside the named structure.
 class ToneLedger {

@@ -52,12 +52,12 @@ simple note-matching.
   recording. The first note entered sets the bass.
 
 - **Explore chords**\
-  Tap the chord card to open explore mode and try chord roots, qualities,
-  extensions, bass notes, and example voicings.
+  Tap Explore, then press and slide to try chord roots, qualities, extensions,
+  bass notes, and example voicings.
 
 - **Explore scales**\
-  Tap the scale-degree strip to browse scale tones, keyboard patterns, and
-  diatonic chords across a wide range of scales.
+  Tap Scale to browse scale tones, keyboard patterns, and diatonic chords across
+  a wide range of scales.
 
 - **Musically informed chord detection**\
   Goes beyond simple note-matching by ranking and resolving ambiguous
@@ -71,8 +71,8 @@ simple note-matching.
 
 - **Ambiguity-aware user interface**\
   When multiple interpretations are plausible, WhatChord shows alternative
-  candidates rather than hiding uncertainty, and lets you tap them to see why
-  the current chord ranked first.
+  candidates rather than hiding uncertainty. Tap Why to see why the current
+  chord ranked first.
 
 - **Context-aware spelling**\
   Notes and chord symbols are spelled using the current key signature _and_ the
@@ -211,8 +211,8 @@ issue][ISSUE] on the GitHub repository. When possible, include the notes you
 played, the key signature, and the chord WhatChord reported versus the expected
 result. Sharing this data helps debug edge cases and improve the engine.
 
-You can long-press the chord card to open Analysis Details and collect
-diagnostic information for a report.
+In the app, tap **Why** and then **Analysis details** to collect diagnostic
+information for a report.
 
 [ISSUE]: https://github.com/EarthmanMuons/whatchord/issues/new/choose
 

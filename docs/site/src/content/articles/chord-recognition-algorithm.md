@@ -939,8 +939,8 @@ ambiguous chord types.
 The project is open source and released under the Zero Clause BSD License, which
 means you are free to use, modify, and share the code however you like.
 
-If you find a misidentified chord, the best way to report it is to long-press
-the chord card to open _Analysis Details_, copy the diagnostic output, and
+If you find a misidentified chord, the best way to report it is to tap **Why**
+in the app, open **Analysis details**, copy the diagnostic output, and
 [open a GitHub issue](https://github.com/EarthmanMuons/whatchord/issues/new/choose).
 The diagnostic output includes the exact pitch classes and context that produced
 the result, which makes it straightforward to reproduce and debug.

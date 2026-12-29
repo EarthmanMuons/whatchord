@@ -29,7 +29,7 @@ sealed class IdentityDisplay {
   /// Optional second-line label (e.g., "Note", "Interval · above C", "1st inversion").
   final String? secondaryLabel;
 
-  /// Optional debug payload; when present, enables "View debug info".
+  /// The full report shown and copied from Analysis Details, when there is one.
   final String? debugText;
 }
 
