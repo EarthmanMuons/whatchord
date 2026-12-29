@@ -39,7 +39,7 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   with the interval below. They are spelled to fit it, so a minor third on C is
   C and E♭ rather than D♯.
 - The opening prompt returns three seconds after you stop playing instead of
-  eight.
+  eight. With no keyboard connected, it suggests connecting one.
 - The top bar shows the name of the connected instrument, or what the connection
   needs.
 - Entering notes by hand is easier. The button is now a labeled note with a plus
