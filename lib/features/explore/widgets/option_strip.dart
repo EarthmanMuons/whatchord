@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 
 import 'package:material_ui/material_ui.dart';
 
 import '../services/option_slide.dart';
+import 'slide_gesture_recognizer.dart';
 
 class StripOption {
   const StripOption({
@@ -59,7 +59,6 @@ class OptionStrip extends StatefulWidget {
 
 class _OptionStripState extends State<OptionStrip> {
   final _gridKey = GlobalKey();
-  int? _pointer;
 
   void _choose(StripOption option) {
     if (option.selected && widget.slide != null) return;
@@ -79,18 +78,6 @@ class _OptionStripState extends State<OptionStrip> {
       count: widget.options.length,
     );
     _choose(widget.options[index]);
-  }
-
-  void _endSlide(int pointer) {
-    if (pointer != _pointer) return;
-    _pointer = null;
-    widget.slide?.onEnd();
-  }
-
-  @override
-  void dispose() {
-    if (_pointer != null) widget.slide?.onEnd();
-    super.dispose();
   }
 
   @override
@@ -136,34 +123,27 @@ class _OptionStripState extends State<OptionStrip> {
         );
         if (slide == null) return grid;
 
+        final page = Scrollable.maybeOf(context);
         return RawGestureDetector(
-          // Claims the touch at once, so sliding never scrolls the page.
+          excludeFromSemantics: true,
           gestures: {
-            EagerGestureRecognizer:
-                GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
-                  EagerGestureRecognizer.new,
-                  (_) {},
+            SlideGestureRecognizer:
+                GestureRecognizerFactoryWithHandlers<SlideGestureRecognizer>(
+                  SlideGestureRecognizer.new,
+                  (recognizer) => recognizer
+                    ..mayScroll = (() =>
+                        (page?.position.maxScrollExtent ?? 0) > 0)
+                    ..onStart = slide.onStart
+                    ..onMove = ((position) => _slideTo(position, columns))
+                    ..onEnd = slide.onEnd,
                 ),
           },
-          child: Listener(
-            onPointerDown: (event) {
-              if (_pointer != null) return;
-              _pointer = event.pointer;
-              slide.onStart();
-              _slideTo(event.position, columns);
-            },
-            onPointerMove: (event) {
-              if (event.pointer == _pointer) _slideTo(event.position, columns);
-            },
-            onPointerUp: (event) => _endSlide(event.pointer),
-            onPointerCancel: (event) => _endSlide(event.pointer),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: cs.secondaryContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: grid,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: cs.secondaryContainer,
+              borderRadius: BorderRadius.circular(12),
             ),
+            child: grid,
           ),
         );
       },

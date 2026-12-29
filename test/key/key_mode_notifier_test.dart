@@ -211,4 +211,26 @@ void main() {
     await pumpEventQueue();
     expect(container.read(selectedTonalityProvider).tonic, Tonic.g);
   });
+
+  test('the shown key can be ahead of the one chords are named in', () async {
+    final container = await makeContainer();
+    expect(container.read(shownTonalityProvider), isNull);
+
+    var index = 0;
+    for (final event in _gMajorPhrase()) {
+      if (container.read(shownTonalityProvider) != null) break;
+      record(container, [event]);
+      await pumpEventQueue();
+      index++;
+    }
+    expect(index, lessThan(8));
+    expect(container.read(shownTonalityProvider)?.tonic, Tonic.g);
+    expect(container.read(selectedTonalityProvider), _cMajorTonality);
+
+    await container.read(keyModeProvider.notifier).setMode(KeyMode.manual);
+    expect(
+      container.read(shownTonalityProvider),
+      container.read(selectedTonalityProvider),
+    );
+  });
 }

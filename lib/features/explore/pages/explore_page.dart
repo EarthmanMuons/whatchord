@@ -75,8 +75,12 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   /// Whether the chord only fills its tab, because nobody played or chose one.
   late bool _chordIsPlaceholder;
   ScalePart? _openScalePart;
+  RecipePart? _openRecipePart = RecipePart.quality;
   bool _showSevenths = false;
   int? _selectedOrdinal;
+
+  /// The chord the selected degree was last matched to.
+  late ChordConstruction _matchedChord;
   late bool _hasExploreParent = widget._start != null;
 
   late final PreviewAnimationController _preview;
@@ -97,13 +101,15 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
       _scale = SlideValue(start.scale);
       _selectedOrdinal = start.ordinal;
       _showSevenths = start.sevenths;
+      _matchedChord = start.chord;
       return;
     }
 
     final tonality = ref.read(selectedTonalityProvider);
     _chordIsPlaceholder =
         widget.seedIdentity == null &&
-        ref.read(bestChordCandidateProvider) == null;
+        ref.read(bestChordCandidateProvider) == null &&
+        ref.read(displayedBestCandidateProvider) == null;
     final ChordIdentity identity =
         widget.seedIdentity ?? ref.read(exploreSeedIdentityProvider);
     _chord = SlideValue(
@@ -112,12 +118,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
         rootName: spellChordRoot(identity, tonality: tonality),
       ),
     );
-    _scale = SlideValue(
-      ScaleSelection.forKey(
-        tonality,
-        analysis: _buildExample().presentation.scaleDegreeAnalysis,
-      ),
-    );
+    _scale = SlideValue(_scaleOfShownKey());
     _selectDegreeOfChord();
   }
 
@@ -137,9 +138,20 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     ),
   );
 
-  ChordExample _buildExample() => ChordExampleBuilder.build(
+  /// The scale of the key named in the key bar, which can be ahead of the one
+  /// chords are named in.
+  ScaleSelection _scaleOfShownKey() {
+    final Tonality tonality =
+        ref.read(shownTonalityProvider) ?? ref.read(selectedTonalityProvider);
+    return ScaleSelection.forKey(
+      tonality,
+      analysis: _buildExample(tonality).presentation.scaleDegreeAnalysis,
+    );
+  }
+
+  ChordExample _buildExample([Tonality? tonality]) => ChordExampleBuilder.build(
     state: _chord.value,
-    tonality: ref.read(selectedTonalityProvider),
+    tonality: tonality ?? ref.read(selectedTonalityProvider),
     notation: ref.read(chordNotationStyleProvider),
     noteNameSystem: ref.read(noteNameSystemProvider),
   );
@@ -181,7 +193,10 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     _preview.cancel();
     setState(() {
       _tab = tab;
-      if (tab == ExploreTab.scale) _selectDegreeOfChord();
+      // A degree picked by hand stays until the chord changes.
+      if (tab == ExploreTab.scale && _chord.value != _matchedChord) {
+        _selectDegreeOfChord();
+      }
     });
   }
 
@@ -204,11 +219,8 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   }
 
   /// Opens the scale of the key named in the key bar.
-  void _openKeyScale(ScaleDegreeAnalysis? analysis) {
-    final scale = ScaleSelection.forKey(
-      ref.read(selectedTonalityProvider),
-      analysis: analysis,
-    );
+  void _openKeyScale() {
+    final scale = _scaleOfShownKey();
     final match = _degreeOfChord(_harmonyOf(scale));
     _openLinked(ExploreTab.scale, (
       chord: _chord.value,
@@ -230,6 +242,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
 
   /// Marks the scale degree that the chord on the other tab sits on, if any.
   void _selectDegreeOfChord() {
+    _matchedChord = _chord.value;
     if (_chordIsPlaceholder) return;
     final match = _degreeOfChord(_harmony);
     _selectedOrdinal = match?.ordinal;
@@ -412,6 +425,8 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
       example: example,
       noteNameSystem: noteNameSystem,
       expanded: config.isRoomy,
+      open: _openRecipePart,
+      onOpen: (part) => setState(() => _openRecipePart = part),
       onChanged: _changeChord,
       slide: SlideCallbacks(onStart: _chord.beginSlide, onEnd: _chord.endSlide),
     );
@@ -431,6 +446,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                     ),
                   ),
                   right: FadedScrollView(
+                    key: const PageStorageKey('recipe'),
                     padding: EdgeInsets.only(top: config.isRoomy ? 20 : 4),
                     child: recipe,
                   ),
@@ -439,7 +455,10 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                   horizontalInset: horizontalInset,
                   header: header(ExploreHeaderLayout.stacked),
                   gap: config.isRoomy ? 24 : 8,
-                  body: FadedScrollView(child: recipe),
+                  body: FadedScrollView(
+                    key: const PageStorageKey('recipe'),
+                    child: recipe,
+                  ),
                 ),
         ),
         ResizableKeyboardArea(
@@ -456,8 +475,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             height: _keyBarHeight,
             scaleDegreeAnalysis: presentation.scaleDegreeAnalysis,
             useDetectedScaleDegrees: false,
-            onScaleDegreesTap: () =>
-                _openKeyScale(presentation.scaleDegreeAnalysis),
+            onScaleDegreesTap: _openKeyScale,
             horizontalInset: horizontalInset,
             textScaleMultiplier: config.tonalityBarTextScale,
             showAllDegrees: config.isRoomy,
@@ -534,7 +552,8 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
         notation: notation,
         noteNameSystem: noteNameSystem,
       ),
-      // Plays what the keyboard shows.
+      // The name always plays its scale. Play plays what the keyboard shows.
+      onSymbolTap: selectedChord.isEmpty ? null : _playScale,
       playLabel: selectedChord.isEmpty ? 'Play scale' : 'Play chord',
       onPlay: selectedChord.isEmpty
           ? _playScale
@@ -595,13 +614,19 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                   const _SectionLabel('Tonic'),
                   tonicPicker,
                   const SizedBox(height: 12),
-                  Expanded(child: FadedScrollView(child: scaleList)),
+                  Expanded(
+                    child: FadedScrollView(
+                      key: const PageStorageKey('scales'),
+                      child: scaleList,
+                    ),
+                  ),
                 ],
               ),
             ),
             const SizedBox(width: 40),
             Expanded(
               child: FadedScrollView(
+                key: const PageStorageKey('degrees'),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -635,7 +660,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
           const SizedBox(height: 4),
           Expanded(
             child: FadedScrollView(
-              key: ValueKey(_openScalePart == ScalePart.scale),
+              key: PageStorageKey(
+                _openScalePart == ScalePart.scale ? 'scales' : 'degrees',
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

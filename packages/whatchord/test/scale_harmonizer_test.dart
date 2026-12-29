@@ -60,6 +60,32 @@ void main() {
       ]);
     });
 
+    test('chord tone names match the pitch classes that are played', () {
+      final scale = Scale(Tonic.fSharp, ScaleKind.harmonicMinor);
+      final harmony = ScaleHarmonizer.harmonize(scale);
+      for (final degree in harmony.degrees) {
+        for (final seventh in [false, true]) {
+          expect(
+            [
+              for (final name in harmony.chordToneNames(
+                degree,
+                seventh: seventh,
+              ))
+                harmony.pitchClasses[harmony.toneNames.indexOf(name)],
+            ],
+            [
+              for (final note in degreeChordMidi(
+                scale,
+                degree,
+                seventh: seventh,
+              ))
+                note % 12,
+            ],
+          );
+        }
+      }
+    });
+
     test('containsPitchClass reflects scale membership', () {
       const cMajor = Scale(Tonic.c, ScaleKind.major);
       expect(cMajor.containsPitchClass(0), isTrue); // C

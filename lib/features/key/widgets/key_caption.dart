@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import '../providers/inferred_key_notifier.dart';
-import '../providers/key_mode_notifier.dart';
+import '../providers/shown_tonality_provider.dart';
 
 /// The key in quiet text, with the chord's scale degree before it. The key ends
 /// at the right edge, so it holds still as degrees come and go.
@@ -20,14 +20,12 @@ class KeyCaption extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
-    final auto =
-        ref.watch(keyModeProvider) == KeyMode.auto &&
-        !ref.watch(tonalityPreviewingProvider);
+    final auto = ref.watch(keyFollowsPlayingProvider);
     final inferred = ref.watch(inferredKeyProvider);
     final selected = ref.watch(selectedTonalityProvider);
     final noteNameSystem = ref.watch(noteNameSystemProvider);
 
-    final tonality = auto ? inferred.displayKey?.tonality : selected;
+    final tonality = ref.watch(shownTonalityProvider);
     final key = keyLabel(
       tonality,
       auto: auto,

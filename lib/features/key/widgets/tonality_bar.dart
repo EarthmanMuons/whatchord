@@ -8,7 +8,7 @@ import 'package:whatchord_app/features/theory/theory.dart';
 
 import '../pages/key_page.dart';
 import '../providers/inferred_key_notifier.dart';
-import '../providers/key_mode_notifier.dart';
+import '../providers/shown_tonality_provider.dart';
 
 class TonalityBar extends ConsumerWidget {
   const TonalityBar({
@@ -36,10 +36,6 @@ class TonalityBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // A previewed key is not the one being detected.
-    final autoKey =
-        ref.watch(keyModeProvider) == KeyMode.auto &&
-        !ref.watch(tonalityPreviewingProvider);
     // Watching here is what activates live key detection; the inferred state
     // stays warm for the Key page's auto view even in manual mode.
     final inferred = ref.watch(inferredKeyProvider);
@@ -53,7 +49,7 @@ class TonalityBar extends ConsumerWidget {
           ? ref.watch(detectedScaleDegreeAnalysisProvider)
           : scaleDegreeAnalysis,
       onScaleDegreesTap: onScaleDegreesTap,
-      autoKey: autoKey,
+      autoKey: ref.watch(keyFollowsPlayingProvider),
       autoKeyTonality: inferred.displayKey?.tonality,
       autoKeyUncertain: inferred.displayKey != null && !inferred.emphasized,
       onOpenPicker: () =>
