@@ -564,7 +564,7 @@ class _CandidateCostBack extends StatelessWidget {
           alignment: Alignment.centerRight,
           child: TextButton.icon(
             onPressed: () => _openExplore(context),
-            icon: const Icon(Icons.explore_outlined, size: 18),
+            icon: const Icon(Icons.dashboard_customize_outlined, size: 18),
             label: const Text('Explore'),
             style: TextButton.styleFrom(
               visualDensity: VisualDensity.compact,
