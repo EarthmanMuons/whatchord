@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -118,12 +117,6 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
       soundingNotesProvider,
       (prev, next) {
         if (!mounted) return;
-
-        if (!listEquals(prev ?? const <SoundingNote>[], next)) {
-          ref
-              .read(appActivityProvider.notifier)
-              .markActivity(AppActivitySource.midi);
-        }
 
         _applyNotesDiff(next);
       },

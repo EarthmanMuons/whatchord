@@ -25,6 +25,12 @@ final inputPedalStateProvider = Provider<InputPedalState>((ref) {
   );
 });
 
+/// Whether the sustain pedal is held on by a tap on the screen.
+final pedalLatchedProvider = Provider<bool>((ref) {
+  final pedal = ref.watch(inputPedalStateProvider);
+  return pedal.isDown && pedal.source == InputPedalSource.touch;
+});
+
 /// Whether the sostenuto pedal is down, or null while there is none to show.
 final inputSostenutoDownProvider = Provider<bool?>((ref) {
   if (ref.watch(demoModeProvider)) return null;

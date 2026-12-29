@@ -337,6 +337,7 @@ class _FullScreenReadout extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final identity = ref.watch(heldIdentityDisplayProvider);
     final beside = !config.isStacked;
+    final keyScale = config.isRoomy ? 1.3 : 1.0;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -352,11 +353,19 @@ class _FullScreenReadout extends ConsumerWidget {
             alignment: Alignment.topRight,
             child: FadeTransition(
               opacity: fade,
-              child: KeyCaption(textScaleMultiplier: config.isRoomy ? 1.3 : 1),
+              child: KeyCaption(textScaleMultiplier: keyScale),
             ),
           ),
           // Empty between songs: the opening prompt would only distract here.
           if (identity != null) _chord(context, ref, identity),
+          // Below the key, and above the chord so that it takes taps.
+          Positioned(
+            top: KeyCaption.height * keyScale,
+            right: 0,
+            child: LatchedPedal(
+              visualScaleMultiplier: config.inputDisplayVisualScale,
+            ),
+          ),
         ],
       ),
     );
@@ -365,6 +374,7 @@ class _FullScreenReadout extends ConsumerWidget {
   Widget _chord(BuildContext context, WidgetRef ref, IdentityDisplay identity) {
     final other = ref.watch(displayedAlternativeCandidatesProvider).firstOrNull;
     final spoken = ref.watch(spokenIdentityProvider);
+    final latched = ref.watch(pedalLatchedProvider);
     final scaler = readoutTextScaler(context);
     final cs = Theme.of(context).colorScheme;
     final textScale = config.readoutTextScale * _textBoost;
@@ -428,6 +438,7 @@ class _FullScreenReadout extends ConsumerWidget {
                   identity,
                   config: config,
                   scale: _textBoost,
+                  maxLines: 2,
                 ),
               ),
               const SizedBox(height: 8),
@@ -445,7 +456,9 @@ class _FullScreenReadout extends ConsumerWidget {
       label: spoken?.semanticLabel ?? 'No input',
       value: [
         ?spoken?.secondaryLabel?.replaceAll(' · ', ', '),
-        if (other != null) 'or ${spokenOtherName(ref, other)}',
+        // The spoken chord waits to settle, and its other name is not kept.
+        if (other != null && identical(spoken, identity))
+          'or ${spokenOtherName(ref, other)}',
       ].join(', '),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -467,8 +480,10 @@ class _FullScreenReadout extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
+                Container(
                   height: heroHeight,
+                  // Short pages have the pedal's mark beside the chord.
+                  padding: EdgeInsets.only(right: beside && latched ? 64 : 0),
                   // Large letters carry space on their left. Lines them up with
                   // the name below.
                   child: Transform.translate(
