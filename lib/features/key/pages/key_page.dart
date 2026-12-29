@@ -373,7 +373,7 @@ class _KeyTopBar extends ConsumerWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
-    // Same gating as the home title's demo gestures: long-pressing the title
+    // Same gating as the main page's demo gestures: long-pressing the title
     // toggles the screenshot seed for reproducible emulator captures.
     if (demoGesturesEnabled) {
       title = GestureDetector(

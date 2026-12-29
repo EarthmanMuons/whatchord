@@ -9,7 +9,7 @@ body:
       value: |
         Thanks for taking the time to file a report! Identification issues are easiest to fix when we can reproduce the exact input.
 
-        **Best thing you can do:** in the app, tap the identification card on the main screen to open **Analysis Details**, then tap **Copy** and paste the result below.
+        **Best thing you can do:** in the app, tap **Why** on the main screen, open **Analysis details**, then tap **Copy** and paste the result below.
 
         (If your issue isn't about identification, please use **General issue** instead.)
 
@@ -17,7 +17,7 @@ body:
     attributes:
       label: Analysis Details (copied from the app)
       description: |
-        In WhatChord: open **Analysis Details** → tap **Copy** → paste here.
+        In WhatChord: tap **Why** → **Analysis details** → tap **Copy** → paste here.
         This contains the app version and the exact analysis input/context we need to reproduce.
       placeholder: "Paste the copied Analysis Details here…"
       render: text

@@ -41,6 +41,10 @@ run = "tool/build_web_demo.sh --check"
 description = "Render the website's app images from the current app"
 run = "node tool/site/generate_app_images.mjs"
 
+[tasks."site:social"]
+description = "Draw the homepage's social preview image"
+run = ".venv/bin/python tool/site/generate_homepage_social.py"
+
 [tasks.screenshots]
 description = "Take the store and website screenshots and film the website videos"
 run = "node tool/screenshots/capture.mjs"

@@ -98,6 +98,8 @@ def main() -> None:
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     image.save(OUTPUT, "PNG", optimize=True)
+    # The website links to the smaller JPEG.
+    image.save(OUTPUT.with_suffix(".jpg"), "JPEG", quality=90)
 
 
 if __name__ == "__main__":

@@ -118,8 +118,7 @@ chord with an added 6th; <span class="chord">Am7/C</span> is an A minor 7th
 chord in first inversion. In real music, both readings show up. The default
 behavior is to show <span class="chord">C6</span> as the primary interpretation:
 the root is in the bass and no inversion notation is required.
-<span class="chord">Am7/C</span> appears below the chord identity card as an
-alternative.
+<span class="chord">Am7/C</span> appears below the chord name as an alternative.
 
 ## Extensions: when does an extra note become part of the chord?
 
@@ -225,9 +224,9 @@ major? The notes do not tell you. The music around them does.
 
 Rather than arbitrarily committing to one name, the interface can show both when
 costs are close. The primary result is the highest-ranked interpretation,
-displayed as the main chord name. Other plausible readings appear below the
-chord identity card. A musician looking at the screen gets the most likely
-reading immediately, but can see at a glance that another name is also in play.
+displayed as the main chord name. Other plausible readings appear below it. A
+musician looking at the screen gets the most likely reading immediately, but can
+see at a glance that another name is also in play.
 
 This is the more honest representation of what the notes can support. The four
 notes C-E-F♯-B♭ are a clean example: they cost identically as

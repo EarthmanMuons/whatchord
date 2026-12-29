@@ -36,7 +36,7 @@ Use USB if you have the right cable. It is the most dependable choice, and it
 needs no pairing or permissions. Use Bluetooth if your keyboard supports
 **Bluetooth MIDI** and you would rather skip the cable.
 
-No keyboard nearby? Tap the search button on the main screen to enter notes by
+No keyboard nearby? Tap **Enter notes** on the main screen to enter notes by
 hand.
 
 ## Connect with USB
@@ -47,8 +47,8 @@ hand.
 2. Connect it to your phone or tablet with a USB cable. You may need an adapter
    to fit your device's port.
 3. Turn the keyboard on.
-4. In WhatChord, tap the MIDI icon at the top of the main screen, then **Choose
-   device**.
+4. In WhatChord, tap **Connect MIDI** at the top of the main screen, then
+   **Choose device**.
 5. Tap your keyboard in the list, then play a few notes.
 
 If your keyboard only has round 5-pin MIDI ports, you also need a USB MIDI
@@ -58,8 +58,8 @@ interface between it and your phone.
 
 1. Turn on Bluetooth on your phone or tablet, and on the keyboard if it has its
    own Bluetooth setting.
-2. In WhatChord, tap the MIDI icon at the top of the main screen, then **Choose
-   device**.
+2. In WhatChord, tap **Connect MIDI** at the top of the main screen, then
+   **Choose device**.
 3. If asked, allow Bluetooth access. Android calls this permission **Nearby
    devices**.
 4. Tap your keyboard in the list. If your phone asks to pair, accept.

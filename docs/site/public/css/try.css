@@ -288,7 +288,7 @@ select.try-select:focus {
   min-width: 0;
 }
 
-/* Mirrors the app's identity card: a prominent root with lighter, smaller
+/* Mirrors the app's chord symbol: a prominent root with lighter, smaller
    quality/extensions (and slash bass) trailing it. */
 .try-symbol {
   font-size: 1.15rem;

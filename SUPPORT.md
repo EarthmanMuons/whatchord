@@ -32,6 +32,6 @@ include:
 - The selected key signature
 - The chord WhatChord reported and the chord you expected
 
-If you're using the app, you can also long-press the chord card to open
-_Analysis Details_ and include the copied diagnostics. These details help us
-reproduce the exact analysis context.
+If you're using the app, you can also tap **Why**, open **Analysis details**,
+and include the copied diagnostics. These details help us reproduce the exact
+analysis context.

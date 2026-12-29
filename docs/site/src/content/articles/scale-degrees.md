@@ -510,15 +510,15 @@ supertonic moving to the dominant, the dominant resolving home.
 
 ## How WhatChord Uses Scale Degrees
 
-The scale-degree strip highlights the Roman numeral of a chord that fits the
+The bar above the keyboard shows the Roman numeral of a chord that fits the
 current key, whether you selected the key or WhatChord detected it
-automatically. Chords that do not fit cleanly remain unhighlighted rather than
-receiving a forced label.
+automatically. Chords that do not fit cleanly get no numeral rather than a
+forced label.
 
-Explore Scales shows every scale's tones and formula. Where stacked-third
-harmony applies, it also lays out the diatonic triads and seventh chords with
-Roman numerals. Selecting a degree shows its technical name and, where
-appropriate, its resolution tendency.
+Tap **Scale** beside it to open Explore, which shows every scale's tones and
+formula. Where stacked-third harmony applies, it also lays out the diatonic
+triads and seventh chords with Roman numerals. Selecting a degree shows its
+technical name and, where appropriate, its resolution tendency.
 
 Thinking in degrees is what makes harmony portable: a note, a chord, or a
 progression keeps its meaning as you move it from key to key.

@@ -5,10 +5,10 @@ import 'package:whatchord_app/features/explore/services/scale_selection.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 void main() {
-  group('scale explorer selection helpers', () {
+  group('scale selection helpers', () {
     test('resolves exact tonic when the scale offers it', () {
       expect(
-        resolveScaleExplorerTonic(
+        resolveScaleTonic(
           choices: const [Tonic.fSharp, Tonic.gFlat],
           pitchClass: 6,
           exact: Tonic.gFlat,
@@ -20,7 +20,7 @@ void main() {
 
     test('uses spelling preference for enharmonic tonic choices', () {
       expect(
-        resolveScaleExplorerTonic(
+        resolveScaleTonic(
           choices: const [Tonic.fSharp, Tonic.gFlat],
           pitchClass: 6,
           preferFlat: true,
@@ -28,7 +28,7 @@ void main() {
         Tonic.gFlat,
       );
       expect(
-        resolveScaleExplorerTonic(
+        resolveScaleTonic(
           choices: const [Tonic.fSharp, Tonic.gFlat],
           pitchClass: 6,
           preferFlat: false,

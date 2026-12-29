@@ -1402,6 +1402,8 @@ a.heading-anchor svg {
   max-height: 36px;
   margin: 2px 6px 4px 0;
   vertical-align: middle;
+  object-fit: contain;
+  object-position: left;
 }
 
 .article-table .pos {

@@ -42,5 +42,5 @@ export 'pages/midi_settings_page.dart';
 
 export 'services/midi_output_sender.dart';
 
-export 'widgets/midi_status_icon.dart';
+export 'widgets/midi_status_button.dart';
 export 'widgets/wakelock_controller.dart';

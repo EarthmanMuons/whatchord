@@ -22,7 +22,7 @@ class ScaleSelection {
         : ScaleKind.aeolian;
     return ScaleSelection._(
       seedScaleEntry(kind),
-      resolveScaleExplorerTonic(
+      resolveScaleTonic(
         choices: tonicChoicesForKind(kind),
         pitchClass: tonality.tonic.pitchClass,
         exact: tonality.tonic,
@@ -44,7 +44,7 @@ class ScaleSelection {
   /// minor but not G♯ major).
   ScaleSelection withEntry(ScaleMenuEntry entry) => ScaleSelection._(
     entry,
-    resolveScaleExplorerTonic(
+    resolveScaleTonic(
       choices: tonicChoicesForKind(entry.kind),
       pitchClass: tonic.pitchClass,
       exact: tonic,
@@ -105,7 +105,7 @@ String? selectedScaleDegreeFunctionLabel({
   return '${text[0].toUpperCase()}${text.substring(1)}';
 }
 
-Tonic resolveScaleExplorerTonic({
+Tonic resolveScaleTonic({
   required List<Tonic> choices,
   required int pitchClass,
   Tonic? exact,

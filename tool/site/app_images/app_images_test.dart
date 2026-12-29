@@ -34,6 +34,12 @@ import '../../../test/midi/fake_midi_ble_service.dart';
 const _outDir = String.fromEnvironment('OUT');
 const _pixelRatio = 3.0;
 const _phone = Size(393, 700);
+const _piano = MidiDevice(
+  id: 'piano',
+  name: 'Digital Piano',
+  transport: MidiTransportType.ble,
+  isConnected: false,
+);
 const _keyTooltip = 'Choose a key or detection mode';
 
 /// Finds tooltips that are hidden from screen readers, which
@@ -53,18 +59,20 @@ void main() {
       find.byType(HomePage),
       // Numbered in the order the article describes them.
       badges: [
-        (find.byType(ChordReadout), Alignment.topLeft),
-        (_byTooltip('Compare names'), Alignment.centerLeft),
+        (find.byType(ChordReadout), const Alignment(0.95, -0.2)),
+        (_byTooltip('Compare names'), const Alignment(1.15, 0)),
+        (_byTooltip('Explore chords'), const Alignment(1.2, 0)),
+        (_byTooltip('Why this chord?'), const Alignment(-1.25, 0)),
         (find.byType(PedalIndicator), Alignment.topCenter),
         (find.byType(InputNoteChip).last, Alignment.topRight),
-        (_byTooltip('Enter notes'), Alignment.topRight),
-        (find.byTooltip(_keyTooltip), Alignment.topRight),
-        (_byTooltip('Open scale explorer'), Alignment.topLeft),
-        (find.byType(MidiStatusButton), Alignment.bottomLeft),
+        (_byTooltip('Enter notes'), const Alignment(-1.1, 0)),
+        (find.byTooltip(_keyTooltip), const Alignment(1.25, 0)),
+        (_byTooltip('Open scale explorer'), const Alignment(-1.15, 0)),
+        (find.byType(MidiStatusButton), const Alignment(1.15, 0)),
         (find.byType(ScrollablePianoKeyboard), Alignment.centerLeft),
       ],
     );
-    await app.capture('search', _byTooltip('Enter notes'), radius: 10);
+    await app.capture('enter-notes', _byTooltip('Enter notes'), radius: 10);
     await app.capture('share', find.byTooltip('Share chord'), radius: 24);
     await app.capture('settings', find.byTooltip('Settings'), radius: 24);
     await app.captureMark('pedal-up', find.byType(PedalIndicator));
@@ -95,7 +103,7 @@ void main() {
     await app.close();
   });
 
-  testWidgets('alternatives sheet', (tester) async {
+  testWidgets('why this chord', (tester) async {
     final app = await _App.start(tester);
     await app.show(const HomePage());
     await app.play([59, 62, 65, 69]);
@@ -126,7 +134,7 @@ void main() {
     await app.close();
   });
 
-  testWidgets('chord builder keyboard', (tester) async {
+  testWidgets('chord keyboard', (tester) async {
     final app = await _App.start(tester);
     await app.show(const HomePage());
     await app.play([60, 64, 67]);
@@ -141,6 +149,9 @@ void main() {
   testWidgets('scale keyboard', (tester) async {
     final app = await _App.start(tester);
     await app.show(const ExplorePage(initialTab: ExploreTab.scale));
+    // Clears the tonic chord, which starts out highlighted.
+    await tester.tap(find.bySemanticsLabel(RegExp('^Scale degree I, ')));
+    await app.settle();
     await app.capture('keyboard-scale', find.byType(ScrollablePianoKeyboard));
     await app.close();
   });
@@ -178,25 +189,35 @@ void main() {
     });
   }
 
-  for (final (name, phase, transport) in [
-    ('midi-bluetooth', MidiConnectionPhase.connected, MidiTransportType.ble),
-    ('midi-usb', MidiConnectionPhase.connected, MidiTransportType.usb),
-    ('midi-wifi', MidiConnectionPhase.connected, MidiTransportType.network),
-    ('midi-connecting', MidiConnectionPhase.connecting, null),
-    ('midi-off', MidiConnectionPhase.idle, null),
-    ('midi-attention', MidiConnectionPhase.error, null),
+  const connected = MidiConnectionPhase.connected;
+  for (final (name, phase, title, transport) in [
+    ('midi-bluetooth', connected, 'Digital Piano', MidiTransportType.ble),
+    ('midi-usb', connected, 'Digital Piano', MidiTransportType.usb),
+    ('midi-wifi', connected, 'Digital Piano', MidiTransportType.network),
+    ('midi-connecting', MidiConnectionPhase.connecting, 'Connecting…', null),
+    ('midi-off', MidiConnectionPhase.idle, 'Not connected', null),
+    (
+      'midi-attention',
+      MidiConnectionPhase.bluetoothUnavailable,
+      'Bluetooth is off',
+      null,
+    ),
   ]) {
     testWidgets(name, (tester) async {
       final app = await _App.start(
         tester,
         status: MidiConnectionStatus(
           phase: phase,
-          title: name,
+          title: title,
           deviceTransport: transport,
         ),
       );
-      await app.show(const Center(child: MidiStatusIcon()));
-      await app.capture(name, find.byType(MidiStatusIcon), radius: 24);
+      await app.show(Center(child: MidiStatusButton(onPressed: () {})));
+      final pill = find.descendant(
+        of: find.byType(MidiStatusButton),
+        matching: find.byType(Material),
+      );
+      await app.capture(name, pill, radius: 18);
       await app.close();
     });
   }
@@ -244,7 +265,7 @@ class _App {
     );
     final app = _App._(tester, container, midi);
     if (status == null) {
-      unawaited(connectInstrument(container, midi));
+      unawaited(connectInstrument(container, midi, device: _piano));
       await app.settle();
     }
     return app;

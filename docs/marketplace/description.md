@@ -2,7 +2,7 @@ Identify chords from live MIDI or manual note entry, follow the key as you play,
 
 Stop guessing what chord you're playing.
 
-WhatChord gives musicians fast, musically informed chord names and live key context. Connect a Bluetooth or USB MIDI keyboard for instant feedback, or use the lookup pad to enter notes from any instrument, sheet music, or recording. Auto key detection listens to your recent live chords, shows confidence, and waits when the evidence is ambiguous. Explore Chords and Explore Scales let you build and hear chords, browse a wide range of scales, inspect keyboard patterns, and understand diatonic harmony.
+WhatChord gives musicians fast, musically informed chord names and live key context. Connect a Bluetooth or USB MIDI keyboard for instant feedback, or enter notes by hand from any instrument, sheet music, or recording. Auto key detection listens to your recent live chords, shows confidence, and waits when the evidence is ambiguous. Explore lets you build and hear chords, browse a wide range of scales, inspect keyboard patterns, and understand diatonic harmony.
 
 Play it. Explore it. Learn it.
 
@@ -20,10 +20,10 @@ FEATURES
   Enter notes directly to identify a chord, choose its bass note, and inspect alternative interpretations without connecting a MIDI device.
 
 - Explore chords  
-  Tap the chord card to open explore mode and build or hear chords without a keyboard by adjusting the root, quality, extensions, and bass note.
+  Build and hear chords without a keyboard. Press and slide to change the root, quality, extensions, and bass note.
 
 - Explore scales
-  Tap the scale-degree strip to browse a wide range of scales with tones, keyboard patterns, and diatonic chords.
+  Browse a wide range of scales with tones, keyboard patterns, and diatonic chords.
 
 - Musically informed analysis  
   Recognizes inversions, extensions, slash chords, upper structures, altered tones, and complex harmony.
