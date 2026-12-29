@@ -9,6 +9,7 @@ import 'package:whatchord_app/features/explore/explore.dart';
 import 'package:whatchord_app/features/input/input.dart';
 import 'package:whatchord_app/features/layout/layout.dart';
 import 'package:whatchord_app/features/lookup/lookup.dart';
+import 'package:whatchord_app/features/midi/midi.dart';
 import 'package:whatchord_app/features/onboarding/onboarding.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
@@ -222,11 +223,27 @@ class _Idle extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final guiding = ref.watch(firstChordGuideActiveProvider);
     final entering = ref.watch(lookupActiveProvider);
+    // Trying to connect counts, so the hint does not flash by at launch.
+    final canPlay = ref.watch(
+      midiConnectionStatusProvider.select(
+        (status) => switch (status.phase) {
+          MidiConnectionPhase.connected ||
+          MidiConnectionPhase.connecting ||
+          MidiConnectionPhase.retrying => true,
+          _ => false,
+        },
+      ),
+    );
     final (title, hint) = guiding
         ? ('Build your first chord', null)
         : entering
         ? ('Tap some notes', 'Start with the lowest one.')
-        : ('Play a chord', 'Or enter the notes by hand.');
+        : (
+            'Play a chord',
+            canPlay
+                ? 'Or enter the notes by hand.'
+                : 'Connect a keyboard or enter notes.',
+          );
     final base = _nameStyle(context, config);
     final scaler = readoutTextScaler(context);
     final logoSize = (config.isStacked ? 64 : 52) * config.readoutTextScale;
