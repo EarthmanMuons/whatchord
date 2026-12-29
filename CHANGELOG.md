@@ -60,6 +60,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 - "Why this chord?" now explains chords entered by hand instead of saying that
   no details are available.
+- A chord's full name now spells its bass the way the symbol does, such as "over
+  G" for a chord ending in /G, instead of using a double sharp or flat.
 
 ## [2026.12.27] - 2026-12-27
 

@@ -86,7 +86,7 @@ class ChordLongFormFormatter {
       final interval = (identity.bassPc - identity.rootPc) % 12;
       final role = identity.toneRolesByInterval[interval];
 
-      final bassName = spellPitchClass(
+      final bassName = spellSlashBass(
         identity.bassPc,
         tonality: tonality,
         chordRootName: rootName,
