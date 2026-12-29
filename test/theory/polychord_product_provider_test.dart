@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -24,7 +25,7 @@ void main() {
   late ProviderContainer container;
   late int nowMs;
 
-  setUp(() async {
+  void open() {
     events = StreamController<InputTemporalEvent>.broadcast(sync: true);
     nowMs = 0;
     container = ProviderContainer(
@@ -44,6 +45,10 @@ void main() {
       (previous, next) {},
     );
     addTearDown(subscription.close);
+  }
+
+  setUp(() async {
+    open();
     await pumpEventQueue();
   });
 
@@ -53,24 +58,22 @@ void main() {
     await pumpEventQueue();
   }
 
+  final positiveLayers = [
+    for (final (timestampMs, notes) in [
+      (0, [43, 46, 50]),
+      (80, [60, 64, 67]),
+    ])
+      for (final note in notes)
+        InputTemporalNoteOnEvent(
+          timestampMs: timestampMs,
+          noteNumber: note,
+          velocity: 80,
+        ),
+  ];
+
   Future<void> addPositiveLayers() async {
-    for (final note in [43, 46, 50]) {
-      await add(
-        InputTemporalNoteOnEvent(
-          timestampMs: 0,
-          noteNumber: note,
-          velocity: 80,
-        ),
-      );
-    }
-    for (final note in [60, 64, 67]) {
-      await add(
-        InputTemporalNoteOnEvent(
-          timestampMs: 80,
-          noteNumber: note,
-          velocity: 80,
-        ),
-      );
+    for (final event in positiveLayers) {
+      await add(event);
     }
   }
 
@@ -94,12 +97,19 @@ void main() {
     expect(visible.candidateRecords, isNotEmpty);
   });
 
-  test('the app timer promotes without another input event', () async {
-    await addPositiveLayers();
-    nowMs = 280;
-
-    await Future<void>.delayed(const Duration(milliseconds: 230));
-    await pumpEventQueue();
+  test('the app timer promotes without another input event', () {
+    fakeAsync((async) {
+      // Listens on the fake clock, unlike the container from setUp.
+      open();
+      async.elapse(Duration.zero);
+      for (final event in positiveLayers) {
+        nowMs = event.timestampMs;
+        events.add(event);
+        async.elapse(Duration.zero);
+      }
+      nowMs = 280;
+      async.elapse(const Duration(milliseconds: 230));
+    });
 
     final visible = container.read(polychordProductObservationProvider)!;
     expect(visible.displayedCandidate?.symbol, 'C|Gm');

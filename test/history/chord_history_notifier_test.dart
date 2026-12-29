@@ -1,3 +1,4 @@
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -130,13 +131,17 @@ void main() {
   test('debounce timer promotes a stabilized identity by itself', () async {
     final container = await makeContainer();
 
-    await play(container, cMajor);
-    advance(const Duration(seconds: 1));
-    await play(container, fMajor);
-    advance(const Duration(seconds: 1));
+    fakeAsync((async) {
+      final notes = container.read(_midiNotesProvider.notifier)..set(cMajor);
+      async.elapse(Duration.zero);
+      advance(const Duration(seconds: 1));
+      notes.set(fMajor);
+      async.elapse(Duration.zero);
+      advance(const Duration(seconds: 1));
 
-    // No further input: the pending timer alone resolves the challenger.
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+      // No further input: the pending timer alone resolves the challenger.
+      async.elapse(const Duration(milliseconds: 300));
+    });
 
     final events = container.read(chordHistoryProvider);
     expect(events, hasLength(1));

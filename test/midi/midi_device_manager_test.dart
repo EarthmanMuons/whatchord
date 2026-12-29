@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -265,20 +266,28 @@ void main() {
       expect(target, isNull);
     });
 
-    test('waits for an active scan to rediscover the device', () async {
+    test('waits for an active scan to rediscover the device', () {
       // Post-disconnect, the transport prunes the device; it only reappears
       // once scanning actually sees it (flutter_midi_command 1.0.3+).
-      ble.discoverable = const [];
-      final pending = manager().findReconnectTarget(
-        deviceId: deviceA.id,
-        discoveryTimeout: const Duration(seconds: 3),
-      );
+      fakeAsync((async) {
+        ble.discoverable = const [];
+        MidiDevice? target;
+        unawaited(
+          manager()
+              .findReconnectTarget(
+                deviceId: deviceA.id,
+                discoveryTimeout: const Duration(seconds: 3),
+              )
+              .then((device) => target = device),
+        );
 
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-      ble.discoverable = const [deviceA];
+        async.elapse(const Duration(milliseconds: 300));
+        expect(target, isNull);
 
-      final target = await pending;
-      expect(target?.id, deviceA.id);
+        ble.discoverable = const [deviceA];
+        async.elapse(const Duration(seconds: 1));
+        expect(target?.id, deviceA.id);
+      });
     });
   });
 
