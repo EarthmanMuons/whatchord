@@ -311,8 +311,8 @@ class _RankedCandidateState extends State<_RankedCandidate> {
         child: InkWell(
           onTap: _toggleFace,
           onLongPress: widget.onLongPress,
-          child: AnimatedSize(
-            duration: motion.travel(const Duration(milliseconds: 300)),
+          child: MotionSize(
+            duration: const Duration(milliseconds: 300),
             curve: Curves.easeInOutCubic,
             alignment: Alignment.topCenter,
             child: AnimatedSwitcher(

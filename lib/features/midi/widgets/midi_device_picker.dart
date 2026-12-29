@@ -260,9 +260,8 @@ class _MidiDevicePickerState extends ConsumerState<MidiDevicePicker> {
           ),
 
           // Error message (scan errors + connect errors)
-          AnimatedSize(
-            duration: Motion.of(context)
-                .travel(const Duration(milliseconds: 150)),
+          MotionSize(
+            duration: const Duration(milliseconds: 150),
             curve: Curves.easeOut,
             alignment: Alignment.topCenter,
             child: _error == null
