@@ -67,4 +67,32 @@ void main() {
     expect(context.playingContext, PlayingContext.solo);
     expect(context.tonality, container.read(selectedTonalityProvider));
   });
+
+  test('a previewed key ranks chords instead of the naming tonality', () async {
+    const eFlatMajor = Tonality(Tonic.eFlat, TonalityMode.major);
+    final container = await setUpContainer();
+    await container
+        .read(playingContextProvider.notifier)
+        .setContext(PlayingContext.ensemble);
+    container.read(ensembleNamingTonalityProvider.notifier).set(_gMajor);
+    final selected = container.read(selectedTonalityProvider.notifier);
+
+    selected.preview(eFlatMajor, TonalityPreview.sharedChord);
+    expect(container.read(analysisContextProvider).tonality, eFlatMajor);
+    expect(
+      container.read(analysisContextProvider).playingContext,
+      PlayingContext.ensemble,
+    );
+
+    selected.preview(eFlatMajor, TonalityPreview.guide);
+    expect(
+      container.read(analysisContextProvider).playingContext,
+      PlayingContext.solo,
+    );
+
+    selected.endPreview(TonalityPreview.sharedChord);
+    expect(container.read(tonalityPreviewingProvider), isTrue);
+    selected.endPreview(TonalityPreview.guide);
+    expect(container.read(analysisContextProvider).tonality, _gMajor);
+  });
 }

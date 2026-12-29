@@ -37,6 +37,21 @@ void main() {
       expect(canFinish([2, 5, 9]), isTrue);
     });
 
+    test('name notes the way the pad does', () {
+      String title(List<int> notes, NoteNameSystem system) =>
+          FirstChordGuide.forNotes(notes, noteNameSystem: system).title;
+      expect(title([], NoteNameSystem.international), 'Tap C');
+      expect(title([], NoteNameSystem.fixedDo), 'Tap Do');
+      expect(
+        FirstChordGuide.forNotes([
+          0,
+          4,
+          7,
+        ], noteNameSystem: NoteNameSystem.german).hint,
+        'Add H to see it change.',
+      );
+    });
+
     test('do not count repeats', () {
       expect(next([0, 0, 0]), 4);
       expect(canFinish([0, 0, 0]), isFalse);

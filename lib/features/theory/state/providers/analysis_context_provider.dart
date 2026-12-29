@@ -16,17 +16,22 @@ final analysisContextProvider = Provider<AnalysisContext>((ref) {
     preferFlats: keySignature.prefersFlats,
   );
 
-  // Demo sequences are authored as solo voicings; pinning them keeps the
-  // scripted chords stable regardless of the user's playing-context setting.
-  final playingContext = ref.watch(demoModeProvider)
+  // Demo sequences and the first-chord guide are authored as solo voicings;
+  // pinning them keeps the scripted chords stable regardless of the user's
+  // playing-context setting.
+  final preview = ref.watch(tonalityPreviewProvider);
+  final playingContext =
+      ref.watch(demoModeProvider) || preview == TonalityPreview.guide
       ? PlayingContext.solo
       : ref.watch(playingContextProvider);
 
   // Ensemble identity follows the internal naming key when one is standing;
   // keySignature and spellingPolicy stay with the selected key so visible
   // spelling never contradicts the key display (decision 3 in
-  // research/whatkey-local/log/2026-07-26-09).
-  final namingTonality = playingContext == PlayingContext.ensemble
+  // research/whatkey-local/log/2026-07-26-09). A previewed key overrides it, so
+  // that a shared chord gets the name it was shared with.
+  final namingTonality =
+      playingContext == PlayingContext.ensemble && preview == null
       ? ref.watch(ensembleNamingTonalityProvider)
       : null;
 
