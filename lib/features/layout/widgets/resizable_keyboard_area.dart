@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/input/input.dart';
 import 'package:whatchord_app/features/piano/piano.dart';
 
@@ -33,6 +35,7 @@ class ResizableKeyboardArea extends ConsumerWidget {
     this.topBar,
     this.hasTonalityBar = false,
     this.overlay,
+    this.openOverlayHeight,
   });
 
   final AppLayoutConfig config;
@@ -58,6 +61,11 @@ class ResizableKeyboardArea extends ConsumerWidget {
   /// Overlay drawn over the keys (Home's lookup pad). Sized to the keyboard.
   final Widget? overlay;
 
+  /// The least height [overlay] needs, given only while it is open. The
+  /// keyboard grows to it if need be, and cannot be resized meanwhile: the
+  /// handle would take taps meant for the overlay.
+  final double? openOverlayHeight;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(pianoViewSettingsProvider);
@@ -68,6 +76,7 @@ class ResizableKeyboardArea extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        final overlayOpen = openOverlayHeight != null;
         final metrics = resolvePianoViewMetrics(
           viewportWidth: constraints.maxWidth,
           baseWhiteKeyCount: config.whiteKeyCount,
@@ -77,9 +86,14 @@ class ResizableKeyboardArea extends ConsumerWidget {
           settings: settings,
         );
 
-        final keyboard = ScrollablePianoKeyboard(
+        final grownBy = math.max(
+          0.0,
+          math.min(openOverlayHeight ?? 0, maxKeyboardHeight) - metrics.height,
+        );
+
+        Widget keyboard(double height) => ScrollablePianoKeyboard(
           visibleWhiteKeyCount: metrics.visibleWhiteKeyCount,
-          height: metrics.height,
+          height: height,
           highlightedNoteNumbers: highlightedNotes,
           impliedNoteNumbers: impliedNotes,
           autoCenter: true,
@@ -105,12 +119,12 @@ class ResizableKeyboardArea extends ConsumerWidget {
         // is just above the felt and its touch target reaches down over the keys.
         final useBarLayout = config.isLandscape && hasTonalityBar;
 
-        final clippedKeyboard = SizedBox(
-          height: metrics.height,
+        Widget clippedKeyboard(double height) => SizedBox(
+          height: height,
           child: ClipRect(
             child: Stack(
               children: [
-                keyboard,
+                keyboard(height),
                 if (overlay != null) Positioned.fill(child: overlay!),
               ],
             ),
@@ -122,7 +136,7 @@ class ResizableKeyboardArea extends ConsumerWidget {
 
         // Portrait / Scales: a solid separator band above that line; the splitter
         // rides on it. The felt stays visible below the line.
-        final column = Column(
+        Widget column(double height) => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -133,7 +147,7 @@ class ResizableKeyboardArea extends ConsumerWidget {
                 color: cs.surfaceContainerHighest,
               ),
             feltLine,
-            clippedKeyboard,
+            clippedKeyboard(height),
           ],
         );
 
@@ -147,37 +161,49 @@ class ResizableKeyboardArea extends ConsumerWidget {
             PianoResizeHandle.splitterHeight +
             feltGap +
             1.0; // the felt line itself
-        return Stack(
-          clipBehavior: Clip.none,
-          children: [
-            column,
-            if (canResize)
-              Positioned(
-                left: 0,
-                right: 0,
-                height: PianoResizeHandle.hitHeight,
-                bottom:
-                    metrics.height - PianoResizeHandle.hitHeight + aboveFelt,
-                child: Center(
-                  child: PianoResizeHandle(
-                    baseHeight: metrics.baseHeight,
-                    currentHeight: metrics.height,
-                    maxHeight: metrics.maxHeight,
-                    onHeightChanged: (height) => unawaited(
-                      ref
-                          .read(pianoViewSettingsProvider.notifier)
-                          .setHeightScale(
-                            heightScaleForHeight(
-                              height: height,
-                              baseHeight: metrics.baseHeight,
-                            ),
-                          ),
+        return TweenAnimationBuilder<double>(
+          tween: Tween(end: grownBy),
+          duration: Motion.of(context)
+              .travel(const Duration(milliseconds: 260)),
+          curve: Curves.easeOutCubic,
+          builder: (context, grownBy, _) => Stack(
+            clipBehavior: Clip.none,
+            children: [
+              column(metrics.height + grownBy),
+              if (canResize)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  height: PianoResizeHandle.hitHeight,
+                  bottom:
+                      metrics.height +
+                      grownBy -
+                      PianoResizeHandle.hitHeight +
+                      aboveFelt,
+                  child: Center(
+                    child: FadeIn(
+                      visible: !overlayOpen,
+                      child: PianoResizeHandle(
+                        baseHeight: metrics.baseHeight,
+                        currentHeight: metrics.height,
+                        maxHeight: metrics.maxHeight,
+                        onHeightChanged: (height) => unawaited(
+                          ref
+                              .read(pianoViewSettingsProvider.notifier)
+                              .setHeightScale(
+                                heightScaleForHeight(
+                                  height: height,
+                                  baseHeight: metrics.baseHeight,
+                                ),
+                              ),
+                        ),
+                        onReset: resetSize,
+                      ),
                     ),
-                    onReset: resetSize,
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         );
       },
     );

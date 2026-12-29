@@ -85,6 +85,9 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   G" for a chord ending in /G, instead of using a double sharp or flat.
 - Section headings in Settings wrap instead of running off the screen at large
   text sizes.
+- The note buttons for entering notes by hand follow the Note Names setting. On
+  short screens they are taller, and taps near their top edge no longer reach
+  the piano's resize handle.
 
 ## [2026.12.27] - 2026-12-27
 
