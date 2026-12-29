@@ -90,7 +90,8 @@ key and scale degree move to the top corner.
 
 To open it, tap the arrows in the corner of the main screen before you play, or
 spread two fingers above the keyboard at any time. Tap to show the bar with
-**Exit full screen**, or pinch to go straight back.
+**Exit full screen**, or pinch to go straight back. If you tapped **Ped.** to
+hold the pedal, the mark stays on screen so you can let go of it.
 
 Drag the handle above the keyboard to change its height, and the chord resizes
 to fit. With no playing or touching, the screen goes black after ten minutes
@@ -130,7 +131,18 @@ to copy it.
 - **Chord** builds a chord from a root, quality, extensions, and bass note.
   Press an option and slide to try the others.
 - **Scale** shows the notes of a scale and the chords built on them. Tap a chord
-  to highlight its notes, or tap its arrow to open it on the Chord tab.
+  to highlight its notes, or tap its arrow to open it on the Chord tab. **Play**
+  then plays that chord, while tapping the scale's name still plays the scale.
+
+## Shortcuts
+
+- Tap the chord on the main screen to open it in Explore, or hold it for
+  **Analysis details**.
+- Tap **Ped.** to keep notes sounding after you let go of the keys.
+- Double-tap the keyboard to center it on your notes, or hold it for a menu.
+- Double-tap the handle above the keyboard to reset its size.
+- Tap a name in Explore to play it, or hold it to copy it.
+- Spread two fingers above the keyboard for full screen, and pinch to leave.
 
 ## Why This Chord?
 
@@ -139,8 +151,8 @@ open it, tap **Why** on the main screen. Tablets show it beside or below the
 chord until you close it.
 
 <figure class="app-figure app-figure-phone">
-  <img src="/images/app/why-this-chord.webp" alt="The Why This Chord? page, ranking Bm7(♭5) as chosen, Dm6/B as possible, and Dm/B as unlikely" width="393" height="573" loading="lazy" />
-  <figcaption>Three readings of the notes B-D-F-A.</figcaption>
+  <img src="/images/app/why-this-chord.webp" alt="The Why This Chord? page, ranking Bm7(♭5) as chosen and Dm6/B as possible" width="393" height="573" loading="lazy" />
+  <figcaption>The first two readings of the notes B-D-F-A.</figcaption>
 </figure>
 
 <table class="article-table"><thead><tr><th scope="col">Label</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><strong>Chosen</strong></td><td>The name shown on the main screen.</td></tr><tr><td><strong>Possible</strong></td><td>A close alternative that could also be right.</td></tr><tr><td><strong>Unlikely</strong></td><td>A reading that fits the notes less well.</td></tr></tbody></table>
