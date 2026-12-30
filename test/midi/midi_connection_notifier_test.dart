@@ -32,21 +32,18 @@ const _deviceA = MidiDevice(
 class _Permissions implements BluetoothPermissionService {
   const _Permissions(this._access);
 
-  final BluetoothAccessState Function() _access;
+  final FutureOr<BluetoothAccessState> Function() _access;
 
   @override
   Future<BluetoothAccessResult> ensureBluetoothAccess() async =>
-      BluetoothAccessResult(_access());
+      BluetoothAccessResult(await _access());
 }
 
 /// Wires a container around the fake transport inside a FakeAsync zone.
 ///
-/// All timers (backoff sleeps, timeouts, the post-connect settle) are fake,
-/// so scenarios advance with `async.elapse`. Wall-clock reads
-/// (`DateTime.now`) are real, which keeps the 5s auto-reconnect rate limit
-/// *engaged* for back-to-back automatic triggers inside a test; scenarios
-/// that need a second trigger use manual or bt-ready paths that bypass or
-/// escape it.
+/// All timers (backoff sleeps, timeouts, the post-connect settle) and the
+/// notifier's clock are fake, so scenarios advance with `async.elapse`. The 5s
+/// auto-reconnect rate limit applies to back-to-back automatic triggers.
 class _Harness {
   _Harness(FakeAsync async, SharedPreferences prefs)
     : ble = FakeMidiBleService() {
@@ -55,7 +52,7 @@ class _Harness {
         sharedPreferencesProvider.overrideWithValue(prefs),
         midiBleServiceProvider.overrideWithValue(ble),
         bluetoothPermissionServiceProvider.overrideWith(
-          (ref) => _Permissions(() => bluetoothAccess),
+          (ref) => _Permissions(() => accessRequest?.call() ?? bluetoothAccess),
         ),
       ],
     );
@@ -65,6 +62,9 @@ class _Harness {
 
   final FakeMidiBleService ble;
   BluetoothAccessState bluetoothAccess = BluetoothAccessState.ready;
+
+  /// When set, answers permission requests in place of [bluetoothAccess].
+  Future<BluetoothAccessState> Function()? accessRequest;
   late final ProviderContainer container;
   late final ProviderSubscription<MidiConnectionState> _subscription;
 
@@ -715,6 +715,95 @@ void main() {
       h.dispose(async);
     });
   });
+
+  group('a link that outlives a long background', () {
+    void returnAfterLongBackground(FakeAsync async, _Harness h) {
+      h.notifier.setBackgrounded(true);
+      async.elapse(const Duration(minutes: 4));
+      h.notifier.setBackgrounded(false);
+      unawaited(
+        h.notifier.tryAutoReconnect(reason: MidiReconnectTrigger.resume),
+      );
+      async.flushMicrotasks();
+    }
+
+    test('settles on connected', () {
+      fakeAsync((async) {
+        final h = _Harness(async, prefs);
+        h.connectNow(async, _deviceA);
+        expect(h.ble.connectTimeout, const Duration(seconds: 30));
+        returnAfterLongBackground(async, h);
+        async.elapse(const Duration(minutes: 2));
+        expect(h.ble.connectTimeout, const Duration(seconds: 6));
+
+        expect(h.ble.connectCalls, 2, reason: 'the link is renewed');
+        expect(h.state.phase, MidiConnectionPhase.connected);
+        expect(h.state.device?.id, _deviceA.id);
+        h.dispose(async);
+      });
+    });
+
+    test('settles on connected when sent back to the background', () {
+      fakeAsync((async) {
+        final h = _Harness(async, prefs);
+        h.connectNow(async, _deviceA);
+        h.ble.connectGate = Completer<void>();
+        returnAfterLongBackground(async, h);
+        expect(h.state.phase, MidiConnectionPhase.connecting);
+
+        h.notifier.setBackgrounded(true);
+        async.elapse(const Duration(seconds: 1));
+        h.notifier.setBackgrounded(false);
+        // Too soon after the last attempt to start another.
+        unawaited(
+          h.notifier.tryAutoReconnect(reason: MidiReconnectTrigger.resume),
+        );
+        async.elapse(const Duration(minutes: 1));
+        expect(h.state.phase, MidiConnectionPhase.connected);
+        h.dispose(async);
+      });
+    });
+  });
+
+  test('connecting to the connected device settles on connected', () {
+    fakeAsync((async) {
+      final h = _Harness(async, prefs);
+      h.connectNow(async, _deviceA);
+      h.connectNow(async, _deviceA);
+      expect(h.state.phase, MidiConnectionPhase.connected);
+      h.dispose(async);
+    });
+  });
+
+  for (final (name, request) in [
+    ('goes unanswered', () => Completer<BluetoothAccessState>().future),
+    (
+      'fails',
+      () => Future<BluetoothAccessState>.error(StateError('already running')),
+    ),
+  ]) {
+    test('a permission check that $name ends the attempt', () {
+      fakeAsync((async) {
+        final h = _Harness(async, prefs);
+        h.seedLastConnected(async, _deviceA);
+        h.ble.discoverable = const [_deviceA];
+        h.accessRequest = request;
+        unawaited(
+          h.notifier
+              .tryAutoReconnect(reason: MidiReconnectTrigger.startup)
+              .catchError((_) {}),
+        );
+        async.elapse(const Duration(seconds: 10));
+        expect(h.state.phase, MidiConnectionPhase.bluetoothUnavailable);
+
+        h.accessRequest = null;
+        unawaited(h.notifier.reconnect());
+        async.elapse(const Duration(seconds: 1));
+        expect(h.state.phase, MidiConnectionPhase.connected);
+        h.dispose(async);
+      });
+    });
+  }
 
   test('an unexpected link loss triggers the auto-reconnect loop', () {
     fakeAsync((async) {

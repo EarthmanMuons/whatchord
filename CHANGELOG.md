@@ -113,6 +113,9 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - Color palettes can be chosen with assistive technology.
 - Explore follows your text size up to twice the usual size instead of stopping
   partway. Its rows and options rearrange to make room.
+- The connection status no longer gets stuck on "Connecting…". This could happen
+  when you returned to WhatChord after a few minutes with your keyboard still
+  connected, or when Bluetooth permission was slow to answer.
 - Connecting to a new Bluetooth keyboard allows 30 seconds instead of 6, leaving
   time to accept the pairing request.
 - Large text no longer gets cut off on the Key Signature page, in Settings, or

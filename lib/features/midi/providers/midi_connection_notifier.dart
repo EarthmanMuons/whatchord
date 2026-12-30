@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../midi_debug.dart';
@@ -96,6 +97,7 @@ class MidiConnectionNotifier extends Notifier<MidiConnectionState> {
     // peer is gone, so only trust the snapshot for the background case.
     if (reason == MidiCancelReason.background &&
         connected?.isConnected == true) {
+      _settleAttempt();
       // Best-effort; the plugin may throw when the central is down.
       try {
         await _midi.stopScanning();
@@ -299,13 +301,13 @@ class MidiConnectionNotifier extends Notifier<MidiConnectionState> {
     _backgrounded = value;
     if (_debugLog) debugPrint('[CONN] backgrounded=$_backgrounded');
     if (_backgrounded) {
-      _backgroundBeganAt = DateTime.now();
+      _backgroundBeganAt = clock.now();
     } else {
       final beganAt = _backgroundBeganAt;
       _backgroundBeganAt = null;
       _lastBackgroundDuration = beganAt == null
           ? null
-          : DateTime.now().difference(beganAt);
+          : clock.now().difference(beganAt);
     }
     if (_backgrounded) {
       // Controller-owned policy: background cancels attempts and stops scanning.
@@ -364,7 +366,7 @@ class MidiConnectionNotifier extends Notifier<MidiConnectionState> {
     }
 
     // Rate-limit other auto triggers (resume, bt-ready, etc.).
-    final now = DateTime.now();
+    final now = clock.now();
     final last = _lastAutoReconnectAt;
 
     if (!isManual &&
@@ -460,17 +462,33 @@ class MidiConnectionNotifier extends Notifier<MidiConnectionState> {
           (lastConnectedDevice?.transport ?? MidiTransportType.ble) ==
           MidiTransportType.ble;
       if (requiresBluetooth) {
-        final ok =
-            await _withTimeoutOr(
-              _ensureBluetoothAccessOrSetUnavailable(generation: generation),
-              timeout: _bluetoothAccessTimeout,
-              onTimeout: false,
-            ) ??
-            false;
+        var ok = false;
+        try {
+          ok =
+              await _withTimeoutOr(
+                _ensureBluetoothAccessOrSetUnavailable(generation: generation),
+                timeout: _bluetoothAccessTimeout,
+                onTimeout: false,
+              ) ??
+              false;
+        } catch (e) {
+          // The platform rejects a request while another is on screen.
+          if (_debugLog) debugPrint('[CONN] bluetooth access failed: $e');
+        }
         if (_reconnectAborted(generation)) return;
         if (!ok) {
           if (_debugLog) debugPrint('[CONN] bluetooth access not ok');
           _cancelRetry();
+          // A denial has published its own reason; no answer has not.
+          if (state.isAttemptingConnection) {
+            state = state.copyWith(
+              phase: MidiConnectionPhase.bluetoothUnavailable,
+              unavailability: BluetoothUnavailability.notReady,
+              message: 'Bluetooth is not ready yet.',
+              nextDelay: null,
+              attempt: 0,
+            );
+          }
           return;
         }
 
@@ -551,6 +569,7 @@ class MidiConnectionNotifier extends Notifier<MidiConnectionState> {
     } finally {
       if (generation == _attemptGeneration) {
         _attemptInFlight = false;
+        _settleAttempt();
         if (_retriggerAfterAttempt) {
           _retriggerAfterAttempt = false;
           if (!_backgrounded) {
@@ -566,6 +585,21 @@ class MidiConnectionNotifier extends Notifier<MidiConnectionState> {
         }
       }
     }
+  }
+
+  /// Leaves the connecting phases once no attempt is running.
+  ///
+  /// Renewing a link that was still up leaves the connected device unchanged,
+  /// so its listener never fires to publish the result.
+  void _settleAttempt() {
+    if (!state.isAttemptingConnection) return;
+    final device = ref.read(midiDeviceManagerProvider).connectedDevice;
+    state = device != null && device.isConnected
+        ? MidiConnectionState(
+            phase: MidiConnectionPhase.connected,
+            device: device,
+          )
+        : const MidiConnectionState.idle();
   }
 
   /// Whether the active reconnect run should stop at the next checkpoint:
@@ -829,7 +863,10 @@ class MidiConnectionNotifier extends Notifier<MidiConnectionState> {
       );
       rethrow;
     } finally {
-      if (generation == _attemptGeneration) _attemptInFlight = false;
+      if (generation == _attemptGeneration) {
+        _attemptInFlight = false;
+        _settleAttempt();
+      }
     }
   }
 

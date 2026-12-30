@@ -128,6 +128,10 @@ UI should consume `midiConnectionStatusProvider` for presentation strings.
 This prevents overlapping reconnect runs and stale retry UI after cancel, and
 keeps a late result from replacing a newer selection.
 
+When an attempt ends, `_settleAttempt` moves the state out of `connecting` or
+`retrying`. The connected-device listener cannot be relied on for this, because
+renewing a link that was still up leaves the connected device unchanged.
+
 ## Defensive Mechanisms And Why They Exist
 
 ### Timeout wrappers
