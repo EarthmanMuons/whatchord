@@ -24,13 +24,13 @@ your device.
   <a href="https://apps.apple.com/us/app/whatchord-midi/id6758409779"><img
     src="docs/site/public/images/Download_on_the_App_Store_Badge_US-UK_RGB_blk_092917.svg"
     alt="Download on the App Store"
-    height="50"
+    width="150"
   ></a>
   &nbsp;
   <a href="https://play.google.com/store/apps/details?id=com.earthmanmuons.whatchord"><img
     src="docs/site/public/images/GetItOnGooglePlay_Badge_Web_color_English.svg"
     alt="Get it on Google Play"
-    height="50"
+    width="169"
   ></a>
 </p>
 
@@ -45,10 +45,10 @@ stand. So I wrote my own.
 ## What it does
 
 Play F A C D, with F in the bass. In F major, WhatChord calls it
-[F6](https://whatchord.earthmanmuons.com/try?notes=F-A-C-D&key=F:maj). In C
+[F6](https://whatchord.earthmanmuons.com/try?notes=F+A+C+D&key=F%3Amaj). In C
 major, it prefers
-[Dm7/F](https://whatchord.earthmanmuons.com/try?notes=F-A-C-D&key=C:maj). Both
-names describe the same notes, and neither is wrong. The goal is to match what a
+[Dm7/F](https://whatchord.earthmanmuons.com/try?notes=F+A+C+D). Both names
+describe the same notes, and neither is wrong. The goal is to match what a
 musician would expect to see. In the app, tap **Why** to see what tipped the
 balance.
 
