@@ -411,23 +411,31 @@ class _FullScreenReadout extends ConsumerWidget {
             ],
           );
 
+    final otherHeight = scaler.scale(28 * textScale).ceilToDouble();
     // A short page keeps to one line below the symbol, so it can grow.
     final details = beside
-        ? Row(
-            children: [
-              Expanded(
-                child: FullScreenFlightText(
-                  id: FullScreenText.name,
-                  child: IdentityName(
-                    identity,
-                    config: config,
-                    scale: _textBoost,
-                    maxLines: 1,
+        ? SizedBox(
+            // Room for the other name, so the first holds still without it.
+            height: otherHeight,
+            child: Row(
+              children: [
+                Expanded(
+                  child: FullScreenFlightText(
+                    id: FullScreenText.name,
+                    child: IdentityName(
+                      identity,
+                      config: config,
+                      scale: _textBoost,
+                      maxLines: 1,
+                    ),
                   ),
                 ),
-              ),
-              if (otherName != null) ...[const SizedBox(width: 24), otherName],
-            ],
+                if (otherName != null) ...[
+                  const SizedBox(width: 24),
+                  otherName,
+                ],
+              ],
+            ),
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -448,7 +456,7 @@ class _FullScreenReadout extends ConsumerWidget {
     // Reserved whatever the chord, so the symbol holds still.
     final detailsHeight =
         scaler.scale(20 * textScale) * 1.25 * (beside ? 1 : 2) +
-        (beside ? 8 : 8 + scaler.scale(28 * textScale));
+        (beside ? 8 : 8 + otherHeight);
 
     return Semantics(
       container: true,
