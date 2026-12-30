@@ -196,7 +196,7 @@ bool isStableNonSeventhSharpNineCompetitor(
 /// diminished reading that needs an added or altered color tone.
 ///
 /// Example: {C, Db, E, G, Bb} with G in the bass is normally C7b9/G, not
-/// Gdim7(add11). The dominant reading names a complete, conventional chord;
+/// Gdim11. The dominant reading names a complete, conventional chord;
 /// the diminished reading respells E as Fb and treats C as added color.
 ///
 /// Keep this bounded to root, first, and second inversion. With the dominant

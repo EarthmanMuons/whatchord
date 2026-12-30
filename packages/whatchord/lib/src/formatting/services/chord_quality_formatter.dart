@@ -35,14 +35,13 @@ class ChordQualityFormatter {
       base = '$base/9';
     }
 
-    // Headline promotion (9/11/13) for eligible seventh-family chords.
+    // Headline promotion (9/11/13): C9, Cmaj9, Cm11, Cdim9.
     final has9 = extensions.contains(ChordExtension.nine);
     final has11 = extensions.contains(ChordExtension.eleven);
     final has13 = extensions.contains(ChordExtension.thirteen);
 
     ChordExtension? headline;
-    if (quality.isSeventhFamily &&
-        _allowsHeadlinePromotion(quality: quality, form: form)) {
+    if (quality.isSeventhFamily) {
       if (has13) {
         headline = ChordExtension.thirteen;
       } else if (has11) {
@@ -84,8 +83,7 @@ class ChordQualityFormatter {
         if (ext == ChordExtension.nine) continue;
       }
 
-      final displayExt = _displayExtensionFor(quality: quality, ext: ext);
-      mods.add(displayExt);
+      mods.add(ext);
     }
 
     final fifth = quality.fifthModifierLabel(form);
@@ -150,55 +148,6 @@ class ChordQualityFormatter {
         : ChordQualityLabelForm.textual;
   }
 
-  /// Whether it is conventional to "promote" 9/11/13 into the headline
-  /// (C9, C11, C13, Cmaj9, Cm11, etc.) for this quality/form.
-  static bool _allowsHeadlinePromotion({
-    required ChordQuality quality,
-    required ChordQualityLabelForm form,
-  }) {
-    // Seventh-family qualities are the ones that headline 9/11/13.
-    switch (quality) {
-      case ChordQuality.dominant7:
-      case ChordQuality.dominant7sus2:
-      case ChordQuality.dominant7sus4:
-      case ChordQuality.dominant7Flat5:
-      case ChordQuality.dominant7Sharp5:
-      case ChordQuality.major7:
-      case ChordQuality.major7sus2:
-      case ChordQuality.major7sus4:
-      case ChordQuality.major7Flat5:
-      case ChordQuality.major7Sharp5:
-      case ChordQuality.minor7:
-      case ChordQuality.minor7Sharp5:
-      case ChordQuality.minorMajor7:
-      case ChordQuality.halfDiminished7:
-        return true;
-      default:
-        return false;
-    }
-  }
-
-  static ChordExtension _displayExtensionFor({
-    required ChordQuality quality,
-    required ChordExtension ext,
-  }) {
-    // For fully diminished seventh chords, natural extensions are commonly
-    // rendered as added tones: Cdim7(add9), Cdim7(add11), etc.
-    if (quality == ChordQuality.diminished7 && ext.isNaturalExtension) {
-      switch (ext) {
-        case ChordExtension.nine:
-          return ChordExtension.add9;
-        case ChordExtension.eleven:
-          return ChordExtension.add11;
-        case ChordExtension.thirteen:
-          return ChordExtension.add13;
-        default:
-          return ext;
-      }
-    }
-    return ext;
-  }
-
   static String _replaceSeventhWithExtension(String base, String ext) {
     // Suspended headline: 7sus4 -> 9sus4, maj7sus4 -> maj9sus4,
     // Δ7sus4 -> Δ9sus4.
@@ -213,7 +162,7 @@ class ChordQualityFormatter {
     }
 
     // Plain seventh-family cores end in '7': 7 -> 9, maj7 -> maj9, m7 -> m9,
-    // Δ7 -> Δ9, ø7 -> ø9.
+    // Δ7 -> Δ9, ø7 -> ø9, dim7 -> dim9.
     if (base == '7') return ext;
     if (base.endsWith('7')) {
       return '${base.substring(0, base.length - 1)}$ext';

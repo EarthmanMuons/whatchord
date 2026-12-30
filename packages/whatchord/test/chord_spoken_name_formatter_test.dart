@@ -174,6 +174,36 @@ void main() {
     );
   });
 
+  test('diminished ninths and elevenths are named like other sevenths', () {
+    final ninth = _identity(
+      root: 'C',
+      quality: ChordQuality.diminished7,
+      intervals: const [0, 2, 3, 6, 9],
+      extensions: const {ChordExtension.nine},
+    );
+    final eleventh = _identity(
+      root: 'C',
+      quality: ChordQuality.diminished7,
+      intervals: const [0, 3, 5, 6, 9],
+      extensions: const {ChordExtension.eleven},
+    );
+    final key = Tonality(Tonic.c, TonalityMode.major);
+    String long(ChordIdentity identity) =>
+        ChordLongFormFormatter.format(identity: identity, tonality: key);
+    String symbolic(ChordIdentity identity) => ChordSymbolBuilder.fromIdentity(
+      identity: identity,
+      tonality: key,
+      notation: ChordNotationStyle.symbolic,
+    ).toString();
+
+    expect(spoken(ninth), 'C diminished nine');
+    expect(long(ninth), 'C diminished ninth');
+    expect(symbolic(ninth), 'C°9');
+    expect(spoken(eleventh), 'C diminished eleven');
+    expect(long(eleventh), 'C diminished eleventh');
+    expect(symbolic(eleventh), 'C°11');
+  });
+
   test('key example: dominant seventh with flat nine and sharp eleven', () {
     expect(
       spoken(

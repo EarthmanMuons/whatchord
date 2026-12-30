@@ -80,6 +80,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - A bass note is spelled by its place in the chord, matching the chord's own
   notes. B augmented over its raised fifth is now Baug/F𝄪 instead of Baug/G, and
   A7(♯9) over its ninth is A7(♯9)/B♯ instead of A7(♯9)/C.
+- Diminished sevenths with a ninth or eleventh are named like other extended
+  chords. Cdim7(add9) is now Cdim9, and Cdim7(add11) is now Cdim11.
 - Opening a shared chord shows it in the key it was shared in, then returns to
   your own key when you close it. It used to replace your key.
 - VoiceOver and TalkBack read each chord aloud as you play it, once it settles.

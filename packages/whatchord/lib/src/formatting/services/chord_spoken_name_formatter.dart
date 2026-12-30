@@ -109,9 +109,7 @@ ChordExtension? _headlineExtension({
   required ChordQuality quality,
   required Set<ChordExtension> extensions,
 }) {
-  if (!quality.isSeventhFamily || quality == ChordQuality.diminished7) {
-    return null;
-  }
+  if (!quality.isSeventhFamily) return null;
   if (extensions.contains(ChordExtension.thirteen)) {
     return ChordExtension.thirteen;
   }

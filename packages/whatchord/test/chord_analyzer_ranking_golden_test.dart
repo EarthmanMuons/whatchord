@@ -237,7 +237,7 @@ void main() {
       description:
           'complete dominant flat-nine sharp-nine beats colored diminished7',
       expectedSymbol: 'C7(b9,#9)/G',
-      expectedAlternatives: ['A#dim7(add9,add11)/G', 'Eb(13,b9)/G'],
+      expectedAlternatives: ['A#dim11/G', 'Eb(13,b9)/G'],
       pcs: ['C', 'Db', 'Eb', 'E', 'G', 'Bb'],
       bass: 'G',
       expectedRoot: 'C',

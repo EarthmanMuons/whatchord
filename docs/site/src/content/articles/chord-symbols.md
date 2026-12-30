@@ -228,6 +228,11 @@ lower extension is folded in rather than spelled out separately, while
 alterations stay explicit. So a dominant thirteenth with a flat ninth and sharp
 eleventh is <span class="chord">C13(♭9,♯11)</span>.
 
+Every seventh chord follows this rule, including the rarer ones. A fully
+diminished seventh with a ninth is <span class="chord">Cdim9</span>, while
+<span class="chord">Cdim(add9)</span> is a diminished triad with an added ninth
+and no seventh.
+
 ### Sixth Chords
 
 The seventh is what makes a chord a thirteenth rather than a sixth. With no
