@@ -1,7 +1,7 @@
 # Store and Website Pictures
 
 One command takes every picture for the App Store, Google Play, and the website,
-and films the website's videos:
+draws Google Play's feature graphic, and films the website's videos:
 
 ```console
 mise run screenshots
@@ -9,15 +9,16 @@ mise run screenshots iphone
 mise run screenshots key whatkey
 mise run screenshots ipad key
 mise run screenshots explore videos
+mise run screenshots graphic
 mise run screenshots --list
 ```
 
-Name one or more of `iphone`, `ipad`, `android`, and `videos` to take only
-those. Name scenes to take only those pages, on every device that shows them or
-on the ones you name. `--list` shows every name. The number is optional, and
-`explore` takes every page whose name starts with it. Add `videos` to film those
-too. The other pictures stay as they are, so take everything again when a change
-shows on every page.
+Name one or more of `iphone`, `ipad`, `android`, `videos`, and `graphic` to take
+only those. Name scenes to take only those pages, on every device that shows
+them or on the ones you name. `--list` shows every name. The number is optional,
+and `explore` takes every page whose name starts with it. Add `videos` to film
+those too. The other pictures stay as they are, so take everything again when a
+change shows on every page.
 
 The videos use the status bar from the last `iphone` run. The website's pictures
 and videos come from `iphone` and replace the ones in
@@ -39,6 +40,8 @@ ImageMagick, FFmpeg, and `diagmerge` from toolbox-envy.
   runs an existing Android emulator read-only, so nothing done there is saved.
 - `videos_test.dart` films the videos by stepping the app one frame at a time
   without a device.
+- `graphic_test.dart` draws the feature graphic with the app's own lettering,
+  also without a device. Change its words and chords there.
 
 The small images inside the website's articles come from `mise run site:images`
 instead.

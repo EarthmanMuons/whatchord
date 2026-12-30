@@ -69,7 +69,10 @@ const jobs = {
   ipad: () => ios("ipad", "iPad Pro 13-inch (M5)"),
   android,
   videos: film,
+  graphic,
 };
+// Drawn without a device, and with no scenes to choose from.
+const extras = ["videos", "graphic"];
 const allScenes = {
   iphone: [...storeScenes, ...siteScenes],
   ipad: ipadScenes,
@@ -118,15 +121,15 @@ const scenesFor = (device) =>
       )
     : allScenes[device];
 const hasWork = (name) =>
-  name === "videos"
-    ? !words.length || chosen.includes("videos")
+  extras.includes(name)
+    ? !words.length || chosen.includes(name)
     : Object.keys(allScenes).some(
         (device) => device.startsWith(name) && scenesFor(device).length,
       );
 
-// Beside scenes, "videos" adds the videos instead of leaving out the devices.
+// Beside scenes, these add to the pictures instead of leaving out the devices.
 const devices = chosen.filter(
-  (name) => jobs[name] && !(words.length && name === "videos"),
+  (name) => jobs[name] && !(words.length && extras.includes(name)),
 );
 if (devices.includes("iphone")) devices.push("videos");
 const names = Object.keys(jobs).filter(
@@ -435,13 +438,27 @@ async function film() {
     ...["(", bar("light"), "-crop", "200x93+230+0", "+repage", ")"],
     ...["-geometry", "+230+0", "-composite", bar("dark")],
   ]);
+  await render("videos_test.dart");
+}
+
+async function graphic() {
+  await render("graphic_test.dart");
+  const file = path.join(outDir, "feature-graphic.png");
+  // Google Play turns away graphics with transparency.
+  await run("magick", [file, "-alpha", "off", "-strip", file]);
+  console.log("feature-graphic.png");
+}
+
+// Runs one of the scripts that draw the app without a device.
+async function render(file) {
+  mkdirSync(outDir, { recursive: true });
   await new Promise((resolve, reject) => {
     const flutter = spawn(
       "flutter",
       [
         ...["run", "--device-id=flutter-tester", "--show-test-device"],
         ...["--no-hot", `--dart-define=OUT=${outDir}`],
-        "--target=tool/screenshots/videos_test.dart",
+        `--target=tool/screenshots/${file}`,
       ],
       { cwd: root, stdio: ["ignore", "pipe", "inherit"] },
     );
@@ -458,7 +475,7 @@ async function film() {
     flutter.on("close", () => {
       cleanUp = async () => {};
       if (passed) resolve();
-      else reject(new Error(`The videos were not filmed.\n${output}`));
+      else reject(new Error(`${file} failed.\n${output}`));
     });
   });
 }
