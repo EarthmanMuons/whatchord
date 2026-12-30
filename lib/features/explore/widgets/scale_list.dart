@@ -84,7 +84,7 @@ class _Heading extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         text,
-        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4),
+        textScaler: LargeText.scalerOf(context),
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
           fontSize: 15,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -121,19 +121,16 @@ class _ScaleRow extends StatelessWidget {
         color: selected ? SelectionColors.selectedRow(cs) : Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          child: SizedBox(
-            height: 48,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
                       label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textScaler: MediaQuery.textScalerOf(context)
-                          .clamp(maxScaleFactor: 1.4),
+                      textScaler: LargeText.scalerOf(context),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontSize: 16,
                         fontWeight: selected

@@ -66,47 +66,50 @@ class HomeActions extends ConsumerWidget {
       );
     }
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final showWords =
-            _wordWidth(context, 'Explore', style) +
-                _wordWidth(context, 'Why', style) +
-                _buttonChrome * 2 +
-                _gap <=
-            constraints.maxWidth;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: LargeText.maxScale,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final showWords =
+              _wordWidth(context, 'Explore', style) +
+                  _wordWidth(context, 'Why', style) +
+                  _buttonChrome * 2 +
+                  _gap <=
+              constraints.maxWidth;
 
-        return Row(
-          children: [
-            _ActionButton(
-              icon: const Icon(Icons.dashboard_customize_outlined),
-              word: 'Explore',
-              tooltip: 'Explore chords',
-              showWord: showWords,
-              style: style,
-              onPressed: () => unawaited(
-                Navigator.of(context)
-                    .push(ExplorePage.route(seedIdentity: seed)),
-              ),
-            ),
-            const Spacer(),
-            FadeIn(
-              visible: !panelOpen && (hasChord || !idle),
-              dimmed: !hasChord,
-              child: _ActionButton(
-                icon: const Icon(Icons.help_outline),
-                word: 'Why',
-                iconLast: true,
-                tooltip: 'Why this chord?',
+          return Row(
+            children: [
+              _ActionButton(
+                icon: const Icon(Icons.dashboard_customize_outlined),
+                word: 'Explore',
+                tooltip: 'Explore chords',
                 showWord: showWords,
                 style: style,
-                onPressed: hasChord
-                    ? () => showWhy(context, ref, config)
-                    : null,
+                onPressed: () => unawaited(
+                  Navigator.of(context)
+                      .push(ExplorePage.route(seedIdentity: seed)),
+                ),
               ),
-            ),
-          ],
-        );
-      },
+              const Spacer(),
+              FadeIn(
+                visible: !panelOpen && (hasChord || !idle),
+                dimmed: !hasChord,
+                child: _ActionButton(
+                  icon: const Icon(Icons.help_outline),
+                  word: 'Why',
+                  iconLast: true,
+                  tooltip: 'Why this chord?',
+                  showWord: showWords,
+                  style: style,
+                  onPressed: hasChord
+                      ? () => showWhy(context, ref, config)
+                      : null,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 

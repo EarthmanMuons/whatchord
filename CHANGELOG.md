@@ -104,6 +104,12 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - VoiceOver, Voice Control, and other assistive technology now wake the screen
   after it goes dark. Only a touch or your keyboard used to.
 - Color palettes can be chosen with assistive technology.
+- Explore follows your text size up to twice the usual size instead of stopping
+  partway. Its rows and options rearrange to make room.
+- Large text no longer gets cut off on the Key Signature page, in Settings, or
+  on the MIDI connection buttons.
+- The Scale tab in Explore no longer hides its list of scales in short windows
+  on tablets with large text.
 
 ## [2026.12.27] - 2026-12-27
 

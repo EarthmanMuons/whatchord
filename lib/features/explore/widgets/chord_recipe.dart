@@ -21,6 +21,7 @@ class ChordRecipe extends StatefulWidget {
     required this.example,
     required this.noteNameSystem,
     required this.expanded,
+    this.revealAtStart = true,
     required this.open,
     required this.onOpen,
     required this.onChanged,
@@ -31,6 +32,9 @@ class ChordRecipe extends StatefulWidget {
   final ChordExample example;
   final NoteNameSystem noteNameSystem;
   final bool expanded;
+
+  /// Whether to scroll to the open part when the page opens.
+  final bool revealAtStart;
 
   /// The part that shows its options on phones. The page keeps it, so leaving
   /// the tab does not lose the place.
@@ -76,7 +80,9 @@ class _ChordRecipeState extends State<ChordRecipe> {
   @override
   void initState() {
     super.initState();
-    if (!widget.expanded) _revealOpenPart(onlyIfNew: true);
+    if (!widget.expanded && widget.revealAtStart) {
+      _revealOpenPart(onlyIfNew: true);
+    }
   }
 
   /// With [onlyIfNew], coming back to a part keeps the place on the page.
@@ -355,7 +361,22 @@ class _RecipeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final style = Theme.of(context).textTheme.bodyLarge!.copyWith(fontSize: 16);
-    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5);
+    final scaler = LargeText.scalerOf(context);
+    // Large text puts the value under its label.
+    final large = LargeText.of(context);
+    final label = Text(
+      part.label,
+      textScaler: scaler,
+      style: style.copyWith(color: cs.onSurfaceVariant),
+    );
+    final value = Text(
+      part.value,
+      textAlign: large ? TextAlign.start : TextAlign.end,
+      maxLines: large ? null : 1,
+      overflow: large ? null : TextOverflow.ellipsis,
+      textScaler: scaler,
+      style: style.copyWith(color: cs.onSurface, fontWeight: FontWeight.w600),
+    );
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -374,29 +395,25 @@ class _RecipeRow extends StatelessWidget {
             excludeSemantics: true,
             child: InkWell(
               onTap: onToggle,
-              child: SizedBox(
-                height: 48,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
                 child: Row(
                   children: [
-                    Text(
-                      part.label,
-                      textScaler: scaler,
-                      style: style.copyWith(color: cs.onSurfaceVariant),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        part.value,
-                        textAlign: TextAlign.end,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textScaler: scaler,
-                        style: style.copyWith(
-                          color: cs.onSurface,
-                          fontWeight: FontWeight.w600,
+                    if (large)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [label, value],
+                          ),
                         ),
-                      ),
-                    ),
+                      )
+                    else ...[
+                      label,
+                      const SizedBox(width: 12),
+                      Expanded(child: value),
+                    ],
                     const SizedBox(width: 6),
                     Icon(
                       open ? Icons.expand_less : Icons.expand_more,
@@ -441,39 +458,40 @@ class _ExpandedLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final large = LargeText.of(context);
+    final title = ExcludeSemantics(
+      child: Text(
+        label,
+        maxLines: 2,
+        textScaler: LargeText.scalerOf(context),
+        style: Theme.of(context).textTheme.bodyLarge
+            ?.copyWith(fontSize: 16, height: 1.15, color: cs.onSurfaceVariant),
+      ),
+    );
+
     return Semantics(
       container: true,
       explicitChildNodes: true,
       label: label,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 128,
-              height: 48,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: ExcludeSemantics(
-                  child: Text(
-                    label,
-                    maxLines: 2,
-                    textScaler: MediaQuery.textScalerOf(context)
-                        .clamp(maxScaleFactor: 1.3),
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontSize: 16,
-                      height: 1.15,
-                      color: cs.onSurfaceVariant,
-                    ),
+        child: large
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [title, const SizedBox(height: 4), child],
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 128,
+                    height: 48,
+                    child: Align(alignment: Alignment.centerLeft, child: title),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  Expanded(child: child),
+                ],
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(child: child),
-          ],
-        ),
       ),
     );
   }

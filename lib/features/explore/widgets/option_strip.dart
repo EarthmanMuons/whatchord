@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:whatchord_app/core/core.dart';
+
 import '../services/option_slide.dart';
 import 'slide_gesture_recognizer.dart';
 
@@ -83,7 +85,7 @@ class _OptionStripState extends State<OptionStrip> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4);
+    final scaler = LargeText.scalerOf(context);
     final slide = widget.slide;
 
     return LayoutBuilder(
@@ -186,7 +188,10 @@ class _OptionButton extends StatelessWidget {
       onTap: enabled ? onTap : null,
       excludeSemantics: true,
       child: SizedBox(
-        height: 48,
+        height: LargeText.heightOf(
+          context,
+          text: option.detail == null ? 20 : 29 * 1.2,
+        ),
         child: Padding(
           padding: const EdgeInsets.all(2),
           child: Material(

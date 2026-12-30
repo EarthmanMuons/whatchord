@@ -32,6 +32,15 @@ class MidiStatusButton extends ConsumerWidget {
       _ => status.title,
     };
 
+    final text = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6),
+      style: Theme.of(context).textTheme.labelLarge!
+          .copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+    );
+
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -46,15 +55,10 @@ class MidiStatusButton extends ConsumerWidget {
         Flexible(
           child: _CrossFade(
             id: label,
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textScaler: MediaQuery.textScalerOf(context)
-                  .clamp(maxScaleFactor: 1.6),
-              style: Theme.of(context).textTheme.labelLarge!
-                  .copyWith(fontSize: 15, fontWeight: FontWeight.w600),
-            ),
+            // Shrinks what needs doing to fit, but cuts off a long name.
+            child: status.phase == MidiConnectionPhase.connected
+                ? text
+                : FittedBox(fit: BoxFit.scaleDown, child: text),
           ),
         ),
       ],

@@ -46,7 +46,7 @@ class NotePicker extends StatelessWidget {
     );
     final accidentals = OptionStrip(
       slide: slide,
-      minOptionWidth: 36,
+      minOptionWidth: 24,
       options: [
         for (final accidental in Accidental.values)
           _option(

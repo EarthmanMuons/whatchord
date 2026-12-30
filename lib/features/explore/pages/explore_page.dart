@@ -420,7 +420,8 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
       onPlay: () => _playChord(example.normalizedVoicing),
     );
 
-    final recipe = ChordRecipe(
+    ChordRecipe recipe({bool revealAtStart = true}) => ChordRecipe(
+      revealAtStart: revealAtStart,
       state: _chord.value,
       example: example,
       noteNameSystem: noteNameSystem,
@@ -448,16 +449,21 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                   right: FadedScrollView(
                     key: const PageStorageKey('recipe'),
                     padding: EdgeInsets.only(top: config.isRoomy ? 20 : 4),
-                    child: recipe,
+                    child: recipe(),
                   ),
                 )
               : _Stacked(
                   horizontalInset: horizontalInset,
                   header: header(ExploreHeaderLayout.stacked),
                   gap: config.isRoomy ? 24 : 8,
-                  body: FadedScrollView(
+                  body: (header) => FadedScrollView(
                     key: const PageStorageKey('recipe'),
-                    child: recipe,
+                    child: header == null
+                        ? recipe()
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [header, recipe(revealAtStart: false)],
+                          ),
                   ),
                 ),
         ),
@@ -594,61 +600,61 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
       onOpen: _openDegree,
     );
 
-    final Widget content;
-    if (config.isRoomy) {
-      content = _Stacked(
-        horizontalInset: horizontalInset,
-        header: header(
-          config.isLandscape
-              ? ExploreHeaderLayout.wide
-              : ExploreHeaderLayout.stacked,
-        ),
-        gap: 16,
-        body: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const _SectionLabel('Tonic'),
-                  tonicPicker,
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: FadedScrollView(
-                      key: const PageStorageKey('scales'),
-                      child: scaleList,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 40),
-            Expanded(
-              child: FadedScrollView(
-                key: const PageStorageKey('degrees'),
+    Widget content({required bool columns}) {
+      if (columns) {
+        return _Stacked(
+          horizontalInset: horizontalInset,
+          header: header(
+            config.isLandscape
+                ? ExploreHeaderLayout.wide
+                : ExploreHeaderLayout.stacked,
+          ),
+          gap: 16,
+          scrollsHeader: false,
+          body: (_) => Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        const Expanded(child: _SectionLabel('Chords')),
-                        sevenths,
-                      ],
+                    const _SectionLabel('Tonic'),
+                    tonicPicker,
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: FadedScrollView(
+                        key: const PageStorageKey('scales'),
+                        child: scaleList,
+                      ),
                     ),
-                    chords,
                   ],
                 ),
               ),
-            ),
-          ],
-        ),
-      );
-    } else {
-      final controls = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ScaleSelectorRow(
+              const SizedBox(width: 40),
+              Expanded(
+                child: FadedScrollView(
+                  key: const PageStorageKey('degrees'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          const Expanded(child: _SectionLabel('Chords')),
+                          sevenths,
+                        ],
+                      ),
+                      chords,
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      } else {
+        final selectors = Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: ScaleSelectorRow(
             tonicLabel: tonicLabel,
             scaleLabel: selection.entry.label,
             open: _openScalePart,
@@ -657,48 +663,79 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             ),
             sevenths: sevenths,
           ),
-          const SizedBox(height: 4),
-          Expanded(
-            child: FadedScrollView(
-              key: PageStorageKey(
-                _openScalePart == ScalePart.scale ? 'scales' : 'degrees',
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (_openScalePart == ScalePart.tonic) ...[
-                    tonicPicker,
-                    const SizedBox(height: 8),
+        );
+        // The selectors stay in place unless [above] scrolls with them.
+        Widget controls({required bool scrollAll, Widget? above}) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!scrollAll) selectors,
+            Expanded(
+              child: FadedScrollView(
+                key: PageStorageKey(
+                  _openScalePart == ScalePart.scale ? 'scales' : 'degrees',
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ?above,
+                    if (scrollAll) selectors,
+                    if (_openScalePart == ScalePart.tonic) ...[
+                      tonicPicker,
+                      const SizedBox(height: 8),
+                    ],
+                    if (_openScalePart == ScalePart.scale)
+                      scaleList
+                    else
+                      chords,
                   ],
-                  if (_openScalePart == ScalePart.scale) scaleList else chords,
-                ],
+                ),
               ),
             ),
-          ),
-        ],
-      );
-      content = config.isLandscape
-          ? _SideBySide(
-              horizontalInset: horizontalInset,
-              config: config,
-              left: _CenteredScroll(child: header(ExploreHeaderLayout.stacked)),
-              right: Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: controls,
-              ),
-            )
-          : _Stacked(
-              horizontalInset: horizontalInset,
-              header: header(ExploreHeaderLayout.stacked),
-              gap: 8,
-              body: controls,
-            );
+          ],
+        );
+        return config.isLandscape
+            ? _SideBySide(
+                horizontalInset: horizontalInset,
+                config: config,
+                left: _CenteredScroll(
+                  child: header(ExploreHeaderLayout.stacked),
+                ),
+                right: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: controls(scrollAll: LargeText.of(context)),
+                ),
+              )
+            : _Stacked(
+                horizontalInset: horizontalInset,
+                header: header(ExploreHeaderLayout.stacked),
+                gap: 8,
+                body: (header) =>
+                    controls(scrollAll: header != null, above: header),
+              );
+      }
     }
+
+    // Two columns need height as well as width, and more of it for large text.
+    final textScale = LargeText.scalerOf(context).scale(1);
+    final columnsHeight = config.isLandscape
+        ? 160 + 180 * textScale
+        : 200 + 240 * textScale;
+    // Landscape sets the name and the notes on one line.
+    final columnsWidth = config.isLandscape ? 400 + 400 * textScale : 0;
 
     final scalePitchClasses = scale.pitchClasses.toSet();
     return Column(
       children: [
-        Expanded(child: content),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) => content(
+              columns:
+                  config.isRoomy &&
+                  constraints.maxHeight >= columnsHeight &&
+                  constraints.maxWidth >= columnsWidth,
+            ),
+          ),
+        ),
         ResizableKeyboardArea(
           config: config,
           maxKeyboardHeight: _maxKeyboardHeight(
@@ -734,7 +771,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     degree: degree,
     semanticLabel:
         '${noteSemanticLabel(note, noteNameSystem: noteNameSystem)}, '
-        'degree $degree',
+        'degree ${spokenDegreeLabel(degree)}',
     playing: playing,
     outlined: outlined,
   );
@@ -746,25 +783,45 @@ class _Stacked extends StatelessWidget {
     required this.header,
     required this.gap,
     required this.body,
+    this.scrollsHeader = true,
   });
 
   final double horizontalInset;
   final Widget header;
   final double gap;
-  final Widget body;
+
+  /// Receives the header when it should scroll with the body.
+  final Widget Function(Widget? header) body;
+  final bool scrollsHeader;
+
+  /// With large text, the header scrolls away below this height.
+  static const _roomForFixedHeader = 520;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(horizontalInset, 8, horizontalInset, 0),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        header,
-        SizedBox(height: gap),
-        Expanded(child: body),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final large = scrollsHeader && LargeText.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(horizontalInset, 8, horizontalInset, 0),
+      child: LayoutBuilder(
+        builder: (context, constraints) =>
+            large && constraints.maxHeight < _roomForFixedHeader
+            ? body(
+                Padding(
+                  padding: EdgeInsets.only(bottom: gap),
+                  child: header,
+                ),
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  header,
+                  SizedBox(height: gap),
+                  Expanded(child: body(null)),
+                ],
+              ),
+      ),
+    );
+  }
 }
 
 class _SideBySide extends StatelessWidget {
@@ -813,12 +870,12 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     header: true,
-    child: SizedBox(
-      height: 32,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 32),
       child: Text(
         text,
         maxLines: 1,
-        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+        textScaler: LargeText.scalerOf(context),
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
           fontSize: 16,
           color: Theme.of(context).colorScheme.onSurfaceVariant,

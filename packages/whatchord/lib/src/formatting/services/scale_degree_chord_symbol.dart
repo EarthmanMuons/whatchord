@@ -3,6 +3,7 @@ import '../../models/tonality.dart';
 import '../../services/chord_quality_intervals.dart';
 import '../../services/scale_harmonizer.dart';
 import '../models/chord_symbol.dart';
+import 'chord_long_form_formatter.dart';
 import 'chord_symbol_builder.dart';
 import 'note_display_formatter.dart';
 
@@ -31,13 +32,7 @@ ChordSymbolDisplayParts scaleDegreeChordSymbolParts({
   required ChordNotationStyle notation,
   required NoteNameSystem noteNameSystem,
 }) {
-  final quality = showSevenths ? degree.seventhQuality : degree.triadQuality;
-  final identity = ChordIdentity(
-    rootPc: degree.rootPc,
-    bassPc: degree.rootPc,
-    quality: quality,
-    presentIntervalsMask: quality.canonicalMask,
-  );
+  final identity = _identity(degree, showSevenths: showSevenths);
   final symbol = ChordSymbolBuilder.fromIdentity(
     identity: identity,
     tonality: tonality,
@@ -45,4 +40,40 @@ ChordSymbolDisplayParts scaleDegreeChordSymbolParts({
     rootName: degree.rootName,
   );
   return chordSymbolDisplayParts(symbol, noteNameSystem: noteNameSystem);
+}
+
+/// Spoken name of the chord on one scale degree, e.g. "F sharp minor seventh".
+String scaleDegreeChordSpokenName({
+  required ScaleDegreeHarmony degree,
+  required bool showSevenths,
+  required Tonality tonality,
+  required NoteNameSystem noteNameSystem,
+}) => ChordLongFormFormatter.format(
+  identity: _identity(degree, showSevenths: showSevenths),
+  tonality: tonality,
+  noteNameSystem: noteNameSystem,
+  accidentalStyle: ChordLongFormAccidentalStyle.plainText,
+  rootNameOverride: degree.rootName,
+);
+
+/// Spoken form of a degree label, e.g. "flat 3" for "♭3".
+String spokenDegreeLabel(String degreeLabel) => degreeLabel
+    .replaceAll('𝄫', 'double flat ')
+    .replaceAll('𝄪', 'double sharp ')
+    .replaceAll('♭♭', 'double flat ')
+    .replaceAll('♯♯', 'double sharp ')
+    .replaceAll('♭', 'flat ')
+    .replaceAll('♯', 'sharp ');
+
+ChordIdentity _identity(
+  ScaleDegreeHarmony degree, {
+  required bool showSevenths,
+}) {
+  final quality = showSevenths ? degree.seventhQuality : degree.triadQuality;
+  return ChordIdentity(
+    rootPc: degree.rootPc,
+    bassPc: degree.rootPc,
+    quality: quality,
+    presentIntervalsMask: quality.canonicalMask,
+  );
 }

@@ -105,14 +105,14 @@ class ExploreHeader extends StatefulWidget {
   State<ExploreHeader> createState() => _ExploreHeaderState();
 
   static TextScaler _scaler(BuildContext context) =>
-      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5);
+      LargeText.scalerOf(context);
 
   /// The height of the stacked layout.
   static double stackedHeight(BuildContext context, AppLayoutConfig config) =>
       _symbolSize(config, ExploreHeaderLayout.stacked) * _symbolBoxScale +
       _nameHeight(context, config, ExploreHeaderLayout.stacked) +
       8 +
-      ToneChips.height(config.readoutTextScale);
+      ToneChips.height(context, config.readoutTextScale);
 }
 
 class _ExploreHeaderState extends State<ExploreHeader> {

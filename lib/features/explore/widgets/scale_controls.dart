@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:whatchord_app/core/core.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 import '../services/scale_selection.dart';
@@ -9,7 +10,7 @@ import 'option_strip.dart';
 /// The part of the scale whose options are open on a phone.
 enum ScalePart { tonic, scale }
 
-/// The tonic, scale, and 7ths buttons that share a row on phones.
+/// The tonic, scale, and 7ths buttons above the chords on phones.
 class ScaleSelectorRow extends StatelessWidget {
   const ScaleSelectorRow({
     super.key,
@@ -28,22 +29,37 @@ class ScaleSelectorRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tonic = _PickerButton(
+      label: tonicLabel,
+      semanticLabel: 'Tonic',
+      open: open == ScalePart.tonic,
+      onTap: () => onToggle(ScalePart.tonic),
+    );
+    final scale = _PickerButton(
+      label: scaleLabel,
+      semanticLabel: 'Scale',
+      open: open == ScalePart.scale,
+      onTap: () => onToggle(ScalePart.scale),
+    );
+    // Large text gives the scale's name a row of its own.
+    if (LargeText.of(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: tonic),
+              sevenths,
+            ],
+          ),
+          scale,
+        ],
+      );
+    }
     return Row(
       children: [
-        _PickerButton(
-          label: tonicLabel,
-          semanticLabel: 'Tonic',
-          open: open == ScalePart.tonic,
-          onTap: () => onToggle(ScalePart.tonic),
-        ),
-        Expanded(
-          child: _PickerButton(
-            label: scaleLabel,
-            semanticLabel: 'Scale',
-            open: open == ScalePart.scale,
-            onTap: () => onToggle(ScalePart.scale),
-          ),
-        ),
+        tonic,
+        Expanded(child: scale),
         sevenths,
       ],
     );
@@ -152,7 +168,7 @@ class _SoftButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 48,
+      height: LargeText.heightOf(context, text: 20),
       child: Padding(
         padding: const EdgeInsets.all(2),
         child: Material(
@@ -183,7 +199,7 @@ class _ButtonText extends StatelessWidget {
     return Text(
       text,
       maxLines: 1,
-      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4),
+      textScaler: LargeText.scalerOf(context),
       style: Theme.of(context).textTheme.labelLarge
           ?.copyWith(fontSize: 16, fontWeight: FontWeight.w600, color: color),
     );

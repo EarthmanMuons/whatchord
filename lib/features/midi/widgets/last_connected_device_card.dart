@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:whatchord_app/core/core.dart';
+
 import '../models/midi_connection.dart';
 import '../models/midi_device.dart';
 import '../providers/midi_connection_notifier.dart';
@@ -142,6 +144,17 @@ class LastConnectedDeviceCard extends ConsumerWidget {
       await HapticFeedback.lightImpact();
     }
 
+    final forget = OutlinedButton(
+      style: forgetButtonStyle,
+      onPressed: forgetDevice,
+      child: const Text('Forget'),
+    );
+    final primary = FilledButton(
+      style: actionButtonStyle,
+      onPressed: primaryAction,
+      child: Text(primaryLabel),
+    );
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -162,25 +175,19 @@ class LastConnectedDeviceCard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    style: forgetButtonStyle,
-                    onPressed: forgetDevice,
-                    child: const Text('Forget'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: FilledButton(
-                    style: actionButtonStyle,
-                    onPressed: primaryAction,
-                    child: Text(primaryLabel),
-                  ),
-                ),
-              ],
-            ),
+            if (LargeText.of(context))
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [primary, const SizedBox(height: 8), forget],
+              )
+            else
+              Row(
+                children: [
+                  Expanded(child: forget),
+                  const SizedBox(width: 8),
+                  Expanded(child: primary),
+                ],
+              ),
           ],
         ),
       ),
