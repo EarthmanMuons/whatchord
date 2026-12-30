@@ -279,6 +279,7 @@ class _HomeTopBar extends ConsumerWidget {
                 visible: !guide.canFinish,
                 child: Tooltip(
                   message: 'Skip the guide',
+                  excludeFromSemantics: true,
                   child: TextButton(
                     onPressed: ref
                         .read(firstChordGuideActiveProvider.notifier)

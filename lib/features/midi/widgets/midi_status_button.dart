@@ -64,7 +64,7 @@ class MidiStatusButton extends ConsumerWidget {
       container: true,
       button: true,
       excludeSemantics: true,
-      label: _semanticsLabel(status),
+      label: _semanticsLabel(status, label),
       onTap: onPressed,
       onTapHint: 'Open MIDI settings',
       child: Tooltip(
@@ -178,15 +178,13 @@ Widget _phaseIcon(
   MidiConnectionPhase.idle => const Icon(Icons.bluetooth_disabled),
 };
 
-String _semanticsLabel(MidiConnectionStatus status) {
-  final name = status.deviceName;
-  if (status.phase == MidiConnectionPhase.connected &&
-      name != null &&
-      name.isNotEmpty) {
-    return 'MIDI connected to $name';
-  }
-  return 'MIDI ${status.title}';
-}
+/// Starts with the [visible] words, which are what Voice Control listens for.
+String _semanticsLabel(MidiConnectionStatus status, String visible) =>
+    switch (status.phase) {
+      MidiConnectionPhase.idle => visible,
+      MidiConnectionPhase.connected => '$visible, MIDI connected',
+      _ => '$visible, MIDI',
+    };
 
 String _tooltipFromStatus(MidiConnectionStatus status) {
   final name = status.deviceName;

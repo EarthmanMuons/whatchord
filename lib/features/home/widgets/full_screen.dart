@@ -223,6 +223,10 @@ class FullScreenButton extends ConsumerWidget {
   );
 }
 
+/// Whether full screen's bar stays, for someone who cannot tap to bring it back.
+bool _barStays(BuildContext context) =>
+    MediaQuery.accessibleNavigationOf(context);
+
 /// The connection and the way out, over the top of full screen.
 class FullScreenBar extends ConsumerWidget {
   const FullScreenBar({
@@ -238,28 +242,52 @@ class FullScreenBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // It never times out for someone who cannot tap to bring it back.
     final visible =
         ref.watch(fullScreenBarVisibleProvider) ||
-        (ref.watch(fullScreenActiveProvider) &&
-            MediaQuery.accessibleNavigationOf(context));
+        (ref.watch(fullScreenActiveProvider) && _barStays(context));
 
-    return ClipRect(
-      // Leaves room for the shadow below the bar.
-      clipper: const _BarClipper(),
-      child: AnimatedSwitcher(
-        duration: Motion.of(context).travel(const Duration(milliseconds: 260)),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        transitionBuilder: (child, animation) => SlideTransition(
-          position: Tween(
-            begin: const Offset(0, -1.1),
-            end: Offset.zero,
-          ).animate(animation),
-          child: child,
+    final hidden = ref.watch(fullScreenActiveProvider) && !visible;
+
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        // A way out by name for Voice Control, which cannot tap for the bar.
+        if (hidden)
+          Align(
+            alignment: Alignment.topLeft,
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: horizontalInset,
+                top: MediaQuery.viewPaddingOf(context).top,
+              ),
+              child: Semantics(
+                container: true,
+                button: true,
+                label: 'Exit full screen',
+                onTap: ref.read(fullScreenProvider.notifier).exit,
+                child: const SizedBox.square(dimension: 48),
+              ),
+            ),
+          ),
+        ClipRect(
+          // Leaves room for the shadow below the bar.
+          clipper: const _BarClipper(),
+          child: AnimatedSwitcher(
+            duration: Motion.of(context)
+                .travel(const Duration(milliseconds: 260)),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) => SlideTransition(
+              position: Tween(
+                begin: const Offset(0, -1.1),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+            child: visible ? _bar(context, ref) : const SizedBox.shrink(),
+          ),
         ),
-        child: visible ? _bar(context, ref) : const SizedBox.shrink(),
-      ),
+      ],
     );
   }
 
@@ -338,11 +366,17 @@ class _FullScreenReadout extends ConsumerWidget {
     final identity = ref.watch(heldIdentityDisplayProvider);
     final beside = !config.isStacked;
     final keyScale = config.isRoomy ? 1.3 : 1.0;
+    // A bar that only visits may cover the page, but one that stays may not.
+    final barHeight = !_barStays(context)
+        ? 0.0
+        : config.tightenForStatusBar
+        ? kAndroidLandscapeToolbarHeight
+        : kToolbarHeight;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
         horizontalInset,
-        MediaQuery.viewPaddingOf(context).top + 4,
+        MediaQuery.viewPaddingOf(context).top + barHeight + 4,
         horizontalInset,
         beside ? 8 : 16,
       ),
@@ -461,7 +495,8 @@ class _FullScreenReadout extends ConsumerWidget {
     return Semantics(
       container: true,
       excludeSemantics: true,
-      label: spoken?.semanticLabel ?? 'No input',
+      liveRegion: spoken != null,
+      label: (spoken ?? identity).semanticLabel,
       value: [
         ?spoken?.secondaryLabel?.replaceAll(' · ', ', '),
         // The spoken chord waits to settle, and its other name is not kept.

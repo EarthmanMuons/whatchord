@@ -302,12 +302,9 @@ class _RankedCandidate extends StatelessWidget {
 
     return Semantics(
       button: true,
-      toggled: showCosts,
       label: '$longLabel, rank $rank',
-      hint: showCosts
-          ? 'Tap to show the plain-language explanation. '
-                'Long press to flip all ranked chords'
-          : 'Tap to show cost details. Long press to flip all ranked chords',
+      onTapHint: showCosts ? 'Show the explanation' : 'Show cost details',
+      onLongPressHint: 'Flip all ranked chords',
       child: Material(
         color: inPanel ? Colors.transparent : cs.surface,
         shape: RoundedRectangleBorder(
@@ -382,13 +379,16 @@ Widget _symbolText(
   BuildContext context,
   ChordSymbolDisplayParts symbol, {
   required bool inPanel,
-}) => Text.rich(
-  chordSymbolSpan(
-    symbol,
-    size: inPanel ? 34 : 28,
-    colors: ChordColors.of(context),
+}) => ExcludeSemantics(
+  // The card's label already names the chord.
+  child: Text.rich(
+    chordSymbolSpan(
+      symbol,
+      size: inPanel ? 34 : 28,
+      colors: ChordColors.of(context),
+    ),
+    textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4),
   ),
-  textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4),
 );
 
 class _CandidateExplanationFront extends StatelessWidget {
@@ -438,6 +438,7 @@ class _CandidateExplanationFront extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       longLabel,
+                      semanticsLabel: '',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),

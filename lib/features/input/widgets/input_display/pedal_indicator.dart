@@ -98,12 +98,15 @@ class _PedalIndicatorState extends ConsumerState<PedalIndicator> {
     final ringColor = cs.outlineVariant.withValues(alpha: 0.78);
 
     return Semantics(
-      label: tooltip,
+      label: 'Sustain pedal',
+      // Without this, iOS calls the switch dimmed.
+      enabled: true,
       toggled: isDown,
       button: true,
       onTapHint: 'Toggle sustain pedal',
       child: Tooltip(
         message: tooltip,
+        excludeFromSemantics: true,
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(

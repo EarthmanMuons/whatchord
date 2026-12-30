@@ -224,20 +224,26 @@ final spokenIdentityProvider =
     );
 
 /// The identity a screen reader is given: [heldIdentityDisplayProvider], but
-/// moving to a new chord only once it has settled, so passing chords that
-/// flash by on screen are not read out.
+/// moving to a new one only once it has settled, so what flashes by on screen
+/// is not read out. Entered notes have no timing and are given at once.
 class SpokenIdentityNotifier extends Notifier<IdentityDisplay?> {
+  Timer? _timer;
+
+  /// The note or interval that [_timer] is waiting on.
+  (String, String?)? _pending;
+
   @override
   IdentityDisplay? build() {
+    ref.onDispose(_cancel);
     ref.listen(heldIdentityDisplayProvider, (previous, next) => _refresh());
+    ref.listen(analysisModeProvider, (previous, next) => _refresh());
     ref.listen(displayedChordProvider, (previous, next) => _refresh());
     ref.listen(settledChordProvider, (previous, next) => _refresh());
-    return _isSettled ? ref.read(heldIdentityDisplayProvider) : null;
+    _refresh();
+    return null;
   }
 
-  /// Notes, intervals and lookup have no chord in either provider, so they
-  /// always count as settled.
-  bool get _isSettled =>
+  bool get _chordIsSettled =>
       ref.read(displayedChordProvider)?.identity ==
       ref.read(settledChordProvider)?.identity;
 
@@ -245,7 +251,35 @@ class SpokenIdentityNotifier extends Notifier<IdentityDisplay?> {
     scheduleMicrotask(() {
       if (!ref.mounted) return;
       final held = ref.read(heldIdentityDisplayProvider);
-      if (held == null || _isSettled) state = held;
+      if (held == null || ref.read(lookupActiveProvider)) {
+        _cancel();
+        state = held;
+      } else if (held is ChordDisplay) {
+        _cancel();
+        if (_chordIsSettled) state = held;
+      } else if (ref.read(analysisModeProvider) == AnalysisMode.chord) {
+        // The held label is left over from before the chord.
+        _cancel();
+      } else {
+        _speakOnceSettled(held);
+      }
     });
+  }
+
+  void _speakOnceSettled(IdentityDisplay held) {
+    final key = (held.semanticLabel, held.secondaryLabel);
+    if (key == _pending) return;
+    _cancel();
+    _pending = key;
+    _timer = Timer(
+      ref.read(chordStabilityMinDurationProvider),
+      () => state = held,
+    );
+  }
+
+  void _cancel() {
+    _timer?.cancel();
+    _timer = null;
+    _pending = null;
   }
 }

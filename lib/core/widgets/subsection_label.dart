@@ -10,6 +10,7 @@ class SubsectionLabel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 4, bottom: 4),
       child: Semantics(
+        container: true,
         header: true,
         child: Text(
           title,

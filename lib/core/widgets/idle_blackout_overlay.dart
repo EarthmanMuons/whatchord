@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,9 +26,22 @@ class _IdleBlackoutOverlayState extends ConsumerState<IdleBlackoutOverlay> {
   Timer? _systemUiResetTimer;
   bool _blackoutSystemUiActive = false;
 
+  /// VoiceOver, Voice Control, and other assistive technology act without
+  /// touching the screen.
+  void _onAssistiveActivity() => ref
+      .read(appActivityProvider.notifier)
+      .markActivity(AppActivitySource.assistive);
+
+  void _onSemanticsAction(SemanticsActionEvent _) => _onAssistiveActivity();
+
   @override
   void initState() {
     super.initState();
+    SemanticsBinding.instance.addSemanticsActionListener(_onSemanticsAction);
+    // Moving a screen reader's highlight is not an action on most items.
+    ServicesBinding.instance.accessibilityFocus.addListener(
+      _onAssistiveActivity,
+    );
 
     _idleSubscription = ref.listenManual<bool>(
       appActivityProvider.select((s) => s.isIdle),
@@ -54,6 +68,10 @@ class _IdleBlackoutOverlayState extends ConsumerState<IdleBlackoutOverlay> {
 
   @override
   void dispose() {
+    SemanticsBinding.instance.removeSemanticsActionListener(_onSemanticsAction);
+    ServicesBinding.instance.accessibilityFocus.removeListener(
+      _onAssistiveActivity,
+    );
     _systemUiResetTimer?.cancel();
     _idleSubscription?.close();
     super.dispose();

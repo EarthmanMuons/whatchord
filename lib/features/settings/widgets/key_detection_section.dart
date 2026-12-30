@@ -59,30 +59,42 @@ class _KeyBehaviorControl extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Behavior', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 2),
-          Text(
-            _description,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: cs.onSurfaceVariant,
+          MergeSemantics(
+            child: Semantics(
+              container: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Behavior', style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(
+                    _description,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 4),
-          Semantics(
-            label: 'Key detection behavior',
-            child: Slider(
-              value: behavior.index.toDouble(),
-              max: (KeyBehavior.values.length - 1).toDouble(),
-              divisions: KeyBehavior.values.length - 1,
-              semanticFormatterCallback: (value) =>
-                  _label(KeyBehavior.values[value.round()]),
-              onChanged: (value) {
-                final next = KeyBehavior.values[value.round()];
-                if (next != behavior) {
-                  onChanged(next);
-                  unawaited(HapticFeedback.selectionClick());
-                }
-              },
+          MergeSemantics(
+            child: Semantics(
+              label: 'Key detection behavior',
+              child: Slider(
+                value: behavior.index.toDouble(),
+                max: (KeyBehavior.values.length - 1).toDouble(),
+                divisions: KeyBehavior.values.length - 1,
+                semanticFormatterCallback: (value) =>
+                    _label(KeyBehavior.values[value.round()]),
+                onChanged: (value) {
+                  final next = KeyBehavior.values[value.round()];
+                  if (next != behavior) {
+                    onChanged(next);
+                    unawaited(HapticFeedback.selectionClick());
+                  }
+                },
+              ),
             ),
           ),
           // Stop labels aligned under the slider track ends and center;

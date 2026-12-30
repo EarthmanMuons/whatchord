@@ -79,8 +79,12 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   A7(♯9) over its ninth is A7(♯9)/B♯ instead of A7(♯9)/C.
 - Opening a shared chord shows it in the key it was shared in, then returns to
   your own key when you close it. It used to replace your key.
+- VoiceOver and TalkBack read each chord aloud as you play it, once it settles.
+  Buttons, sliders, and headings have clearer names, and Voice Control responds
+  to the words you see on them.
 - With Reduce Motion on, pages fade in instead of sliding, and the last few
   small movements are gone.
+- The piano's resize handle and the "Ped." and "Sost." marks are easier to see.
 
 ### Fixed
 
@@ -97,6 +101,9 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   WhatChord has detected another one.
 - Explore opens the chord on screen even if you tap it while letting go of the
   keys.
+- VoiceOver, Voice Control, and other assistive technology now wake the screen
+  after it goes dark. Only a touch or your keyboard used to.
+- Color palettes can be chosen with assistive technology.
 
 ## [2026.12.27] - 2026-12-27
 

@@ -358,7 +358,7 @@ class _ScaleButton extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: 'Scale degree',
+      label: 'Scale',
       value: switch (keyName) {
         null => 'No key yet',
         final name when keyKnown => scaleDegreeSemanticsValue(

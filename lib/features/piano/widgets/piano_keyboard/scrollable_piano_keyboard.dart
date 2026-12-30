@@ -623,7 +623,7 @@ class _ScrollablePianoKeyboardState extends State<ScrollablePianoKeyboard> {
               Semantics(
                 container: true,
                 label: 'Piano keyboard',
-                hint: 'Horizontally scrollable. Use the center keyboard action to recenter on active notes.',
+                hint: 'Scrolls horizontally.',
                 customSemanticsActions: {
                   if (!_isCentered)
                     const CustomSemanticsAction(
@@ -772,6 +772,7 @@ class _OffscreenNoteCue extends StatelessWidget {
                 onTapHint: semanticsLabel,
                 child: Tooltip(
                   message: semanticsLabel,
+                  excludeFromSemantics: true,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(24),
                     onTap: enabled ? onTap : null,

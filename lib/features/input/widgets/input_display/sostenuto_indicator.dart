@@ -33,7 +33,7 @@ class SostenutoIndicator extends ConsumerWidget {
               .travel(const Duration(milliseconds: 120)),
           curve: Curves.easeOutCubic,
           builder: (context, press, child) => Opacity(
-            opacity: lerpDouble(0.25, 1, press)!,
+            opacity: lerpDouble(0.4, 1, press)!,
             child: Transform.translate(
               offset: Offset(0, lerpDouble(-9, -1, press)!),
               child: child,
