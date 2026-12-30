@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 ## [Unreleased]
 
+## [2026.12.30] - 2026-12-30
+
 ### Added
 
 - Full screen mode shows only the chord and the piano, with the chord up to
@@ -1129,7 +1131,9 @@ This is a pre-1.0 release intended as a stable public preview.
 - Signed Android APK distribution via GitHub Releases.
 
 [Unreleased]:
-  https://github.com/EarthmanMuons/whatchord/compare/v2026.12.27...HEAD
+  https://github.com/EarthmanMuons/whatchord/compare/v2026.12.30...HEAD
+[2026.12.30]:
+  https://github.com/EarthmanMuons/whatchord/compare/v2026.12.27...v2026.12.30
 [2026.12.27]:
   https://github.com/EarthmanMuons/whatchord/compare/v2026.10.6...v2026.12.27
 [2026.10.6]:
