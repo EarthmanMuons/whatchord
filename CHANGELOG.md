@@ -12,116 +12,67 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 ### Added
 
-- A first-chord guide replaces the tour. It walks you through building C major
-  one note at a time. You can replay it from Help & Support.
+- Full screen mode shows only the chord and the piano, with the chord up to
+  twice as large. Spread two fingers above the piano or tap the corner button to
+  open it. Pinch to leave, or tap to show the exit button.
+- VoiceOver and TalkBack now read each chord aloud as you play it.
+- A first-chord guide replaces the tour and walks you through building C major
+  one note at a time. Replay it from Help & Support.
 - Colorful, a third look beside Light and Dark, fills the app with your
-  palette's own color. The piano keeps its usual colors. Settings now shows a
-  small sample of each look.
-- Full screen shows only the chord and the piano, with the chord up to twice as
-  large. Open it with the corner button on the main page, or by spreading two
-  fingers above the piano. Tap to show the exit button, or pinch to leave. A
-  pedal held with a tap on "Ped." keeps its mark there so you can let go of it.
-- Hardware keyboards work better. Escape leaves full screen, Tab brings up its
-  exit button, and any key wakes a dark screen. Tab skips the note buttons while
-  they are hidden.
+  palette's color.
+- Hardware keyboard support on the main page: Escape leaves full screen, and any
+  key wakes a dark screen.
 
 ### Changed
 
-- Automatic key detection is now on by default. The key bar says "No key yet"
-  until WhatChord has heard enough chords from your keyboard. If you have
-  already chosen a key, it stays as you left it. To turn detection off, tap the
-  key and switch to Manual.
-- The main page has a new look. The chord takes the place of the card in large
-  condensed lettering with its full name below. It holds its position as you
-  play, and long names shrink before moving to a second line.
-- Labeled Explore and Why buttons replace the hidden taps on the chord card.
-  "Why" compares the possible names even when no alternative is listed.
-- Tablets explain each chord as you play it, beside the chord in landscape and
-  below it in portrait. Close the explanation for a larger chord, and the app
-  remembers your choice.
-- The reasons in "Why this chord?" are shorter and easier to scan.
-- Other possible names for a chord are lettered like the chord itself, so they
-  stand apart from its full name.
-- Two notes now show their names in the same large lettering, such as "C → E",
-  with the interval below. They are spelled to fit it, so a minor third on C is
-  C and E♭ rather than D♯.
-- The opening prompt returns three seconds after you stop playing instead of
-  eight. With no keyboard connected, it suggests connecting one.
-- The top bar shows the name of the connected instrument, or what the connection
-  needs. It fades from one to the next.
-- Entering notes by hand is easier. The button is now a labeled note with a plus
-  instead of a magnifying glass, Undo and Clear sit beside the notes they
-  change, and the note buttons are wider.
-- Explore is now one page with Chord and Scale tabs that share the keyboard.
-  Every note shows its degree underneath, so there is no switch between the two.
-- Tap the large symbol in Explore to hear it, or hold it to copy. Play and Copy
-  buttons sit beside it.
-- Press a chord option and slide to try the others. The name, notes, and
-  keyboard follow your finger, and sliding back restores the chord you started
-  with. The recipe lists each part of the chord with its current choice.
-- Roots and tonics are picked the same way, as a letter and an accidental. In a
-  scale, tap a chord to highlight its notes, then Play to hear it, or tap its
-  arrow to explore it.
-- Each bass note in Explore shows its degree, matching the notes above it.
-- Tablets show the whole chord recipe beside the chord, and a scale's tonic,
-  family, and chords together.
-- The piano catches at its default size and its resting position when you drag
-  back to them, with a light tap you can feel.
+- The main page has a new design. The chord appears in large lettering that
+  holds its place as you play, with its full name below. Labeled Explore and Why
+  buttons replace the hidden taps on the old chord card.
+- Automatic key detection is now on by default, and the key bar says "No key
+  yet" until you have played enough chords. A key you have already chosen stays
+  as it is. To turn detection off, tap the key and switch to Manual.
+- Explore is now one page with Chord and Scale tabs. Slide across the options to
+  preview each one, tap the large symbol to hear it, or hold it to copy. In a
+  scale, tap a chord to see its notes.
+- Tablets explain each chord beside or below it as you play. Close the
+  explanation for a larger chord.
+- Explore follows your text size up to twice the usual size, and large text no
+  longer gets cut off in Settings or on the Key Signature page.
+- Controls have clearer names for screen readers, and Voice Control responds to
+  the words you see on them.
+- Entering notes by hand is easier, with a labeled button, wider note buttons,
+  and Undo and Clear beside the notes.
 - The key bar is simpler. It shows the key, the current chord's place in it, and
-  a labeled way into the scale. A circled "A" marks a key that follows your
-  playing, and a question mark means it is still unsure. Tablets still show
-  every scale degree.
-- The Key Signature page keeps only its title and a way back, like the other
-  pages you open from the main one. A detected key is lettered like a chord.
-- While Auto has no key, chords are named as they would be in C major, the scale
-  explorer opens on C major, and the key bar hides its scale degrees. Switching
-  back to Manual restores the key you last had. With no keyboard connected, the
-  Key Signature page explains how to get a key.
-- A bass note is spelled by its place in the chord, matching the chord's own
-  notes. B augmented over its raised fifth is now Baug/F𝄪 instead of Baug/G, and
-  A7(♯9) over its ninth is A7(♯9)/B♯ instead of A7(♯9)/C.
-- Diminished sevenths with a ninth or eleventh are named like other extended
-  chords. Cdim7(add9) is now Cdim9, and Cdim7(add11) is now Cdim11.
-- Opening a shared chord shows it in the key it was shared in, then returns to
-  your own key when you close it. It used to replace your key.
-- VoiceOver and TalkBack read each chord aloud as you play it, once it settles.
-  Buttons, sliders, and headings have clearer names, and Voice Control responds
-  to the words you see on them.
-- With Reduce Motion on, pages fade in instead of sliding, and the last few
-  small movements are gone.
-- The piano's resize handle and the "Ped." and "Sost." marks are easier to see.
-- WhatChord no longer scans for Bluetooth devices every minute while a keyboard
-  is connected.
+  a button for its scale.
+- The top bar names the connected instrument, or says what the connection needs.
+- "Why this chord?" gives shorter reasons and compares the possible names even
+  when no alternative is listed.
+- Two notes now appear by name, such as "C → E", with the interval below.
+- Bass notes are spelled to match the chord's own notes. A7(♯9) over its ninth
+  is now A7(♯9)/B♯ instead of A7(♯9)/C.
+- Diminished sevenths with a ninth or eleventh have shorter names. Cdim7(add9)
+  is now Cdim9, and Cdim7(add11) is now Cdim11.
+- Opening a shared chord no longer replaces your key. The chord appears in the
+  key it was shared in, and your own key returns when you close it.
+- The piano catches at its default size and resting position as you drag it.
+- With Reduce Motion on, pages fade instead of sliding.
+- WhatChord uses Bluetooth less while a keyboard is connected.
 
 ### Fixed
 
-- "Why this chord?" now explains chords entered by hand instead of saying that
-  no details are available.
+- The connection status no longer gets stuck on "Connecting…", which could
+  happen when you returned to the app after a few minutes away.
+- Pairing a new Bluetooth keyboard no longer times out after a few seconds,
+  leaving you time to accept the request.
+- VoiceOver, Voice Control, and other assistive technology can now wake the
+  screen after it goes dark, and choose a color palette.
+- "Why this chord?" now explains chords entered by hand.
+- Explore opens the chord on screen even if you are letting go of the keys.
+- The buttons for entering notes follow the Note Names setting, and are easier
+  to tap on short screens.
 - Choosing the ninth of an 11th or 13th chord as the bass in Explore now shows
   it in the symbol and name.
-- Section headings in Settings wrap instead of running off the screen at large
-  text sizes.
-- The note buttons for entering notes by hand follow the Note Names setting. On
-  short screens they are taller, and taps near their top edge no longer reach
-  the piano's resize handle.
-- A chord shared from Ensemble mode opens in the key it was named in, even after
-  WhatChord has detected another one.
-- Explore opens the chord on screen even if you tap it while letting go of the
-  keys.
-- VoiceOver, Voice Control, and other assistive technology now wake the screen
-  after it goes dark. Only a touch or your keyboard used to.
-- Color palettes can be chosen with assistive technology.
-- Explore follows your text size up to twice the usual size instead of stopping
-  partway. Its rows and options rearrange to make room.
-- The connection status no longer gets stuck on "Connecting…". This could happen
-  when you returned to WhatChord after a few minutes with your keyboard still
-  connected, or when Bluetooth permission was slow to answer.
-- Connecting to a new Bluetooth keyboard allows 30 seconds instead of 6, leaving
-  time to accept the pairing request.
-- Large text no longer gets cut off on the Key Signature page, in Settings, or
-  on the MIDI connection buttons.
-- The Scale tab in Explore no longer hides its list of scales in short windows
-  on tablets with large text.
+- A chord shared from Ensemble mode opens in the key it was named in.
 
 ## [2026.12.27] - 2026-12-27
 
