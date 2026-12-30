@@ -31,20 +31,23 @@ class AppearanceSection extends ConsumerWidget {
         ),
 
         const SizedBox(height: 8),
-        ListTile(
-          leading: PaletteSwatch(palette: palette, look: look),
-          title: const Text('Color Palette'),
-          subtitle: Text(palette.label),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () async {
-            await showAdaptiveSelectionSheet<void>(
-              context: context,
-              title: 'Color Palette',
-              builder: (context) {
-                return const _PaletteSelectionList();
-              },
-            );
-          },
+        Semantics(
+          container: true,
+          child: ListTile(
+            leading: PaletteSwatch(palette: palette, look: look),
+            title: const Text('Color Palette'),
+            subtitle: Text(palette.label),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              await showAdaptiveSelectionSheet<void>(
+                context: context,
+                title: 'Color Palette',
+                builder: (context) {
+                  return const _PaletteSelectionList();
+                },
+              );
+            },
+          ),
         ),
       ],
     );
@@ -70,6 +73,7 @@ class _PaletteSelectionList extends ConsumerWidget {
             button: true,
             selected: p == current,
             label: '${p.label} palette',
+            onTap: () => ref.read(appPaletteProvider.notifier).setPalette(p),
             onTapHint: 'Apply color palette',
             child: ExcludeSemantics(
               child: Material(

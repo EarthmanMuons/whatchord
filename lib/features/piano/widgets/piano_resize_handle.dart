@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -104,7 +105,6 @@ class _PianoResizeHandleState extends State<PianoResizeHandle> {
       container: true,
       slider: true,
       label: 'Resize keyboard',
-      hint: 'Drag up or down to resize. Double tap to reset.',
       value: _percent(widget.currentHeight),
       increasedValue: _percent(_stepped(_step)),
       decreasedValue: _percent(_stepped(-_step)),
@@ -114,6 +114,10 @@ class _PianoResizeHandleState extends State<PianoResizeHandle> {
       onDecrease: widget.currentHeight > widget.baseHeight
           ? () => widget.onHeightChanged(_stepped(-_step))
           : null,
+      customSemanticsActions: {
+        if (widget.onReset != null)
+          const CustomSemanticsAction(label: 'Reset keyboard size'): _reset,
+      },
       child: MouseRegion(
         cursor: SystemMouseCursors.resizeUpDown,
         child: GestureDetector(
@@ -145,8 +149,8 @@ class _PianoResizeHandleState extends State<PianoResizeHandle> {
       width: PianoResizeHandle.splitterWidth,
       height: PianoResizeHandle.splitterHeight,
       decoration: BoxDecoration(
-        // Standard drag-handle treatment: onSurfaceVariant at low opacity.
-        color: cs.onSurfaceVariant.withValues(alpha: 0.4),
+        // As light as stays above 3:1 on every background.
+        color: cs.onSurfaceVariant.withValues(alpha: 0.65),
         borderRadius: BorderRadius.circular(
           PianoResizeHandle.splitterHeight / 2,
         ),

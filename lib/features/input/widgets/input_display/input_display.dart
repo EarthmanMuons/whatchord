@@ -92,7 +92,7 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
   ]).animate(_press);
 
   late final Animation<double> _opacity = Tween<double>(
-    begin: 0.25,
+    begin: 0.4,
     end: 1.0,
   ).animate(_press);
 

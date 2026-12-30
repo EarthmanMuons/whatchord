@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum AppActivitySource { pointer, keyboard, midi, internal }
+enum AppActivitySource { pointer, assistive, keyboard, midi, internal }
 
 @immutable
 class AppActivityState {

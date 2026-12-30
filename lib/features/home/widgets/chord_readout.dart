@@ -78,7 +78,9 @@ class _Identity extends ConsumerWidget {
         container: true,
         excludeSemantics: true,
         button: true,
-        label: spoken?.semanticLabel ?? 'No input',
+        // Read out while playing, once the chord has settled.
+        liveRegion: spoken != null,
+        label: (spoken ?? identity).semanticLabel,
         value: spoken?.secondaryLabel?.replaceAll(' · ', ', '),
         onTap: openExplore,
         onTapHint: 'Open Explore',

@@ -86,16 +86,27 @@ class _AudioMonitorModeControl extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Audio Monitor', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 2),
-          Text(
-            _description,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          MergeSemantics(
+            child: Semantics(
+              container: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Audio Monitor', style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(
+                    _description,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 12),
           Semantics(
+            container: true,
             label: 'Audio monitor output',
             hint: midiAvailable
                 ? 'Choose internal or MIDI out'
@@ -208,9 +219,8 @@ class _PlaybackVolumeTileState extends ConsumerState<_PlaybackVolumeTile> {
       title: Row(
         children: [
           Semantics(
+            container: true,
             button: true,
-            label: 'Playback Volume',
-            hint: 'Show current playback volume',
             onTapHint: 'Show current playback volume',
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -264,28 +274,35 @@ class _PlaybackVolumeTileState extends ConsumerState<_PlaybackVolumeTile> {
                         data: SliderTheme.of(context).copyWith(
                           tickMarkShape: SliderTickMarkShape.noTickMark,
                         ),
-                        child: Slider(
-                          value: audioSettings.volume,
-                          min: 0,
-                          max: 1,
-                          divisions: 20,
-                          onChangeStart: (_) {
-                            _showAudioVolumePercentLabel();
-                          },
-                          onChangeEnd: (_) {
-                            _scheduleVolumeLabelDismiss();
-                          },
-                          onChanged: (value) {
-                            _showAudioVolumePercentLabel();
-                            unawaited(
-                              ref
-                                  .read(audioMonitorSettingsNotifier.notifier)
-                                  .setVolume(value),
-                            );
-                            _scheduleVolumePreview(
-                              _sliderVolumePreviewDebounce,
-                            );
-                          },
+                        child: MergeSemantics(
+                          child: Semantics(
+                            label: 'Playback volume',
+                            child: Slider(
+                              value: audioSettings.volume,
+                              min: 0,
+                              max: 1,
+                              divisions: 20,
+                              onChangeStart: (_) {
+                                _showAudioVolumePercentLabel();
+                              },
+                              onChangeEnd: (_) {
+                                _scheduleVolumeLabelDismiss();
+                              },
+                              onChanged: (value) {
+                                _showAudioVolumePercentLabel();
+                                unawaited(
+                                  ref
+                                      .read(
+                                        audioMonitorSettingsNotifier.notifier,
+                                      )
+                                      .setVolume(value),
+                                );
+                                _scheduleVolumePreview(
+                                  _sliderVolumePreviewDebounce,
+                                );
+                              },
+                            ),
+                          ),
                         ),
                       ),
                     ),

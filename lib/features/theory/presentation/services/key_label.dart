@@ -1,7 +1,8 @@
 import 'package:whatchord/whatchord.dart';
 
 /// The key as shown and as read aloud. [tonality] is null while an automatic
-/// key is still unknown.
+/// key is still unknown. The spoken form starts with the words on screen, which
+/// are what Voice Control listens for.
 ({String text, String spoken}) keyLabel(
   Tonality? tonality, {
   required bool auto,
@@ -9,19 +10,16 @@ import 'package:whatchord/whatchord.dart';
   required NoteNameSystem noteNameSystem,
 }) {
   if (tonality == null) {
-    return (
-      text: 'No key yet',
-      spoken: 'Detected key: not enough evidence yet',
-    );
+    return (text: 'No key yet', spoken: 'No key yet, still listening');
   }
   final text = tonalityDisplayLabel(tonality, noteNameSystem: noteNameSystem);
   final spoken = tonalitySemanticLabel(
     tonality,
     noteNameSystem: noteNameSystem,
   );
-  if (!auto) return (text: text, spoken: 'Key: $spoken');
+  if (!auto) return (text: text, spoken: '$spoken, key');
   return (
     text: uncertain ? '$text?' : text,
-    spoken: 'Detected key: $spoken${uncertain ? ', uncertain' : ''}',
+    spoken: '$spoken, detected key${uncertain ? ', uncertain' : ''}',
   );
 }

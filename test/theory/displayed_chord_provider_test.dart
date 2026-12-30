@@ -294,6 +294,57 @@ void main() {
       });
     });
 
+    test('notes and intervals on the way to a chord are not spoken', () {
+      return timed((async) {
+        set(async, {60});
+        wait(async, 150);
+        set(async, {60, 64});
+        wait(async, 190);
+        expect(spoken(), isNull);
+
+        // The interval's time runs out while the chord is still warming up.
+        set(async, cMajor);
+        wait(async, 20);
+        expect(spoken(), isNull);
+        wait(async, 200);
+        expect(spoken(), contains('C major'));
+      });
+    });
+
+    test('a held note or interval is spoken', () {
+      return timed((async) {
+        set(async, {60});
+        wait(async, 210);
+        expect(spoken(), startsWith('C'));
+
+        set(async, {60, 64});
+        wait(async, 210);
+        expect(spoken(), contains('3rd'));
+      });
+    });
+
+    test('notes left over from a release are not spoken', () {
+      return timed((async) {
+        set(async, cMajor);
+        wait(async, 500);
+        set(async, {60, 64});
+        wait(async, 100);
+        expect(spoken(), contains('C major'));
+        set(async, const {});
+        wait(async, 300);
+        expect(spoken(), isNull);
+      });
+    });
+
+    test('entered notes are spoken at once', () {
+      return timed((async) {
+        final lookup = container.read(lookupModeProvider.notifier)..enter();
+        lookup.addNote(0);
+        async.elapse(Duration.zero);
+        expect(spoken(), startsWith('C'));
+      });
+    });
+
     test('silence clears both at once', () {
       return timed((async) {
         set(async, cMajor);

@@ -28,8 +28,13 @@ class SectionHeader extends StatelessWidget {
           ],
           Flexible(
             child: Semantics(
+              container: true,
               header: true,
-              child: Text(title.toUpperCase(), style: style),
+              child: Text(
+                title.toUpperCase(),
+                semanticsLabel: title,
+                style: style,
+              ),
             ),
           ),
         ],
