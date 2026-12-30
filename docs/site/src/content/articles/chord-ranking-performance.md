@@ -198,13 +198,14 @@ so the candidate count climbs steeply as you add notes:
 </table>
 
 Even a plain three-note triad produces 25 candidates. We keep a test set of
-deliberately adversarial, ambiguous voicings (an "oracle corpus," so called
-because each case has a known-correct answer to check against), and there the
-count runs a median of about 75 candidates and a maximum of 143. Building the
-pairwise matrix for 75 candidates means over 5,000 calls to the comparator, a
-function the code calls `_decide`. Each call historically scanned all 21 hard
-rules before settling anything. Because the matrix pits every candidate against
-every other, the work grows with the _square_ of the candidate count: it is
+deliberately adversarial voicings (the "reviewed corpus," because we studied
+each case by hand and recorded why its name is right, or why more than one is
+defensible), and there the count runs a median of about 75 candidates and a
+maximum of 143. Building the pairwise matrix for 75 candidates means over 5,000
+calls to the comparator, a function the code calls `_decide`. Each call
+historically scanned all 21 hard rules before settling anything. Because the
+matrix pits every candidate against every other, the work grows with the
+_square_ of the candidate count: it is
 [O(n²)](https://en.wikipedia.org/wiki/Big_O_notation). That is where the time
 went.
 
@@ -314,7 +315,7 @@ none, return the seed order untouched, skipping the whole n² matrix. If any tur
 up, fall back to the full linearizer.
 
 Before building it, we profiled to confirm the redesign even targets the right
-cost. Temporary phase timers inside ranking, over the oracle corpus:
+cost. Temporary phase timers inside ranking, over the reviewed corpus:
 
 <table class="article-table">
   <thead>
@@ -379,7 +380,7 @@ re-rank almost everything:
   </thead>
   <tbody>
     <tr>
-      <td>Oracle corpus</td>
+      <td>Reviewed corpus</td>
       <td class="mono">75 median / 143 max</td>
       <td class="mono">99% median / 100% max</td>
     </tr>
@@ -536,7 +537,7 @@ pruning turned off:
   </thead>
   <tbody>
     <tr>
-      <td>Oracle (real)</td>
+      <td>Reviewed (real)</td>
       <td class="mono">1.283</td>
       <td class="mono">1.443</td>
       <td class="mono">1.599</td>
@@ -565,8 +566,8 @@ surfaced gap _grows_ to 2.858 on dense clusters.
 
 A multi-seed adversarial sweep (5,000+ dense voicings, sizes 7 to 12) held the
 ceiling at 2.858 (an 8-note cluster), with only four voicings above 2.5.
-Performance was essentially flat across margins: the oracle corpus kept about 10
-candidates at margin 2.0, 15 at 3.0, and 20 at 4.0, all a greater-than-94%
+Performance was essentially flat across margins: the reviewed corpus kept about
+10 candidates at margin 2.0, 15 at 3.0, and 20 at 4.0, all a greater-than-94%
 reduction in n² pairs against the roughly 86-candidate baseline. Speed did not
 pick the number; correctness did. We took **3.0**: it clears the 2.858
 adversarial ceiling, keeps every surfaced reading on all three corpora, and
@@ -596,9 +597,9 @@ The bound is empirical, so we wrote two guards to keep the margin honest:
 - A `candidatesRanked` counter makes the prune a deterministic benchmark signal.
   Generation is unchanged because the prune runs after it; without this counter,
   the largest algorithmic change we have made would show up only in noisy time.
-  It falls from 11,983 to 2,120 on the oracle corpus.
+  It falls from 11,983 to 2,120 on the reviewed corpus.
 - A guard test raises the margin to infinity to recover the unpruned ranking,
-  measures the surfaced gap across the oracle corpus and a dense sweep, and
+  measures the surfaced gap across the reviewed corpus and a dense sweep, and
   fails if it ever reaches the production margin. A future scoring or ranking
   change that widens the gap past 3.0 then fails CI instead of quietly dropping
   an alternative.
@@ -606,10 +607,10 @@ The bound is empirical, so we wrote two guards to keep the margin honest:
 ## Result
 
 The #1 pick and the surfaced alternatives set stayed unchanged across both real
-corpora. Only 6 oracle cases and 7 common cases reordered alternatives #2 and
+corpora. Only 6 reviewed cases and 7 common cases reordered alternatives #2 and
 beyond, the explicitly non-contract part. Uncached ranking time dropped
-**86.7%** on the oracle corpus and **91.7%** on the common pool; the memory the
-analysis holds onto fell about 3.5%.
+**86.7%** on the reviewed corpus and **91.7%** on the common pool; the memory
+the analysis holds onto fell about 3.5%.
 
 This does not reduce the O(n²) complexity. A dense voicing with no clear winner
 still ranks a full set, because the prune cannot drop candidates near the top

@@ -38,16 +38,24 @@ CI is just noise.
 
 Two corpora are replayed through `analyze()`:
 
-- the **oracle corpus** -- every voicing in `tool/chord/oracle_reviewed.json`,
-  deliberately adversarial edge cases;
+- the **reviewed voicing corpus** -- every voicing in
+  `tool/chord/oracle_reviewed.json`, deliberately adversarial edge cases;
 - the **common voicing pool** (`src/common_voicings.dart`) -- the common chord
   qualities with inversions, approximating real-playing structures.
 
+The code and the reports label the reviewed corpus `oracle`, after the external
+libraries whose disagreements it was collected from. Those libraries are
+advisory
+([Chord Naming Oracle Comparison](../research/chord-oracle-comparison.md)), and
+many of the voicings have more than one defensible name. An "oracle ceiling" in
+the research notes is unrelated: it is the best possible result given
+information the engine does not have, such as the annotated key.
+
 **Time** is reported for both corpora; **memory and counters** are reported for
-the oracle corpus only, since it is the adversarial stress case and therefore
+the reviewed corpus only, since it is the adversarial stress case and therefore
 the most sensitive regression signal. The two corpora differ a lot in time (the
-oracle corpus is the worst case), so do not judge a change by the oracle numbers
-alone.
+reviewed corpus is the worst case), so do not judge a change by the `oracle`
+numbers alone.
 
 - **Time, normalized to a fixed reference workload.** Absolute wall-clock time
   is hardware-dependent and noisy on shared CI runners, so it is not comparable
@@ -55,7 +63,7 @@ alone.
   (`referenceWork`) on the same machine and reports
   `referenceDisplayScale * engineTime / referenceTime`. A slower runner slows
   both, so the ratio stays roughly constant. The `referenceDisplayScale` (x100)
-  is purely cosmetic, sized so the oracle cold score lands near 100 and the
+  is purely cosmetic, sized so the `oracle` cold score lands near 100 and the
   common pool near 20; it leaves every relative delta and CI unchanged. The warm
   (cache-hit) scores stay near zero regardless of scale and serve only as a
   "cache is working" sanity line. **Compare the normalized scores across runs,

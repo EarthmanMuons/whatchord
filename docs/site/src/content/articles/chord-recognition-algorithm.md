@@ -933,8 +933,8 @@ The analysis engine is written in [Dart](https://dart.dev/) and lives in
 [`packages/whatchord/`](https://github.com/EarthmanMuons/whatchord/tree/main/packages/whatchord),
 a standalone package with no framework dependencies; only the app around it is
 [Flutter](https://flutter.dev/). It carries a unit test suite that verifies
-known-correct outputs across major, minor, dominant, altered, extended, and
-ambiguous chord types.
+expected outputs across major, minor, dominant, altered, extended, and ambiguous
+chord types.
 
 The project is open source and released under the Zero Clause BSD License, which
 means you are free to use, modify, and share the code however you like.
