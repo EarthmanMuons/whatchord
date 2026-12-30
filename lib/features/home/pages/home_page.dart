@@ -429,9 +429,12 @@ class _HomeLandscapePhone extends ConsumerWidget {
               fit: StackFit.expand,
               children: [
                 Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: horizontalInset,
-                    vertical: 4,
+                  // The symbol's line brings its own space above.
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalInset,
+                    2,
+                    horizontalInset,
+                    8,
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
