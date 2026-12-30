@@ -8,7 +8,7 @@ workspace:
   - packages/whatkey
 
 publish_to: none
-version: 2026.12.27+31
+version: 2026.12.30+32
 
 environment:
   # pinned version used for automated testing and releases
