@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,8 +32,16 @@ class ChordReadout extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final identity = ref.watch(heldIdentityDisplayProvider);
     final showIdle = ref.watch(playPromptVisibleProvider);
+    final exploreSeed = ref.watch(exploreSeedIdentityProvider);
+    final (title, hint) = _prompt(ref);
 
-    return AnimatedSwitcher(
+    void openExplore() => unawaited(
+      Navigator.of(context).push(ExplorePage.route(seedIdentity: exploreSeed)),
+    );
+    void openDetails(IdentityDisplay identity) =>
+        unawaited(showAnalysisDetailsSheet(context, identity: identity));
+
+    final readout = AnimatedSwitcher(
       // The prompt eases in, while chords appear at once.
       duration: Duration(milliseconds: identity == null ? 400 : 0),
       reverseDuration: const Duration(milliseconds: 90),
@@ -41,57 +52,155 @@ class ChordReadout extends ConsumerWidget {
               key: const ValueKey('identity'),
               config: config,
               identity: identity,
+              onTap: openExplore,
+              onLongPress: () => openDetails(identity),
             )
           : showIdle
-          ? _Idle(key: const ValueKey('idle'), config: config)
+          ? _Idle(
+              key: const ValueKey('idle'),
+              config: config,
+              title: title,
+              hint: hint,
+            )
           // Between chords the page stays quiet rather than flashing the logo.
-          : Semantics(
-              key: const ValueKey('waiting'),
-              container: true,
-              label: 'No input',
-            ),
+          : const SizedBox.expand(key: ValueKey('waiting')),
+    );
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        SpokenReadout(
+          silence: identity == null && showIdle
+              ? ['What Chord', title, ?hint].join('. ')
+              : 'No input',
+          onTap: openExplore,
+          onLongPress: openDetails,
+        ),
+        readout,
+      ],
+    );
+  }
+
+  /// What to do first, and how.
+  (String, String?) _prompt(WidgetRef ref) {
+    // Trying to connect counts, so the hint does not flash by at launch.
+    final canPlay = ref.watch(
+      midiConnectionStatusProvider.select(
+        (status) => switch (status.phase) {
+          MidiConnectionPhase.connected ||
+          MidiConnectionPhase.connecting ||
+          MidiConnectionPhase.retrying => true,
+          _ => false,
+        },
+      ),
+    );
+    if (ref.watch(firstChordGuideActiveProvider)) {
+      return ('Build your first chord', null);
+    }
+    if (ref.watch(lookupActiveProvider)) {
+      return ('Tap some notes', 'Start with the lowest one.');
+    }
+    return (
+      'Play a chord',
+      canPlay
+          ? 'Or enter the notes by hand.'
+          : 'Connect a keyboard or enter notes.',
     );
   }
 }
 
-class _Identity extends ConsumerWidget {
-  const _Identity({super.key, required this.config, required this.identity});
+/// What a screen reader is given for the chord on screen, in plain English.
+///
+/// It stays in place through silence and only its words change. Android reads
+/// out a live region only when one it already knew changes its label, and drops
+/// the reader's focus when the element holding it goes away. Everything drawn
+/// for the chord is therefore left out of semantics.
+///
+/// VoiceOver announces only the label. TalkBack would read the value first and
+/// the role last with every chord, so Android gets neither.
+class SpokenReadout extends ConsumerWidget {
+  const SpokenReadout({
+    super.key,
+    this.silence = 'No input',
+    this.detail,
+    this.onTap,
+    this.onLongPress,
+  });
 
-  final AppLayoutConfig config;
-  final IdentityDisplay identity;
+  /// Said when nothing is being played.
+  final String silence;
+
+  /// Added after the spoken identity.
+  final String? Function(IdentityDisplay spoken)? detail;
+
+  final VoidCallback? onTap;
+  final void Function(IdentityDisplay spoken)? onLongPress;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final spoken = ref.watch(spokenIdentityProvider);
-    final exploreSeed = ref.watch(exploreSeedIdentityProvider);
+    final onTap = spoken == null ? null : this.onTap;
+    final onLongPress = spoken == null ? null : this.onLongPress;
+    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+    final label = spoken?.semanticLabel ?? silence;
 
-    void openExplore() => unawaited(
-      Navigator.of(context).push(ExplorePage.route(seedIdentity: exploreSeed)),
+    return Semantics(
+      container: true,
+      button: onTap != null && !isAndroid,
+      // Read out while playing, once the chord has settled.
+      liveRegion: spoken != null,
+      label: isAndroid ? null : label,
+      attributedLabel: isAndroid ? spellOutNoteA(label) : null,
+      value: spoken == null || isAndroid
+          ? null
+          : [
+              ?spoken.secondaryLabel?.replaceAll(' · ', ', '),
+              ?detail?.call(spoken),
+            ].join(', '),
+      onTap: onTap,
+      onTapHint: onTap == null ? null : 'Open Explore',
+      onLongPress: onLongPress == null ? null : () => onLongPress(spoken!),
+      onLongPressHint: onLongPress == null ? null : 'Show analysis details',
+      child: const SizedBox.expand(),
     );
-    void openDetails() =>
-        unawaited(showAnalysisDetailsSheet(context, identity: identity));
+  }
+}
 
+/// Marks the note A in [label] to be said as a letter, not as the word "a".
+@visibleForTesting
+AttributedString spellOutNoteA(String label) => AttributedString(
+  label,
+  attributes: [
+    for (final match in RegExp(r'\bA\b').allMatches(label))
+      SpellOutStringAttribute(
+        range: TextRange(start: match.start, end: match.end),
+      ),
+  ],
+);
+
+class _Identity extends StatelessWidget {
+  const _Identity({
+    super.key,
+    required this.config,
+    required this.identity,
+    required this.onTap,
+    required this.onLongPress,
+  });
+
+  final AppLayoutConfig config;
+  final IdentityDisplay identity;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
     return _ReadoutFrame(
       config: config,
-      // The symbol and name read as one thing, in plain English.
-      wrap: (child) => Semantics(
-        container: true,
-        excludeSemantics: true,
-        button: true,
-        // Read out while playing, once the chord has settled.
-        liveRegion: spoken != null,
-        label: (spoken ?? identity).semanticLabel,
-        value: spoken?.secondaryLabel?.replaceAll(' · ', ', '),
-        onTap: openExplore,
-        onTapHint: 'Open Explore',
-        onLongPress: openDetails,
-        onLongPressHint: 'Show analysis details',
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: openExplore,
-          onLongPress: openDetails,
-          child: child,
-        ),
+      wrap: (child) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: child,
       ),
       hero: FullScreenFlightText(
         id: FullScreenText.symbol,
@@ -224,36 +333,21 @@ class IdentityName extends StatelessWidget {
 
 /// Before anything is played: the app's name and what to do first.
 class _Idle extends ConsumerWidget {
-  const _Idle({super.key, required this.config});
+  const _Idle({
+    super.key,
+    required this.config,
+    required this.title,
+    required this.hint,
+  });
 
   final AppLayoutConfig config;
+  final String title;
+  final String? hint;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final guiding = ref.watch(firstChordGuideActiveProvider);
-    final entering = ref.watch(lookupActiveProvider);
-    // Trying to connect counts, so the hint does not flash by at launch.
-    final canPlay = ref.watch(
-      midiConnectionStatusProvider.select(
-        (status) => switch (status.phase) {
-          MidiConnectionPhase.connected ||
-          MidiConnectionPhase.connecting ||
-          MidiConnectionPhase.retrying => true,
-          _ => false,
-        },
-      ),
-    );
-    final (title, hint) = guiding
-        ? ('Build your first chord', null)
-        : entering
-        ? ('Tap some notes', 'Start with the lowest one.')
-        : (
-            'Play a chord',
-            canPlay
-                ? 'Or enter the notes by hand.'
-                : 'Connect a keyboard or enter notes.',
-          );
     final base = _nameStyle(context, config);
     final scaler = readoutTextScaler(context);
     final logoSize = (config.isStacked ? 64 : 52) * config.readoutTextScale;
@@ -268,7 +362,6 @@ class _Idle extends ConsumerWidget {
             width: logoSize,
             height: logoSize,
             colorFilter: ColorFilter.mode(cs.primary, BlendMode.srcIn),
-            excludeFromSemantics: true,
           ),
           const SizedBox(width: 12),
           Text.rich(
@@ -281,7 +374,6 @@ class _Idle extends ConsumerWidget {
                 ),
               ],
             ),
-            semanticsLabel: 'What Chord',
             textScaler: TextScaler.noScaling,
             style: base.copyWith(
               fontSize: logoSize * 0.62,
@@ -296,7 +388,7 @@ class _Idle extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, textScaler: scaler, style: base),
-        if (hint != null) ...[
+        if (hint case final hint?) ...[
           const SizedBox(height: 4),
           Text(
             hint,
@@ -319,9 +411,11 @@ class _Idle extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Align(alignment: Alignment.centerLeft, child: logo),
+              ExcludeSemantics(
+                child: Align(alignment: Alignment.centerLeft, child: logo),
+              ),
               const SizedBox(height: 14),
-              prompt,
+              ExcludeSemantics(child: prompt),
             ],
           ),
         ),
@@ -397,14 +491,17 @@ class _ReadoutFrame extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              wrap(
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(height: heroHeight, child: hero),
-                    const SizedBox(height: _nameGap),
-                    name,
-                  ],
+              // [SpokenReadout] speaks for these.
+              ExcludeSemantics(
+                child: wrap(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(height: heroHeight, child: hero),
+                      const SizedBox(height: _nameGap),
+                      name,
+                    ],
+                  ),
                 ),
               ),
               if (showOtherReadings) OtherReadings(config: config),

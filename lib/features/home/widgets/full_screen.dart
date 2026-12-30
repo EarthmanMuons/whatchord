@@ -415,6 +415,8 @@ class _FullScreenReadout extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final identity = ref.watch(heldIdentityDisplayProvider);
+    final other = ref.watch(displayedAlternativeCandidatesProvider).firstOrNull;
+    final otherName = other == null ? null : spokenOtherName(ref, other);
     final beside = !config.isStacked;
     final keyScale = config.isRoomy ? 1.3 : 1.0;
     // A bar that only visits may cover the page, but one that stays may not.
@@ -434,6 +436,12 @@ class _FullScreenReadout extends ConsumerWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
+          SpokenReadout(
+            // The spoken chord waits to settle, and its other name is not kept.
+            detail: (spoken) => otherName != null && identical(spoken, identity)
+                ? 'or $otherName'
+                : null,
+          ),
           Align(
             alignment: Alignment.topRight,
             child: FadeTransition(
@@ -458,7 +466,6 @@ class _FullScreenReadout extends ConsumerWidget {
 
   Widget _chord(BuildContext context, WidgetRef ref, IdentityDisplay identity) {
     final other = ref.watch(displayedAlternativeCandidatesProvider).firstOrNull;
-    final spoken = ref.watch(spokenIdentityProvider);
     final latched = ref.watch(pedalLatchedProvider);
     final scaler = readoutTextScaler(context);
     final cs = Theme.of(context).colorScheme;
@@ -543,17 +550,7 @@ class _FullScreenReadout extends ConsumerWidget {
         scaler.scale(20 * textScale) * 1.25 * (beside ? 1 : 2) +
         (beside ? 8 : 8 + otherHeight);
 
-    return Semantics(
-      container: true,
-      excludeSemantics: true,
-      liveRegion: spoken != null,
-      label: (spoken ?? identity).semanticLabel,
-      value: [
-        ?spoken?.secondaryLabel?.replaceAll(' · ', ', '),
-        // The spoken chord waits to settle, and its other name is not kept.
-        if (other != null && identical(spoken, identity))
-          'or ${spokenOtherName(ref, other)}',
-      ].join(', '),
+    return ExcludeSemantics(
       child: LayoutBuilder(
         builder: (context, constraints) {
           final size = fullScreenSymbolSize(
