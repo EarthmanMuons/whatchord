@@ -401,8 +401,11 @@ async function photograph(name, shoot) {
     if (!response.ok) throw new Error(`${scene}: ${await response.text()}`);
     const file = path.join(dir, `${scene}.png`);
     await shoot(file);
-    // The App Store turns away pictures with transparency.
-    await run("magick", [file, "-alpha", "off", "-strip", file]);
+    // The App Store turns away pictures with transparency, and its iPhone slot
+    // takes 6.3-inch screens, which are almost exactly the same shape.
+    const forStore = name === "iphone" && storeScenes.includes(scene);
+    const resize = forStore ? ["-resize", "1206x2622!"] : [];
+    await run("magick", [file, "-alpha", "off", ...resize, "-strip", file]);
     console.log(`${name}/${scene}.png`);
   }
 }
