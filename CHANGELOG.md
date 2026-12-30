@@ -21,6 +21,9 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   large. Open it with the corner button on the main page, or by spreading two
   fingers above the piano. Tap to show the exit button, or pinch to leave. A
   pedal held with a tap on "Ped." keeps its mark there so you can let go of it.
+- Hardware keyboards work better. Escape leaves full screen, Tab brings up its
+  exit button, and any key wakes a dark screen. Tab skips the note buttons while
+  they are hidden.
 
 ### Changed
 

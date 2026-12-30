@@ -84,6 +84,21 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets('the bar stays while keyboard focus is in it', (tester) async {
+    start();
+    notifier().enter();
+    notifier().showBar();
+    notifier().holdBar(true);
+    await tester.pump(fullScreenBarDuration * 2);
+    expect(bar(), isTrue);
+
+    notifier().holdBar(false);
+    expect(bar(), isTrue);
+    await tester.pump(fullScreenBarDuration);
+    expect(bar(), isFalse);
+    await finish(tester);
+  });
+
   testWidgets('leaving cancels the timer', (tester) async {
     start();
     notifier().enter();
