@@ -581,7 +581,7 @@
   },
   "0-1-3-4-7-10_b10": {
     "label": "genuine-ambiguity",
-    "note": "A♯dim7(add9,add11) is defensible because B♭/A♯ is the bass/root of a complete diminished-seventh shell, with C/B♯ and E♭/D♯ as added color. Tonal's C7♭9♯9/B♭ is a conventional altered-dominant reading and music21 exposes a related C-rooted seventh sonority, but the bass is also the diminished root, so the root-position diminished label remains a plausible primary answer rather than an engine issue."
+    "note": "A♯dim11 is defensible because B♭/A♯ is the bass/root of a complete diminished-seventh shell, with C/B♯ and E♭/D♯ as added color. Tonal's C7♭9♯9/B♭ is a conventional altered-dominant reading and music21 exposes a related C-rooted seventh sonority, but the bass is also the diminished root, so the root-position diminished label remains a plausible primary answer rather than an engine issue."
   },
   "0-1-3-4-7-9_b3": {
     "label": "genuine-ambiguity",
@@ -1133,7 +1133,7 @@
   },
   "0-1-4-7-10_b10": {
     "label": "genuine-ambiguity",
-    "note": "A♯dim7(add9) is preferred because B♭/A♯ is the bass/root of a complete diminished-seventh chord with C/B♯ as the added ninth. The same symmetric diminished-seventh collection also supports Gdim7(add11)/B♭ and tonal's C7♭9/B♭ interpretation, so multiple conventional names are available. The root-position diminished reading is a defensible primary label, while the dominant-flat-nine reading remains a valid alternate rather than an engine problem."
+    "note": "A♯dim9 is preferred because B♭/A♯ is the bass/root of a complete diminished-seventh chord with C/B♯ as the added ninth. The same symmetric diminished-seventh collection also supports Gdim7(add11)/B♭ and tonal's C7♭9/B♭ interpretation, so multiple conventional names are available. The root-position diminished reading is a defensible primary label, while the dominant-flat-nine reading remains a valid alternate rather than an engine problem."
   },
   "0-1-4-7-8_b0": {
     "label": "oracle-limitation",

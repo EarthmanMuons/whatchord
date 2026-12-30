@@ -746,8 +746,8 @@ void main() {
     // unless the same pitch set forms a complete dominant flat-nine in a stable
     // inversion.
     golden(
-      description: 'diminished seventh with added ninth',
-      expectedSymbol: 'Cdim7(add9)',
+      description: 'diminished ninth headline',
+      expectedSymbol: 'Cdim9',
       pcs: ['C', 'Eb', 'Gb', 'A', 'D'],
       expectedRoot: 'C',
       expectedQuality: ChordQuality.diminished7,
