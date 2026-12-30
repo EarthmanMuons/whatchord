@@ -1,232 +1,136 @@
 <p align="center">
-  <img width="200" src="docs/site/public/images/whatchord_logo.webp" alt="WhatChord logo">
+  <img width="130" src="docs/site/public/images/whatchord_logo.webp" alt="WhatChord logo">
 </p>
 
 <h1 align="center">WhatChord</h1>
 
+WhatChord names the chords you play. Connect a MIDI keyboard over Bluetooth or
+USB, or tap in the notes by hand. It's free, has no ads, and runs entirely on
+your device.
+
+[Try it in your browser](https://whatchord.earthmanmuons.com/try) |
+[Website](https://whatchord.earthmanmuons.com) |
+[Articles](https://whatchord.earthmanmuons.com/articles/)
+
 <p align="center">
-  <a href="https://apps.apple.com/us/app/whatchord-midi/id6758409779">
-    <img
-      src="docs/site/public/images/Download_on_the_App_Store_Badge_US-UK_RGB_blk_092917.svg"
-      alt="Download on the App Store"
-      style="height: 60px"
-      hspace="15"
-  /></a>
-  <a href="https://play.google.com/store/apps/details?id=com.earthmanmuons.whatchord">
-    <img
-      src="docs/site/public/images/GetItOnGooglePlay_Badge_Web_color_English.svg"
-      alt="Get it on Google Play"
-      style="height: 60px"
-      hspace="15"
-  /></a>
-</p>
-
-WhatChord is an interactive chord identification, key detection, and harmony
-exploration app. Identify voicings from live Bluetooth or USB MIDI input or
-manual note entry, follow the key as you play, then explore chords, scales,
-keyboard patterns, and harmonic context. It is optimized for speed, accuracy,
-and musician-expected naming, favoring stable, conventional interpretations over
-simple note-matching.
-
-**Website:** <https://whatchord.earthmanmuons.com>
-
-**Try chord identification online:** <https://whatchord.earthmanmuons.com/try>
-
----
-
-## Features
-
-- **Live chord identification**\
-  Connect a Bluetooth or USB MIDI keyboard and see chords update instantly as
-  you play. Clear polychords played as distinct chordal layers are shown in
-  familiar stacked notation.
-
-- **Automatic key detection**\
-  Auto mode, on by default, listens to your recent live chords, estimates the
-  current key, shows confidence across all 24 major and minor keys, and can keep
-  the app's key context following your playing. When the evidence is ambiguous,
-  it waits instead of guessing.
-
-- **Full screen**\
-  Hide everything but the chord and the piano, with the chord up to twice as
-  large. It is easy to read from a music stand, or on a shared screen in a
-  lesson.
-
-- **Manual chord lookup**\
-  Enter notes directly to identify a chord from any instrument, sheet music, or
-  recording. The first note entered sets the bass.
-
-- **Explore chords**\
-  Tap Explore, then press and slide to try chord roots, qualities, extensions,
-  bass notes, and example voicings.
-
-- **Explore scales**\
-  Tap Scale to browse scale tones, keyboard patterns, and diatonic chords across
-  a wide range of scales.
-
-- **Musically informed chord detection**\
-  Goes beyond simple note-matching by ranking and resolving ambiguous
-  interpretations using musical context such as inversions, extensions, upper
-  structures, and diatonic preference.
-
-- **Ensemble mode**\
-  When comping with a bassist, switch to Ensemble so rootless voicings are named
-  as the chords they imply. The keyboard marks the implied root, and shared
-  chord links preserve the selected playing mode.
-
-- **Ambiguity-aware user interface**\
-  When multiple interpretations are plausible, WhatChord shows alternative
-  candidates rather than hiding uncertainty. Tap Why to see why the current
-  chord ranked first.
-
-- **Context-aware spelling**\
-  Notes and chord symbols are spelled using the current key signature _and_ the
-  identified chord context, producing appropriate enharmonic spellings.
-
-- **Notation style preferences**\
-  Choose between text-based and traditional symbolic chord notation conventions
-  so chord names read naturally to you.
-
-## Research-Backed Key Detection
-
-Automatic key detection is documented as [WhatKey][WHATKEY], a streaming
-key-estimation research project with a frozen evaluation protocol, versioned
-fixtures, external baselines, dated experiment logs, and a one-shot held-out
-evaluation.
-
-[WHATKEY]: https://github.com/EarthmanMuons/whatchord/tree/main/research/whatkey
-
-## Screenshots
-
-Here's WhatChord in action:
-
-<p>
   <img
     src="docs/site/public/images/theme_modes.webp"
     alt="WhatChord identifying a Bm7(b5) chord from the notes B, D, F, and A, shown in light and dark themes."
-    style="width: 800px"
+    width="640"
   >
 </p>
 
-## Installation
-
-WhatChord is available to install in several ways. Choose the option that best
-fits your platform and update preferences.
-
-### iOS (App Store)
-
-WhatChord is available on the App Store for iPhone and iPad.
-
-<p>
-  <a href="https://apps.apple.com/us/app/whatchord-midi/id6758409779">
-    <img
-      src="docs/site/public/images/Download_on_the_App_Store_Badge_US-UK_RGB_blk_092917.svg"
-      alt="Download on the App Store"
-      style="height:60px; width:auto; margin:15px; vertical-align:middle;"
-    >
-  </a>
+<p align="center">
+  <a href="https://apps.apple.com/us/app/whatchord-midi/id6758409779"><img
+    src="docs/site/public/images/Download_on_the_App_Store_Badge_US-UK_RGB_blk_092917.svg"
+    alt="Download on the App Store"
+    height="50"
+  ></a>
+  &nbsp;
+  <a href="https://play.google.com/store/apps/details?id=com.earthmanmuons.whatchord"><img
+    src="docs/site/public/images/GetItOnGooglePlay_Badge_Web_color_English.svg"
+    alt="Get it on Google Play"
+    height="50"
+  ></a>
 </p>
 
-### Android (Google Play)
+## Why I made it
 
-WhatChord is available on the Google Play Store for supported Android devices.
+I started learning piano as an adult a few years ago. I'm analytical, and I
+wanted to understand how music is put together while I was playing it. Most of
+the software I found was for desktop computers, and some of it was no longer
+maintained. I couldn't find anything open source that could sit on my music
+stand. So I wrote my own.
 
-<p>
-  <a href="https://play.google.com/store/apps/details?id=com.earthmanmuons.whatchord">
-    <img
-      src="docs/site/public/images/GetItOnGooglePlay_Badge_Web_color_English.svg"
-      alt="Get it on Google Play"
-      style="height:60px; width:auto; margin:15px; vertical-align:middle;"
-    >
-  </a>
-</p>
+## What it does
 
-### Android (GitHub APK)
+Play F A C D, with F in the bass. In F major, WhatChord calls it
+[F6](https://whatchord.earthmanmuons.com/try?notes=F-A-C-D&key=F:maj). In C
+major, it prefers
+[Dm7/F](https://whatchord.earthmanmuons.com/try?notes=F-A-C-D&key=C:maj). Both
+names describe the same notes, and neither is wrong. The goal is to match what a
+musician would expect to see. In the app, tap **Why** to see what tipped the
+balance.
 
-For advanced users who prefer direct distribution or third-party updater
-workflows, WhatChord also publishes **signed Android APKs** with every GitHub
-Release.
+WhatChord follows the key as you play and spells the notes to match. If you're
+playing with a bassist, Ensemble mode can recognize chords whose roots you've
+left out.
 
-#### Recommended: Obtanium
+You can also build chords and hear them, or explore scales and the chords in
+them.
 
-[Obtanium](https://obtainium.imranr.dev/) allows you to securely track and
-install APK releases directly from GitHub while verifying developer signatures.
+## How it works
 
-**Workflow:**
+The app is built with Flutter. The analysis runs in two pure Dart packages:
 
-1. Install Obtanium on your Android device.
-2. Add the WhatChord [GitHub repository][REPO] as an _App source URL_.
-3. Obtanium will automatically detect new releases and prompt you to update.
-4. Verify the APK signature against the published developer key (see below).
+- [`whatchord`](packages/whatchord) uses scoring rules to rank the possible
+  chord names, based on the notes, bass, voicing, and key. It can explain why
+  one name beat another.
+- [`whatkey`](packages/whatkey) uses a hidden Markov model to track all 24 major
+  and minor keys as you play. When the evidence is ambiguous, it doesn't name a
+  key.
 
-[REPO]: https://github.com/EarthmanMuons/whatchord
+I check the results against published chord annotations, recordings of real
+performances, and the names other music theory tools give.
+[`research`](research) has those experiments, including the ideas that didn't
+work. For more background, read
+[Why Chord Naming Is Harder Than It Looks](https://whatchord.earthmanmuons.com/articles/why-chord-naming-is-hard.html)
+or
+[We Can Measure Exactly How Wrong We Are](https://whatchord.earthmanmuons.com/articles/measuring-how-wrong-we-are.html).
 
-### Developer Signing Key (Android)
+## Building
 
-All official Android builds distributed via Google Play and GitHub are signed
-with the same developer key. You are encouraged to verify the signing
-certificate fingerprint for this key using [AppVerifier] or Android's native
-package verification tooling.
+Use the Flutter version listed in [`pubspec.yaml`](pubspec.yaml).
 
-**Signing Certificate Fingerprint (SHA-256)**
+```console
+flutter pub get
+flutter run
+flutter test
+```
+
+Run `dart test` inside each package to test the analysis.
+
+You can also name chords from the command line:
+
+```console
+$ bin/chord-name F A C D --key=F:maj --textual
+F6
+$ bin/chord-name F A C D --key=C:maj --textual
+Dm7/F
+```
+
+## Android APKs
+
+Every [GitHub release](https://github.com/EarthmanMuons/whatchord/releases) has
+a signed APK. To get updates without Google Play, add this repository to
+[Obtainium](https://obtainium.imranr.dev/) as an app source.
+
+<details>
+<summary>Verify the signing certificate</summary>
+
+Builds from Google Play and GitHub are signed with the same key. Check it with
+[AppVerifier](https://github.com/soupslurpr/AppVerifier) or Android's own tools,
+and don't install a build that doesn't match this SHA-256 fingerprint:
 
 ```
 com.earthmanmuons.whatchord
 E8:21:56:94:BA:A2:E0:A3:48:E6:97:49:3E:8B:A9:92:94:93:5E:46:DD:17:03:2C:3C:67:F3:63:9F:A1:3E:F8
 ```
 
-> ⚠️ Do not install builds whose signing key does not match the fingerprint
-> published here.
+</details>
 
-[AppVerifier]: https://github.com/soupslurpr/AppVerifier
+## Wrong chord?
 
-## Who Is This For?
+Tap **Why**, then **Analysis details**, then **Copy**.
+[Open an issue](https://github.com/EarthmanMuons/whatchord/issues/new?template=incorrect-chord-identification.yml),
+paste what you copied, and add the name you expected. You can also
+[send an email](SUPPORT.md).
 
-WhatChord is particularly useful for:
+## AI tools
 
-- Pianists and keyboardists seeking immediate feedback while they play
-- Students learning scales, scale degrees, chord construction, extensions,
-  inversions, and voicings
-- Educators demonstrating harmonic concepts, scale harmony, and chord function
-  in real time
-- Composers and improvisers checking or exploring complex harmony
-
-It provides immediate, intelligent feedback whether you play through MIDI, enter
-notes manually, or explore harmony in the app. It is **not** intended to replace
-formal analysis tools or notation software, but to complement your practice and
-exploration.
-
-## Status
-
-WhatChord is under active development. The app is free to use, contains no
-advertisements, and does not collect or transmit any personal data. Scoring
-heuristics and user interface details may evolve as edge cases and real-world
-usage inform improvements.
-
-This is a human-led project built with assistance from AI coding tools. AI tools
-may be used as part of the development workflow for exploration, implementation
-support, refactoring, testing ideas, and review, while real people remain
-responsible for design decisions, validation, maintenance, and project
-direction. The project is developed with deliberate attention to musical
-correctness, accessibility, cross-platform behavior, and long-term
-maintainability.
-
-If you believe a chord has been identified incorrectly, please [open an
-issue][ISSUE] on the GitHub repository. When possible, include the notes you
-played, the key signature, and the chord WhatChord reported versus the expected
-result. Sharing this data helps debug edge cases and improve the engine.
-
-In the app, tap **Why** and then **Analysis details** to collect diagnostic
-information for a report.
-
-[ISSUE]: https://github.com/EarthmanMuons/whatchord/issues/new/choose
-
----
-
-Apple, the Apple logo, and App Store are trademarks of Apple Inc., registered in
-the U.S. and other countries and regions.
-
-Google Play and the Google Play logo are trademarks of Google LLC.
+I use Claude Code and OpenAI Codex to write code, tests, and documentation. I
+make the design decisions, review the changes, and test the app at my MIDI
+keyboard.
 
 ## License
 
@@ -235,3 +139,8 @@ WhatChord is released under the [Zero Clause BSD License](LICENSE) (SPDX: 0BSD).
 Copyright &copy; 2025&ndash;2026 [Aaron Bull Schaefer][EMAIL] and contributors
 
 [EMAIL]: mailto:aaron@elasticdog.com
+
+Apple, the Apple logo, and App Store are trademarks of Apple Inc., registered in
+the U.S. and other countries and regions.
+
+Google Play and the Google Play logo are trademarks of Google LLC.
