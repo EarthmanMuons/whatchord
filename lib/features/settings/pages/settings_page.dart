@@ -48,7 +48,8 @@ class _SettingsPageState extends State<SettingsPage> {
       if (sectionContext != null && sectionContext.mounted) {
         await Scrollable.ensureVisible(
           sectionContext,
-          duration: const Duration(milliseconds: 250),
+          duration: Motion.of(context)
+              .travel(const Duration(milliseconds: 250)),
           curve: Curves.easeInOut,
           alignment: 0,
         );

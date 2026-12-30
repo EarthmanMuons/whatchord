@@ -244,7 +244,7 @@ class _RecentChordsStripState extends ConsumerState<RecentChordsStrip> {
     });
     _listKey.currentState?.insertItem(
       0,
-      duration: const Duration(milliseconds: 350),
+      duration: Motion.of(context).travel(const Duration(milliseconds: 350)),
     );
     if (_events.length > widget.maxChords) {
       final removeIndex = _events.length - 1;

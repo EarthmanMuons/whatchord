@@ -4,6 +4,7 @@ import '../models/app_look.dart';
 import '../models/app_palette.dart';
 import '../models/chord_colors.dart';
 import '../models/look_colors.dart';
+import '../widgets/motion_page_transitions.dart';
 
 ColorScheme colorSchemeFor(AppPalette palette, Brightness brightness) {
   return switch (palette) {
@@ -106,6 +107,7 @@ ThemeData buildAppTheme({required AppPalette palette, required AppLook look}) {
     fontFamilyFallback: const ['Inter'],
     colorScheme: cs,
     extensions: [chordColors, colors],
+    pageTransitionsTheme: motionPageTransitions,
     appBarTheme: const AppBarTheme(centerTitle: false),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
