@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/core/core.dart';
@@ -70,9 +71,37 @@ class _FullScreenSwitcherState extends ConsumerState<FullScreenSwitcher>
     fade: _fullFade,
   );
 
+  /// Escape leaves full screen, and Tab brings up the bar to move through.
+  bool _onKeyEvent(KeyEvent event) {
+    if (event is KeyUpEvent ||
+        !ref.read(fullScreenActiveProvider) ||
+        !(ModalRoute.of(context)?.isCurrent ?? true)) {
+      return false;
+    }
+
+    final notifier = ref.read(fullScreenProvider.notifier);
+    if (event.logicalKey == LogicalKeyboardKey.escape) {
+      notifier.exit();
+      return true;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.tab) {
+      final wasVisible = _barVisible(context, ref.read);
+      notifier.showBar();
+      // Starts at the way out, which only now exists to be moved to.
+      if (!wasVisible) {
+        final exit = ref.read(_exitFocusProvider);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) exit.requestFocus();
+        });
+      }
+    }
+    return false;
+  }
+
   @override
   void initState() {
     super.initState();
+    HardwareKeyboard.instance.addHandler(_onKeyEvent);
     ref.listenManual(fullScreenActiveProvider, (_, active) {
       unawaited(active ? _controller.forward() : _controller.reverse());
     });
@@ -80,6 +109,7 @@ class _FullScreenSwitcherState extends ConsumerState<FullScreenSwitcher>
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKeyEvent);
     _controller.dispose();
     super.dispose();
   }
@@ -227,6 +257,19 @@ class FullScreenButton extends ConsumerWidget {
 bool _barStays(BuildContext context) =>
     MediaQuery.accessibleNavigationOf(context);
 
+bool _barVisible(
+  BuildContext context,
+  T Function<T>(ProviderListenable<T>) read,
+) =>
+    read(fullScreenBarVisibleProvider) ||
+    (read(fullScreenActiveProvider) && _barStays(context));
+
+final _exitFocusProvider = Provider<FocusNode>((ref) {
+  final node = FocusNode(debugLabel: 'Exit full screen');
+  ref.onDispose(node.dispose);
+  return node;
+});
+
 /// The connection and the way out, over the top of full screen.
 class FullScreenBar extends ConsumerWidget {
   const FullScreenBar({
@@ -242,9 +285,7 @@ class FullScreenBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final visible =
-        ref.watch(fullScreenBarVisibleProvider) ||
-        (ref.watch(fullScreenActiveProvider) && _barStays(context));
+    final visible = _barVisible(context, ref.watch);
 
     final hidden = ref.watch(fullScreenActiveProvider) && !visible;
 
@@ -284,7 +325,16 @@ class FullScreenBar extends ConsumerWidget {
               ).animate(animation),
               child: child,
             ),
-            child: visible ? _bar(context, ref) : const SizedBox.shrink(),
+            child: visible
+                ? Focus(
+                    canRequestFocus: false,
+                    skipTraversal: true,
+                    onFocusChange: ref
+                        .read(fullScreenProvider.notifier)
+                        .holdBar,
+                    child: _bar(context, ref),
+                  )
+                : const SizedBox.shrink(),
           ),
         ),
       ],
@@ -313,6 +363,7 @@ class FullScreenBar extends ConsumerWidget {
               ),
               const SizedBox(width: 12),
               TextButton.icon(
+                focusNode: ref.watch(_exitFocusProvider),
                 onPressed: ref.read(fullScreenProvider.notifier).exit,
                 style: TextButton.styleFrom(minimumSize: const Size.square(48)),
                 icon: const Icon(Icons.close_fullscreen, size: 20),

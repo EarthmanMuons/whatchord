@@ -57,6 +57,9 @@ class FullScreenNotifier extends Notifier<FullScreenState> {
 
   Timer? _timer;
 
+  /// Whether keyboard focus is in the bar.
+  bool _barHeld = false;
+
   @override
   FullScreenState build() {
     ref.onDispose(() => _timer?.cancel());
@@ -78,6 +81,7 @@ class FullScreenNotifier extends Notifier<FullScreenState> {
 
   void exit() {
     _timer?.cancel();
+    _barHeld = false;
     state = _off;
   }
 
@@ -86,12 +90,26 @@ class FullScreenNotifier extends Notifier<FullScreenState> {
     if (!state.barCalled) return _callBar();
 
     _timer?.cancel();
+    _barHeld = false;
     state = (active: true, barCalled: false);
+  }
+
+  /// Brings the bar up, or keeps it up longer.
+  void showBar() {
+    if (state.active) _callBar();
+  }
+
+  /// Keeps the bar up while someone moves through it with a keyboard.
+  void holdBar(bool held) {
+    if (!state.active || held == _barHeld) return;
+    _barHeld = held;
+    if (held || state.barCalled) _callBar();
   }
 
   void _callBar() {
     _timer?.cancel();
     state = (active: true, barCalled: true);
+    if (_barHeld) return;
     _timer = Timer(
       fullScreenBarDuration,
       () => state = (active: true, barCalled: false),

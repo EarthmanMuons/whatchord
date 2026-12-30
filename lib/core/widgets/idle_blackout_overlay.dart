@@ -34,6 +34,16 @@ class _IdleBlackoutOverlayState extends ConsumerState<IdleBlackoutOverlay> {
 
   void _onSemanticsAction(SemanticsActionEvent _) => _onAssistiveActivity();
 
+  /// Only watches: the key still does whatever it would have done.
+  bool _onKeyEvent(KeyEvent event) {
+    if (event is! KeyUpEvent) {
+      ref
+          .read(appActivityProvider.notifier)
+          .markActivity(AppActivitySource.keyboard);
+    }
+    return false;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -42,6 +52,8 @@ class _IdleBlackoutOverlayState extends ConsumerState<IdleBlackoutOverlay> {
     ServicesBinding.instance.accessibilityFocus.addListener(
       _onAssistiveActivity,
     );
+
+    HardwareKeyboard.instance.addHandler(_onKeyEvent);
 
     _idleSubscription = ref.listenManual<bool>(
       appActivityProvider.select((s) => s.isIdle),
@@ -72,6 +84,7 @@ class _IdleBlackoutOverlayState extends ConsumerState<IdleBlackoutOverlay> {
     ServicesBinding.instance.accessibilityFocus.removeListener(
       _onAssistiveActivity,
     );
+    HardwareKeyboard.instance.removeHandler(_onKeyEvent);
     _systemUiResetTimer?.cancel();
     _idleSubscription?.close();
     super.dispose();

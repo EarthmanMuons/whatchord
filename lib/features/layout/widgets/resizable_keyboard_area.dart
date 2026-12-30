@@ -124,8 +124,9 @@ class ResizableKeyboardArea extends ConsumerWidget {
           child: ClipRect(
             child: Stack(
               children: [
-                keyboard(height),
-                if (overlay != null) Positioned.fill(child: overlay!),
+                _reachable(!overlayOpen, keyboard(height)),
+                if (overlay != null)
+                  Positioned.fill(child: _reachable(overlayOpen, overlay!)),
               ],
             ),
           ),
@@ -208,6 +209,13 @@ class ResizableKeyboardArea extends ConsumerWidget {
       },
     );
   }
+
+  /// Both layers stay mounted, but only the one on show takes keyboard focus or
+  /// is read aloud.
+  static Widget _reachable(bool reachable, Widget child) => ExcludeFocus(
+    excluding: !reachable,
+    child: ExcludeSemantics(excluding: !reachable, child: child),
+  );
 
   /// Lifted clear of the nav indicator, but only by a little: the indicator is
   /// hidden most of the time, so the label still sits low on the key.
