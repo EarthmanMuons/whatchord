@@ -51,15 +51,33 @@ class LookupPad extends ConsumerWidget {
   // bottom safe-area inset are the real limiters.
   static const double _maxCellHeight = 120;
 
-  static const double _topPadding = 6;
-
   /// Enough for two rows of [minTapTarget], counting the gaps, which also take
-  /// taps.
+  /// taps, with the padding at its tightest.
   static double minHeight(BuildContext context) =>
-      _topPadding + minTapTarget * 2 + _bottomPadding(context);
+      minTapTarget * 2 + _tightPadding(context).vertical;
 
-  static double _bottomPadding(BuildContext context) =>
-      math.max(8, MediaQuery.paddingOf(context).bottom);
+  static EdgeInsets _fullPadding(BuildContext context) => EdgeInsets.only(
+    top: 6,
+    bottom: math.max(8, MediaQuery.paddingOf(context).bottom),
+  );
+
+  static EdgeInsets _tightPadding(BuildContext context) {
+    final inset = MediaQuery.paddingOf(context).bottom;
+    // A swipe bar only needs the buttons clear of the bar itself. Taller insets
+    // hold Android's navigation buttons.
+    final bottom = inset < 40 ? inset.clamp(2.0, 15.0) : inset;
+    return EdgeInsets.only(top: 2, bottom: bottom);
+  }
+
+  /// Gives up padding before the rows drop below [minTapTarget], so the pad fits
+  /// the keyboard's height without moving the page.
+  static EdgeInsets _paddingFor(BuildContext context, double height) {
+    final full = _fullPadding(context);
+    final tight = _tightPadding(context);
+    final room = height - minTapTarget * 2 - tight.vertical;
+    final given = (room / (full.vertical - tight.vertical)).clamp(0.0, 1.0);
+    return EdgeInsets.lerp(tight, full, given)!;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -93,68 +111,69 @@ class LookupPad extends ConsumerWidget {
 
     return ColoredBox(
       color: cs.surfaceContainerLow,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          sideInset,
-          _topPadding,
-          sideInset,
-          _bottomPadding(context),
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            // Rows grow with available height (capped), vertically
-            // centered; shrink below the floor only if the slot is too
-            // short to fit them.
-            final cellHeight = (constraints.maxHeight / 2).clamp(
-              _minCellHeight,
-              _maxCellHeight,
-            );
-            final blockHeight = (cellHeight * 2).clamp(
-              0.0,
-              constraints.maxHeight,
-            );
-            final rowHeight = blockHeight / 2;
-            final buttonWidth = constraints.maxWidth / _naturals.length;
-            // Large text stops growing where short rows would crop it.
-            final maxTextScale = math.max(
-              1.0,
-              (rowHeight - 4) / (_NoteButton.fontSize * 1.35),
-            );
+      child: LayoutBuilder(
+        builder: (context, slot) {
+          final padding = _paddingFor(
+            context,
+            slot.maxHeight,
+          ).copyWith(left: sideInset, right: sideInset);
+          final constraints = slot.deflate(padding);
 
-            Widget rowOf(List<(double, int)> keys) => SizedBox(
-              height: rowHeight,
-              child: Stack(
-                children: [
-                  for (final (x, pc) in keys)
-                    Positioned(
-                      left: x * buttonWidth,
-                      top: 0,
-                      bottom: 0,
-                      width: buttonWidth,
-                      child: _NoteButton(
-                        label: labelFor(pc),
-                        count: counts[pc] ?? 0,
-                        isBass: pc == bassPc,
-                        isNext: pc == nextPitchClass,
-                        maxTextScale: maxTextScale,
-                        onTap: () => notifier.addNote(pc),
-                      ),
+          // Rows grow with available height (capped), vertically
+          // centered; shrink below the floor only if the slot is too
+          // short to fit them.
+          final cellHeight = (constraints.maxHeight / 2).clamp(
+            _minCellHeight,
+            _maxCellHeight,
+          );
+          final blockHeight = (cellHeight * 2).clamp(
+            0.0,
+            constraints.maxHeight,
+          );
+          final rowHeight = blockHeight / 2;
+          final buttonWidth = constraints.maxWidth / _naturals.length;
+          // Large text stops growing where short rows would crop it.
+          final maxTextScale = math.max(
+            1.0,
+            (rowHeight - 4) / (_NoteButton.fontSize * 1.35),
+          );
+
+          Widget rowOf(List<(double, int)> keys) => SizedBox(
+            height: rowHeight,
+            child: Stack(
+              children: [
+                for (final (x, pc) in keys)
+                  Positioned(
+                    left: x * buttonWidth,
+                    top: 0,
+                    bottom: 0,
+                    width: buttonWidth,
+                    child: _NoteButton(
+                      label: labelFor(pc),
+                      count: counts[pc] ?? 0,
+                      isBass: pc == bassPc,
+                      isNext: pc == nextPitchClass,
+                      maxTextScale: maxTextScale,
+                      onTap: () => notifier.addNote(pc),
                     ),
-                ],
-              ),
-            );
+                  ),
+              ],
+            ),
+          );
 
-            final naturals = rowOf(_naturals);
-            final accidentals = rowOf(_accidentals);
+          final naturals = rowOf(_naturals);
+          final accidentals = rowOf(_accidentals);
 
-            return Center(
+          return Padding(
+            padding: padding,
+            child: Center(
               child: SizedBox(
                 height: blockHeight,
                 child: Column(children: [accidentals, naturals]),
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
