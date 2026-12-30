@@ -90,6 +90,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - With Reduce Motion on, pages fade in instead of sliding, and the last few
   small movements are gone.
 - The piano's resize handle and the "Ped." and "Sost." marks are easier to see.
+- WhatChord no longer scans for Bluetooth devices every minute while a keyboard
+  is connected.
 
 ### Fixed
 
@@ -111,6 +113,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - Color palettes can be chosen with assistive technology.
 - Explore follows your text size up to twice the usual size instead of stopping
   partway. Its rows and options rearrange to make room.
+- Connecting to a new Bluetooth keyboard allows 30 seconds instead of 6, leaving
+  time to accept the pairing request.
 - Large text no longer gets cut off on the Key Signature page, in Settings, or
   on the MIDI connection buttons.
 - The Scale tab in Explore no longer hides its list of scales in short windows

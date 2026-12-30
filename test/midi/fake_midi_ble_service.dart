@@ -48,6 +48,9 @@ class FakeMidiBleService implements MidiBleService {
   final List<String> releasedLinks = [];
 
   int connectCalls = 0;
+
+  /// Timeout passed to the latest [connect].
+  Duration? connectTimeout;
   int disconnectCalls = 0;
   int startScanningCalls = 0;
   int stopScanningCalls = 0;
@@ -150,6 +153,7 @@ class FakeMidiBleService implements MidiBleService {
     Duration timeout = const Duration(seconds: 6),
   }) async {
     connectCalls += 1;
+    connectTimeout = timeout;
     final gate = connectGate;
     if (gate != null) await gate.future;
     final error = connectError;
