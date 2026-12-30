@@ -134,7 +134,8 @@ keeps a late result from replacing a newer selection.
 
 Plugin and BLE operations can hang or stall on some devices/platform states.
 Hard timeouts keep state transitions bounded and prevent indefinite
-"Connecting...".
+"Connecting...". A device the user picks gets 30 seconds, since the system may
+be waiting for an answer to its pairing prompt. Reconnects get 6 per attempt.
 
 ### Reconcile-on-resume
 
@@ -144,8 +145,9 @@ reconnect decisions.
 
 ### Watchdog
 
-Foreground periodic reconciliation catches silent disconnect drift while the app
-remains open and not scanning.
+Every 60 seconds in the foreground, the manager asks the plugin whether the link
+is still up, in case a disconnect event was missed. It does not scan: scan
+results never change what the plugin reports about a connection.
 
 ### Reconnect target remap
 

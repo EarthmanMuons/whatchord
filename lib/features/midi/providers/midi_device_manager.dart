@@ -80,16 +80,18 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
 
   static const Duration _minRefreshInterval = Duration(milliseconds: 700);
 
-  /// Cadence of the connected-link watchdog (a pulse scan plus an
-  /// isConnected check). Since flutter_midi_command 1.0.6, drops are
-  /// normally detected in about a second by disconnect events, so this only
-  /// bounds detection of silent drops the event path misses; 60s keeps that
-  /// safety net at a quarter of the old 16s radio cost. Candidate for
-  /// further relaxation once 1.x has more real-world time.
+  /// Cadence of the connected-link watchdog. Disconnect events normally report
+  /// a drop within about a second, so this only catches one the events missed.
   static const Duration _watchdogInterval = Duration(seconds: 60);
   static const Duration _setupDebounceDelay = Duration(milliseconds: 250);
 
-  static const Duration _connectTimeout = Duration(seconds: 6);
+  /// Budget for a device the user picked, which may put up the system's pairing
+  /// prompt and wait for an answer.
+  static const Duration _connectTimeout = Duration(seconds: 30);
+
+  /// Budget for returning to a known device. Sits inside the connection
+  /// notifier's 12s reconnect budget.
+  static const Duration _reconnectTimeout = Duration(seconds: 6);
 
   static const Duration _waitForDeviceTimeout = Duration(seconds: 6);
 
@@ -279,7 +281,10 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
     }
   }
 
-  Future<void> connect(MidiDevice device) async {
+  Future<void> connect(
+    MidiDevice device, {
+    Duration timeout = _connectTimeout,
+  }) async {
     // Capture the generation for this attempt. A newer connect supersedes older
     // in-flight ones, and any disconnect invalidates them.
     final generation = ++_connectGeneration;
@@ -322,7 +327,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
       // connected (or throws a typed failure), so no post-connect verify,
       // settle delay, or stale-link cleanup is needed: connecting an
       // already-live link is an idempotent no-op at the transport level.
-      await _performConnection(device.id);
+      await _performConnection(device.id, timeout: timeout);
 
       // A disconnect (or newer connect) landed mid-connect: tear down the
       // link this attempt made and do not publish it.
@@ -412,7 +417,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
       if (generation != _connectGeneration) return false;
       if (device == null) return false;
 
-      await connect(device);
+      await connect(device, timeout: _reconnectTimeout);
       return true;
     } catch (e) {
       if (!kReleaseMode) debugPrint('Auto-reconnect failed: $e');
@@ -849,16 +854,19 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
 
   // ---- Connection helpers ------------------------------------------------
 
-  Future<void> _performConnection(String deviceId) async {
+  Future<void> _performConnection(
+    String deviceId, {
+    required Duration timeout,
+  }) async {
     if (_debugLog) debugPrint('[MGR] performConnection id=$deviceId');
-    // The plugin blocks until connected/failed within _connectTimeout and
+    // The plugin blocks until connected/failed within [timeout] and
     // throws on timeout (resetting device state), so let it own that budget.
     // The slightly longer outer guard only catches a wedged native call that
     // never returns.
     await _ble
-        .connect(deviceId, timeout: _connectTimeout)
+        .connect(deviceId, timeout: timeout)
         .timeout(
-          _connectTimeout + _connectHangGuardSlack,
+          timeout + _connectHangGuardSlack,
           onTimeout: () {
             throw const MidiException('Connection timed out');
           },
@@ -920,9 +928,7 @@ class MidiDeviceManager extends Notifier<MidiDeviceManagerState> {
       if (state.connectedDevice == null) return;
       if (state.isScanning) return;
 
-      unawaited(
-        reconcileConnectedDevice(reason: 'watchdog', scanIfNeeded: true),
-      );
+      unawaited(reconcileConnectedDevice(reason: 'watchdog'));
     });
   }
 

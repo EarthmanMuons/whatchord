@@ -199,6 +199,22 @@ void main() {
     expect(ble.releasedLinks, ['aaa']);
   });
 
+  test('the watchdog clears a dead link without scanning', () {
+    fakeAsync((async) {
+      unawaited(setUpContainer());
+      async.flushMicrotasks();
+      ble.discoverable = const [deviceA];
+      unawaited(manager().connect(deviceA));
+      async.flushMicrotasks();
+      expect(managerState().connectedDevice?.id, deviceA.id);
+
+      ble.connectedIds.clear();
+      async.elapse(const Duration(seconds: 61));
+      expect(managerState().connectedDevice, isNull);
+      expect(ble.startScanningCalls, 0);
+    });
+  });
+
   group('findReconnectTarget', () {
     test('finds the device by id when rediscovered', () async {
       ble.discoverable = const [deviceA];
