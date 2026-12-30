@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:whatchord_app/core/core.dart';
+
 import '../../models/input_pedal_state.dart';
 import '../../providers/pedal_state_provider.dart';
 import 'input_display_sizing.dart';
@@ -121,7 +123,8 @@ class _PedalIndicatorState extends ConsumerState<PedalIndicator> {
                       : null,
                 ),
                 child: AnimatedPadding(
-                  duration: const Duration(milliseconds: 90),
+                  duration: Motion.of(context)
+                      .travel(const Duration(milliseconds: 90)),
                   curve: Curves.easeOutCubic,
                   padding: pressPad,
                   child: Align(

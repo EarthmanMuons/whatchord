@@ -212,6 +212,7 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
   }
 
   void _applyNotesDiff(Iterable<SoundingNote> next) {
+    final motion = Motion.of(context);
     final nextList = next is List<SoundingNote>
         ? next
         : next.toList(growable: false);
@@ -230,7 +231,7 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
         _notesKey.currentState?.removeItem(
           i,
           (context, animation) => _buildPaddedNoteChip(removed, animation),
-          duration: const Duration(milliseconds: 120),
+          duration: motion.travel(const Duration(milliseconds: 120)),
         );
       }
     }
@@ -245,7 +246,7 @@ class _InputDisplayState extends ConsumerState<InputDisplay>
 
         _notesKey.currentState?.insertItem(
           i,
-          duration: const Duration(milliseconds: 140),
+          duration: motion.travel(const Duration(milliseconds: 140)),
         );
       }
     }
