@@ -161,7 +161,7 @@ class _Tab extends StatelessWidget {
                     label,
                     maxLines: 1,
                     textScaler: MediaQuery.textScalerOf(context)
-                        .clamp(maxScaleFactor: 1.3),
+                        .clamp(maxScaleFactor: 1.6),
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,

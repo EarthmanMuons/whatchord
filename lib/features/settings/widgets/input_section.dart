@@ -111,26 +111,30 @@ class _AudioMonitorModeControl extends StatelessWidget {
             hint: midiAvailable
                 ? 'Choose internal or MIDI out'
                 : 'MIDI out disabled. $_midiUnavailableMessage',
-            child: SegmentedButton<AudioMonitorMode>(
-              // Styling comes from the app's segmentedButtonTheme so this toggle
-              // shares the selection accent used across the app.
-              showSelectedIcon: false,
-              segments: [
-                const ButtonSegment(
-                  value: AudioMonitorMode.internal,
-                  icon: Icon(Icons.volume_up_outlined),
-                  label: Text('Internal'),
-                ),
-                ButtonSegment(
-                  value: AudioMonitorMode.midiOut,
-                  icon: const Icon(Icons.piano_outlined),
-                  label: const Text('MIDI Out'),
-                  enabled: midiAvailable,
-                  tooltip: midiAvailable ? null : _midiUnavailableMessage,
-                ),
-              ],
-              selected: {mode},
-              onSelectionChanged: (selection) => onModeChanged(selection.first),
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: LargeText.maxScale,
+              child: SegmentedButton<AudioMonitorMode>(
+                // Styling comes from the app's segmentedButtonTheme so this toggle
+                // shares the selection accent used across the app.
+                showSelectedIcon: false,
+                segments: [
+                  const ButtonSegment(
+                    value: AudioMonitorMode.internal,
+                    icon: Icon(Icons.volume_up_outlined),
+                    label: Text('Internal'),
+                  ),
+                  ButtonSegment(
+                    value: AudioMonitorMode.midiOut,
+                    icon: const Icon(Icons.piano_outlined),
+                    label: const Text('MIDI Out'),
+                    enabled: midiAvailable,
+                    tooltip: midiAvailable ? null : _midiUnavailableMessage,
+                  ),
+                ],
+                selected: {mode},
+                onSelectionChanged: (selection) =>
+                    onModeChanged(selection.first),
+              ),
             ),
           ),
         ],
@@ -216,7 +220,7 @@ class _PlaybackVolumeTileState extends ConsumerState<_PlaybackVolumeTile> {
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      title: Row(
+      title: Wrap(
         children: [
           Semantics(
             container: true,

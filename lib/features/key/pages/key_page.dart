@@ -138,22 +138,25 @@ class _ModeSegments extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return SegmentedButton<KeyMode>(
-      segments: const [
-        ButtonSegment(
-          value: KeyMode.auto,
-          label: Text('Auto'),
-          icon: Icon(Icons.hdr_auto),
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: LargeText.maxScale,
+      child: SegmentedButton<KeyMode>(
+        segments: const [
+          ButtonSegment(
+            value: KeyMode.auto,
+            label: Text('Auto'),
+            icon: Icon(Icons.hdr_auto),
+          ),
+          ButtonSegment(
+            value: KeyMode.manual,
+            label: Text('Manual'),
+            icon: Icon(Icons.music_note),
+          ),
+        ],
+        selected: {mode},
+        onSelectionChanged: (selection) => unawaited(
+          ref.read(keyModeProvider.notifier).setMode(selection.first),
         ),
-        ButtonSegment(
-          value: KeyMode.manual,
-          label: Text('Manual'),
-          icon: Icon(Icons.music_note),
-        ),
-      ],
-      selected: {mode},
-      onSelectionChanged: (selection) => unawaited(
-        ref.read(keyModeProvider.notifier).setMode(selection.first),
       ),
     );
   }
@@ -369,6 +372,8 @@ class _KeyTopBar extends ConsumerWidget {
 
     Widget title = Text(
       'Key Signature',
+      // As large as the titles of the other pages get.
+      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.34),
       style: titleStyle,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,

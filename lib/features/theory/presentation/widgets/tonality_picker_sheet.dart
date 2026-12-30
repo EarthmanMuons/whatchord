@@ -147,14 +147,19 @@ class TonalityPickerBody extends ConsumerStatefulWidget {
 }
 
 class _TonalityPickerBodyState extends ConsumerState<TonalityPickerBody> {
-  static const double _chipWidth = 64.0;
-
   late final ScrollController _controller;
   late final List<KeySignature> _rows;
 
-  double get _rowHeight => widget.compact
-      ? TonalityPickerBody.compactRowHeight
-      : TonalityPickerBody.rowHeight;
+  double get _rowHeight => LargeText.heightOf(
+    context,
+    text: 42,
+    padding: 4,
+    min: widget.compact
+        ? TonalityPickerBody.compactRowHeight
+        : TonalityPickerBody.rowHeight,
+  );
+
+  double get _chipWidth => LargeText.of(context) ? 80 : 64;
 
   @override
   void initState() {
@@ -208,7 +213,16 @@ class _TonalityPickerBodyState extends ConsumerState<TonalityPickerBody> {
     return Column(
       children: [
         _TonalityPickerHeader(
-          height: widget.headerHeight,
+          // Its labels fit until the text outgrows their line.
+          height:
+              widget.headerHeight +
+              LargeText.heightOf(
+                context,
+                text: 24,
+                padding: 0,
+                min: TonalityPickerBody.slimHeaderHeight - 2,
+              ) -
+              (TonalityPickerBody.slimHeaderHeight - 2),
           chipWidth: _chipWidth,
           keySignature: selectedKeySignature,
           showPanelTitle: widget.showPanelTitle,
@@ -247,6 +261,8 @@ class _TonalityPickerBodyState extends ConsumerState<TonalityPickerBody> {
                             Expanded(
                               child: Text(
                                 row.label,
+                                maxLines: 2,
+                                textScaler: LargeText.scalerOf(context),
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: rowSelected
                                       ? SelectionColors.selectedRowText(cs)
@@ -445,17 +461,31 @@ class _TonalityPickerHeader extends StatelessWidget {
                       Expanded(
                         child: Semantics(
                           header: true,
-                          child: Text('Accidentals', style: headerStyle),
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'Accidentals',
+                                textScaler: LargeText.scalerOf(context),
+                                style: headerStyle,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                       SizedBox(
                         width: chipWidth,
                         child: Semantics(
                           header: true,
-                          child: Text(
-                            'Major',
-                            textAlign: TextAlign.center,
-                            style: headerStyle,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'Major',
+                              textScaler: LargeText.scalerOf(context),
+                              style: headerStyle,
+                            ),
                           ),
                         ),
                       ),
@@ -464,10 +494,13 @@ class _TonalityPickerHeader extends StatelessWidget {
                         width: chipWidth,
                         child: Semantics(
                           header: true,
-                          child: Text(
-                            'Minor',
-                            textAlign: TextAlign.center,
-                            style: headerStyle,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'Minor',
+                              textScaler: LargeText.scalerOf(context),
+                              style: headerStyle,
+                            ),
                           ),
                         ),
                       ),
@@ -519,16 +552,18 @@ class _TonalityChoiceChip extends StatelessWidget {
 
     return ChoiceChip(
       label: SizedBox(
-        width: 44,
-        child: Text(
-          label,
-          semanticsLabel: semanticsLabel,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.clip,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: selected ? cs.onPrimaryContainer : cs.onSurface,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        width: LargeText.of(context) ? 60 : 44,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            semanticsLabel: semanticsLabel,
+            maxLines: 1,
+            textScaler: LargeText.scalerOf(context),
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: selected ? cs.onPrimaryContainer : cs.onSurface,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            ),
           ),
         ),
       ),

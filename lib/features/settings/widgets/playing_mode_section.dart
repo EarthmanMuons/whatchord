@@ -58,27 +58,30 @@ class _PlayingContextControl extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SegmentedButton<PlayingContext>(
-            segments: const <ButtonSegment<PlayingContext>>[
-              ButtonSegment(
-                value: PlayingContext.solo,
-                label: Text('Solo'),
-                icon: Icon(Icons.person_outline),
-              ),
-              ButtonSegment(
-                value: PlayingContext.ensemble,
-                label: Text('Ensemble'),
-                icon: Icon(Icons.groups_outlined),
-              ),
-            ],
-            selected: <PlayingContext>{playingContext},
-            onSelectionChanged: (selection) {
-              final next = selection.first;
-              if (next != playingContext) {
-                onChanged(next);
-                unawaited(HapticFeedback.selectionClick());
-              }
-            },
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: LargeText.maxScale,
+            child: SegmentedButton<PlayingContext>(
+              segments: const <ButtonSegment<PlayingContext>>[
+                ButtonSegment(
+                  value: PlayingContext.solo,
+                  label: Text('Solo'),
+                  icon: Icon(Icons.person_outline),
+                ),
+                ButtonSegment(
+                  value: PlayingContext.ensemble,
+                  label: Text('Ensemble'),
+                  icon: Icon(Icons.groups_outlined),
+                ),
+              ],
+              selected: <PlayingContext>{playingContext},
+              onSelectionChanged: (selection) {
+                final next = selection.first;
+                if (next != playingContext) {
+                  onChanged(next);
+                  unawaited(HapticFeedback.selectionClick());
+                }
+              },
+            ),
           ),
           const SizedBox(height: 8),
           Text(

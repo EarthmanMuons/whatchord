@@ -43,7 +43,13 @@ class ToneChips extends StatefulWidget {
   final List<ToneChip> chips;
   final double scale;
 
-  static double height(double scale) => 48 * scale;
+  static double height(BuildContext context, double scale) =>
+      LargeText.heightOf(
+        context,
+        text: 29 * 1.2 * scale,
+        padding: 13 * scale,
+        min: 48 * scale,
+      );
 
   @override
   State<ToneChips> createState() => _ToneChipsState();
@@ -141,7 +147,7 @@ class _ToneChipsState extends State<ToneChips> with TickerProviderStateMixin {
       explicitChildNodes: true,
       label: widget.semanticLabel,
       child: SizedBox(
-        height: ToneChips.height(scale),
+        height: ToneChips.height(context, scale),
         child: LayoutBuilder(
           builder: (context, constraints) => AnimatedBuilder(
             animation: Listenable.merge([
@@ -297,6 +303,7 @@ class _Chip extends StatelessWidget {
               children: [
                 Text(
                   chip.note,
+                  textScaler: LargeText.scalerOf(context),
                   style: base.copyWith(
                     fontSize: 16 * scale,
                     fontWeight: FontWeight.w600,
@@ -306,6 +313,7 @@ class _Chip extends StatelessWidget {
                 ),
                 Text(
                   chip.degree,
+                  textScaler: LargeText.scalerOf(context),
                   style: base.copyWith(
                     fontSize: 13 * scale,
                     fontWeight: FontWeight.w400,

@@ -453,11 +453,15 @@ class _HomeLandscapePhone extends ConsumerWidget {
                               ),
                             ),
                             HomeActions(config: config),
-                            InputDisplay(
-                              padding: EdgeInsets.zero,
-                              visualScaleMultiplier:
-                                  config.inputDisplayVisualScale,
-                              showModeToggle: !guiding,
+                            // Leaves the names above it room to grow.
+                            MediaQuery.withClampedTextScaling(
+                              maxScaleFactor: 1.4,
+                              child: InputDisplay(
+                                padding: EdgeInsets.zero,
+                                visualScaleMultiplier:
+                                    config.inputDisplayVisualScale,
+                                showModeToggle: !guiding,
+                              ),
                             ),
                           ],
                         ),
