@@ -172,14 +172,14 @@ separately:
 
 The input sets deserve the same scrutiny, because "is it faster?" and "is it
 faster on the cases that matter?" are different questions. We replay two
-corpora: an **oracle corpus** of hand-reviewed, deliberately nasty voicings
-borrowed from our correctness test suite, and a **common voicing pool** of
-everyday chord types across their inversions, approximating real playing. The
-benchmark replays only the voicings; their known-correct answers stay with the
-tests, which own correctness. The standing rule is to never judge a change by
-the stress corpus alone. A slowdown that only shows up on 12-note chromatic
-clusters is worth knowing about, but it should not be confused with one that
-touches a <span class="chord">Cmaj7</span>.
+corpora: a **reviewed voicing corpus** of deliberately nasty voicings, each one
+studied by hand, and a **common voicing pool** of everyday chord types across
+their inversions, approximating real playing. The benchmark replays only the
+voicings and measures performance; whether the names are right is a question for
+the tests. The standing rule is to never judge a change by the stress corpus
+alone. A slowdown that only shows up on 12-note chromatic clusters is worth
+knowing about, but it should not be confused with one that touches a
+<span class="chord">Cmaj7</span>.
 
 ## Memory, in three numbers
 
