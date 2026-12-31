@@ -441,9 +441,9 @@ These formatting decisions draw on both historical and modern practice:
   qualities, extensions, alterations, and common voicing practice.
 
 Where references or house styles differ, WhatChord favors symbols that are
-concise, widely recognizable, and clear in a real-time app interface. The goal
-is not to reproduce any one book's house style exactly, but to apply the same
-clarity principles consistently across every displayed chord.
+concise, widely recognizable, and clear in a real-time app interface. It does
+not follow any one book exactly, but it applies the same principles to every
+chord it displays.
 
 ## Acknowledgements
 

@@ -1,7 +1,7 @@
 ---
 cardDescription:
-  "The 24-state hidden Markov model, fading musical evidence, and abstention
-  rule behind live key detection."
+  "How WhatChord follows the key as you play, using a hidden Markov model that
+  can also decline to answer."
 cta:
   description:
     "WhatChord names chords and tracks the key as you play, on-device. Free for
@@ -13,18 +13,16 @@ cta:
   storeBadges: true
   title: "Watch it follow along."
 decks:
-  - "Naming the chord you are playing is one problem. Working out what key you
-    are in, while you are still playing, is a different one. WhatChord’s key
+  - "WhatChord works out what key you are in while you are still playing. Its
     detector maintains 24 competing hypotheses, lets old evidence fade, and
     stays quiet when the answer is not clear yet."
 description:
-  "A technical deep-dive into the hidden Markov model, profile matching, fading
-  evidence, key-change predictions, and abstention rule behind WhatChord's live
-  key detection."
+  "How WhatChord follows the key as you play: a hidden Markov model that weighs
+  all 24 major and minor keys, lets old evidence fade, and can decline to
+  answer."
 featuredDescription:
-  "A detailed look at how a 24-state hidden Markov model turns the chord
-  recognizer’s output into live key estimates, while staying quiet when the
-  evidence is thin."
+  "How WhatChord follows the key as you play, by weighing all 24 major and minor
+  keys and staying quiet when the evidence is thin."
 featuredOrder: 2
 group: "technical"
 indexOrder: 6
@@ -40,7 +38,7 @@ tag: "Technical deep-dive"
 title: "Building a Streaming Key Detector"
 ---
 
-## The problem is not a histogram
+## What a histogram misses
 
 A _pitch class_ is a note's position within an octave, ignoring which octave it
 is in. Middle C, the C above it, and the C three octaves below therefore belong
@@ -56,10 +54,10 @@ standard implementations ship it.
 Three constraints make it insufficient on its own for our use case.
 
 **The answer has to arrive while the music is still happening.** Our detector
-sees the past and only the past. It cannot read ahead to the musical resolution
-that would have explained an ambiguous opening, and it cannot go back to revise
-a past answer after later chords arrive. That rules out the entire family of
-offline techniques that decode a best path over a complete sequence.
+sees only the past. It cannot read ahead to the musical resolution that would
+have explained an ambiguous opening, and it cannot go back to revise a past
+answer after later chords arrive. That rules out the entire family of offline
+techniques that decode a best path over a complete sequence.
 
 **The input is not raw MIDI.** It is the output of
 [the chord recognizer](chord-recognition-algorithm.html): a stream of committed
@@ -76,9 +74,8 @@ detector that must always name something will name something wrong, and a key
 indicator that confidently flickers between wrong answers is worse than one that
 waits for clearer evidence before changing its mind.
 
-What that combination needs is not a better histogram. It is a model that
-carries a _belief_ forward through time, updates it as evidence arrives, and
-knows how sure it is.
+That calls for a model that carries a _belief_ forward through time, updates it
+as evidence arrives, and knows how sure it is.
 
 ## Overview: predict, observe, decide
 
@@ -224,11 +221,11 @@ down so all of its probabilities still add up to 1.
   predicted[to] += mass * weight / rowNorm;
 }</code></pre>
 
-The important detail is _where_ this happens. The cadence changes the prediction
-made before scoring the new chord, not the chord's evidence score. It gives the
-model a credible reason to move at that moment, while ordinary drifting still
-pays the full switch cost. If the cadence lands in the key the model already
-favors, it reinforces that key instead.
+The cadence changes the prediction made before scoring the new chord and leaves
+the chord's evidence score alone. It gives the model a credible reason to move
+at that moment, while ordinary drifting still pays the full switch cost. If the
+cadence lands in the key the model already favors, it reinforces that key
+instead.
 
 The shipped pattern is deliberately narrow. A tense dominant-seventh chord or
 close relative must point toward the next chord's root (the note its name starts
@@ -249,17 +246,16 @@ recently. Two things shape that histogram.
 sustained harmonies more influence than passing chords.
 
 **A decaying window.** Evidence does not accumulate forever; it fades
-exponentially on a half-life. This dial turns out to be the single most
-consequential number in the system. After one half-life, a chord contributes
-half as much as it originally did; after two, it contributes a quarter as much.
-A short half-life therefore makes each observation a snapshot of the immediate
-chords, which tracks brief detours closely. A long one makes it a summary of the
-current section, which absorbs those detours and reports the settled key.
+exponentially on a half-life. No other number in the detector matters as much.
+After one half-life, a chord contributes half as much as it originally did;
+after two, it contributes a quarter as much. A short half-life therefore makes
+each observation a snapshot of the immediate chords, which tracks brief detours
+closely. A long one makes it a summary of the current section, which absorbs
+those detours and reports the settled key.
 
-Neither is more accurate in the abstract. Each is right about a different
-question, and which one you want is a design decision rather than a correctness
-one. The app ships a four-second half-life by default and exposes the choice as
-a setting.
+Neither is more accurate in general, because they answer different questions.
+The app ships a four-second half-life by default and exposes the choice as a
+setting.
 
 For scoring, each key supplies a **profile**: a 12-number reference template
 describing how strongly each pitch class supports that key relative to its
@@ -404,8 +400,8 @@ example, is direct evidence in the choice between the C major and C minor keys.
 The rule moves probability toward the member of that pair whose mode matches the
 chord.
 
-The containment matters more than the rule. The shift keeps the pair's total
-probability unchanged: whatever major gains, minor loses.
+The shift keeps the pair's total probability unchanged: whatever major gains,
+minor loses.
 
 <pre><code><span class="kw">final</span> pairSum = emission[majorK] + emission[minorK];
 <span class="kw">final</span> factor = math.<span class="fn">exp</span>(modeTilt * direction);
@@ -416,8 +412,7 @@ emission[majorK] = major * rescale;
 emission[minorK] = minor * rescale;</code></pre>
 
 Because the pair sum is conserved, the rule can decide between C major and C
-minor but is structurally incapable of shifting support toward G major or any
-other home note.
+minor but it cannot shift support toward G major or any other home note.
 
 ## Observe
 
@@ -450,11 +445,11 @@ At every event the detector ranks all 24 keys. It speaks only if the leader is
 ahead of the runner-up by at least a **margin floor**, shipped at `0.3` on the
 model's zero-to-one scale.
 
-This is not a confidence display threshold. It decides whether there is an
-answer at all. On a modal vamp, several major-or-minor interpretations may
-explain the notes similarly well, so the gap opens less often and the detector
-is more likely to stay quiet. That is preferable to forcing the music into a key
-the model cannot represent faithfully.
+This decides whether there is an answer at all, which is separate from the
+confidence shown on screen. On a modal vamp, several major-or-minor
+interpretations may explain the notes similarly well, so the gap opens less
+often and the detector is more likely to stay quiet. That is preferable to
+forcing the music into a key the model cannot represent faithfully.
 
 Abstention is treated as a first-class outcome throughout: it is never scored as
 an error, and the evaluation reports **coverage** (how often the detector
@@ -462,12 +457,11 @@ speaks) alongside accuracy. A detector can make its accuracy look good by
 refusing every difficult case, or make its coverage look good by guessing every
 time, so neither number is meaningful alone.
 
-## Making the confidence number honest
+## Calibrating the confidence number
 
-The raw model is systematically overconfident. In the original held-out check,
-it reported roughly 91% confidence in situations where it was right about 72% of
-the time. Put plainly, a user seeing "91%" would expect about 91 correct answers
-out of 100, while the detector was actually producing about 72.
+The raw model is systematically overconfident. In the original check on held-out
+pop recordings, the detector was right about 72% of the time when it named a
+key, but its average confidence was 91%.
 
 The fix is [temperature scaling](https://en.wikipedia.org/wiki/Platt_scaling), a
 one-number correction. Raise every probability to `1/T`, then scale the results
@@ -476,10 +470,11 @@ more probability with the alternatives.
 
 The value of `T` was fitted using development music with human-authored key
 labels. The transformation preserves the candidates' order, so the first-place
-key remains first. More importantly, it is applied only after the detector has
-decided whether to claim or abstain. The detector's internal arithmetic still
-runs on the raw values, so calibration changes the percentage shown to the user
-without changing any answer.
+key remains first. It is also applied only after the detector has decided
+whether to claim or abstain. The detector's internal arithmetic still runs on
+the raw values, so calibration changes the percentage shown to the user without
+changing any answer. On those same pop recordings, average confidence fell from
+91% to 76%, much closer to the 72% it got right.
 
 ## The behavior presets
 
@@ -533,13 +528,11 @@ the internal evidence-scoring temperature, and the margin floor can each affect
 responsiveness, but less cleanly than the half-life already does. The presets
 therefore leave those settings alone.
 
-What the presets trade is responsiveness against steadiness, not accuracy
-against inaccuracy. Reactive catches substantially more real key changes and
-catches them sooner. The same short memory also lets a brief harmonic detour
-look like a new key, so it changes its answer more often when the music never
-truly left, and it abstains more often while the evidence is thin. Those are the
-same property seen from two sides. Picking a preset means choosing which side
-matters more to you.
+The presets trade responsiveness against steadiness. Reactive catches
+substantially more real key changes and catches them sooner. The same short
+memory also lets a brief harmonic detour look like a new key, so it changes its
+answer more often when the music never truly left, and it abstains more often
+while the evidence is thin.
 
 ## Closing the loop
 
@@ -570,14 +563,14 @@ reduces the risk that the engines reinforce each other's mistakes.
 
 ## How the numbers were chosen
 
-The constants above were not chosen arbitrarily. They began as reasonable
-starting points from music theory and established modeling practice, then
-candidate values were compared on development music with human-authored key
-labels. Popular songs and classical scores were evaluated separately. We tracked
-not just whether claimed keys were correct, but how often the detector was
-willing to answer, how quickly it found real key changes, and how often it
-invented them. Focused fixtures supplied specific stress cases such as blues
-progressions, jazz progressions, and modal vamps.
+The constants above began as reasonable starting points from music theory and
+established modeling practice, then candidate values were compared on
+development music with human-authored key labels. Popular songs and classical
+scores were evaluated separately. We tracked not just whether claimed keys were
+correct, but how often the detector was willing to answer, how quickly it found
+real key changes, and how often it invented them. Focused fixtures supplied
+specific stress cases such as blues progressions, jazz progressions, and modal
+vamps.
 
 Only after the choices were fixed did we run a separate set of held-out pieces
 reserved for the final check. Keeping the development and evaluation music
@@ -589,8 +582,8 @@ records the alternatives that failed as well as the settings that shipped.
 ## What it does not handle
 
 - **Polytonality and atonality.** The model assumes one key at a time from a
-  fixed vocabulary of 24, so it cannot represent music that is genuinely in two
-  keys at once, or in none.
+  fixed vocabulary of 24, so it cannot represent music that is in two keys at
+  once, or in none.
 - **Diatonic modes beyond major and minor.** Dorian, Mixolydian, and the other
   diatonic modes have no state of their own, so a modal passage is scored
   against whichever of the 24 major or minor keys it most resembles.

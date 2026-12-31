@@ -1,7 +1,7 @@
 ---
 cardDescription:
-  "How a large public chord corpus helped validate WhatChord’s chord vocabulary
-  and guide future recognition priorities."
+  "WhatChord had names for 98.85% of the chord annotations we checked. Four
+  labels accounted for most of the rest."
 cta:
   action:
     external: true
@@ -17,13 +17,13 @@ cta:
     lead: "Curious how it names them?"
   title: "Read the research note."
 decks:
-  - "WhatChord is built around musical judgment, but judgment still needs
-    evidence. In May 2026, we checked the app’s chord vocabulary against a large
-    public corpus of real chord annotations to see what it covers, what it
-    misses, and what should matter next."
+  - "In May 2026, we compared WhatChord’s chord vocabulary with 1,097,701
+    annotations from a public corpus called ChoCo. The app had names for 98.85%
+    of them. What interested us most was what it couldn’t name."
 description:
-  "How a large public chord corpus helped validate WhatChord’s chord vocabulary
-  and guide future recognition priorities."
+  "We compared WhatChord’s chord vocabulary with 1,097,701 chord annotations
+  from the public ChoCo corpus. What it could name, what it couldn’t, and what
+  we did next."
 group: "technical"
 indexOrder: 9
 related:
@@ -39,20 +39,19 @@ snapshot:
     way. <a href="chord-recognition-algorithm.html">Building a Real-Time Chord
     Recognizer</a> lists the current chord types.'
 socialDescription:
-  "A look at how real-world chord annotations help keep WhatChord’s recognition
-  roadmap grounded in music people actually write and play."
+  "WhatChord had names for 98.85% of the chord annotations we checked. Four
+  labels accounted for most of the rest."
 socialTitle: "What We Learned From 1 Million Chord Annotations"
 tag: "Chord data"
 title: "What We Learned From 1 Million Chord Annotations"
 ---
 
-## Why measure this at all?
+## What we wanted to know
 
-A chord recognizer has to make user experience decisions that look small on the
-surface but matter a lot in practice. Should a bare fifth be treated as a chord,
-or as an interval? Which altered colors deserve first-class names? Is it better
-to add more exotic templates, or to improve the ranking and spelling of the
-common ones?
+A chord recognizer has to decide which chords deserve a name. Should a bare
+fifth be treated as a chord, or as an interval? Which altered colors deserve
+first-class names? Is it better to add more exotic templates, or to improve the
+ranking and spelling of the common ones?
 
 Those questions cannot be answered by counting possible
 [pitch-class sets](<https://en.wikipedia.org/wiki/Set_theory_(music)>). There
@@ -62,12 +61,6 @@ are only 4,096 possible sets in
 question is what chord labels musicians, transcribers, and datasets actually use
 when describing real music.
 
-That is where engineering discipline helps. A recognition engine can still be
-shaped by musical taste, but the roadmap should not depend only on intuition. We
-wanted external validation: compare WhatChord's chord vocabulary with a large
-collection of existing chord annotations, then use the result to decide where
-more work would actually help players.
-
 ## The data source
 
 The comparison used [ChoCo](https://github.com/smashub/choco), a large
@@ -75,10 +68,9 @@ linked-data chord corpus that gathers annotations from many existing datasets
 and formats. It includes material derived from sources such as Isophonics, RWC
 Pop, Weimar Jazz, USPop2002, Wikifonia, iReal Pro, and others.
 
-That mix is exactly what makes the corpus useful. It is not a perfect model of
-what someone will play into a MIDI keyboard, and it is not a benchmark for live
-recognition accuracy. It is a broad snapshot of chord-symbol language across
-real annotated music.
+That mix makes it a broad sample of how chord symbols are written for real
+music. It does not predict what someone will play into a MIDI keyboard, and it
+does not measure live recognition accuracy.
 
 The analysis looked at converted [JAMS](https://github.com/marl/jams) (JSON
 Annotated Music Specification) files from ChoCo and extracted
@@ -87,20 +79,11 @@ such as `C:maj`, `D:min7`, `G:7(b9)`, and `F#:hdim7`. Then it removed the root
 from each label, so C major, E-flat major, and F-sharp major all count as the
 same chord body: major.
 
-<div class="callout">
-  <p>
-    The goal was not to train WhatChord from ChoCo or copy
-    corpus-specific behavior into the app. The goal was to ask a
-    narrower question: does WhatChord have names for the chord
-    families that show up most often in a large real-world corpus?
-  </p>
-</div>
-
 ## The headline result
 
-After excluding labels for no chord, unknown harmony, and empty values, the
-snapshot contained 1,097,701 chord observations. Those observations collapsed to
-350 distinct chord bodies after root removal.
+After excluding labels for no chord, unknown harmony, and empty values, the data
+contained 1,097,701 chord observations. Those observations collapsed to 350
+distinct chord bodies after root removal.
 
 <table class="article-table">
   <thead>
@@ -129,8 +112,8 @@ snapshot contained 1,097,701 chord observations. Those observations collapsed to
   </tbody>
 </table>
 
-Compared with the templates and extension handling WhatChord had at the time,
-the result was encouraging:
+We compared those with the templates and extension handling WhatChord had at the
+time:
 
 <table class="article-table">
   <thead>
@@ -148,26 +131,25 @@ the result was encouraging:
       <td class="mono">12,670</td>
       <td class="mono">98.85%</td>
     </tr>
-    <tr>
-      <td>Duration</td>
-      <td class="mono">3,082,437</td>
-      <td class="mono">37,074</td>
-      <td class="mono">98.81%</td>
-    </tr>
   </tbody>
 </table>
 
-In plain English: most of the chord language in this large mixed corpus was
-already inside WhatChord's recognition vocabulary. The set of supported chord
-families was broad enough to cover the overwhelming majority of real annotated
-chord material.
+So most of the chord language in this large mixed corpus was already inside
+WhatChord's recognition vocabulary.
+
+<div class="callout">
+  <p>
+    That 98.85% means WhatChord had a way to write those chord labels. We
+    didn’t replay the music through the app or measure how often it would
+    choose the same name, and we did not train the app on ChoCo.
+  </p>
+</div>
 
 ## The common chords were the expected ones
 
-The highest-frequency chord bodies were not surprising, which is a good sign.
 Major, dominant seventh, minor, minor seventh, major seventh, diminished, sixth,
-ninth, and altered dominant material all appeared near the top. Those are
-exactly the chord families a practical recognizer should handle well.
+ninth, and altered dominant chords all appeared near the top. A practical
+recognizer has to handle those families well.
 
 <table class="article-table">
   <thead>
@@ -221,18 +203,16 @@ exactly the chord families a practical recognizer should handle well.
   </tbody>
 </table>
 
-This matters because development time is finite. A chord recognizer can always
-grow a longer list of labels, but every new label affects ranking. Add too many
-marginal templates and the app can become worse at naming common voicings,
-especially when
+Every label we add affects ranking. With too many rare templates, the app can
+become worse at naming common voicings, especially when
 [several chord readings share the same notes](why-chord-naming-is-hard.html).
 
-## The missing labels were instructive
+## What was missing
 
-The most common unsupported bodies were not missing mainstream chord families.
-They were mostly omitted-tone labels, fifth-only sonorities, and root-only
-annotations. Those labels are meaningful in a corpus, but they do not
-necessarily make good live chord names.
+Just four labels accounted for 70.5% of the observations WhatChord couldn’t
+name. Almost half were a single label, `(*3,*5)`, which means that both the
+third and the fifth were left out. Those labels are meaningful in a corpus, but
+they do not necessarily make good live chord names.
 
 <table class="article-table">
   <thead>
@@ -269,8 +249,7 @@ necessarily make good live chord names.
 This supports an existing WhatChord design choice: dyads are reported as
 intervals rather than promoted into chord templates. WhatChord previously
 supported a power-fifth chord label, but that made ranking worse for a
-piano-focused app. The corpus result did not argue for bringing it back. It
-argued for restraint.
+piano-focused app. Nothing in the corpus argued for bringing it back as it was.
 
 The first unsupported labels that looked more like candidate chord qualities
 were minor sharp-five forms. They are real, but much rarer than the common chord
@@ -278,10 +257,8 @@ families that dominate the corpus.
 
 ## What this means for WhatChord
 
-The practical lesson is not "the app is done." It is that the next
-highest-impact improvements are probably not a long list of new chord templates.
-
-The data points toward three priorities:
+Adding many more chord templates did not look like the best next step. At the
+time, we came away with three priorities:
 
 - Keep improving ranking for common ambiguous voicings, because those are the
   cases players will hit most often.
@@ -291,23 +268,19 @@ The data points toward three priorities:
 - Track rare but real chord families, such as minor sharp-five, without letting
   them disrupt the common cases.
 
-That balance is central to WhatChord's approach. More recognition is only better
-when it improves the answer a musician sees. Sometimes the disciplined choice is
-to say no to a label, or at least not yet.
-
 ## What the numbers do not prove
 
-Corpus coverage is not the same as live analyzer accuracy. A supported chord
-body means WhatChord has the vocabulary to name that kind of chord. It does not
-prove every voicing from the source material would rank exactly the same way in
-the app.
+A chord label counts as covered if WhatChord has a way to name it. That does not
+prove every voicing from the source material would rank the same way in the app.
 
-The source material also mixes audio annotations, score-derived annotations,
-lead sheets, and converted symbolic formats. That breadth is useful, but it also
+Weighting the labels by how long each one lasts gives almost the same coverage,
+98.81%, but ChoCo times its audio sources in seconds and its scores in measures
+and beats, so treat that figure as a rough check.
+
+The source material mixes audio annotations, score-derived annotations, lead
+sheets, and converted symbolic formats. That breadth is useful, but it also
 means some labels encode conventions from their original source rather than
 universal chord-symbol practice.
 
-So the corpus is best understood as a reality check, not a product spec. It
-helps keep the recognition roadmap grounded in music people actually annotate
-and play, while leaving room for the musical judgment that real-time chord
-naming still requires.
+We treat the corpus as a reality check on which chords people write down. It
+does not decide how the app should name them.

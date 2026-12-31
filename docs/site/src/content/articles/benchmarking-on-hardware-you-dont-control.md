@@ -1,7 +1,7 @@
 ---
 cardDescription:
-  "Reference-normalized time, deterministic operation counters, and a calibrated
-  noise model: how we measured engine changes reproducibly on shared CI runners."
+  "How we measure small speed changes on laptops and shared CI runners, using
+  exact operation counts, a reference workload, and a measured noise level."
 cta:
   action:
     href: "https://github.com/EarthmanMuons/whatchord"
@@ -18,16 +18,14 @@ cta:
   storeBadges: true
   title: "See the engine behind the numbers."
 decks:
-  - "You cannot optimize what you cannot measure. And a hot code path is hard to
-    measure on the shared cloud machines that run your tests, where you control
-    neither the hardware nor what else is running on it. These are the
-    techniques that keep WhatChord’s benchmark numbers comparable from one
-    machine to the next, down to changes too small to see in raw wall-clock
-    time."
+  - "A hot code path is hard to measure on the shared cloud machines that run
+    your tests, where you control neither the hardware nor what else is running
+    on it. These are the techniques that keep WhatChord’s benchmark numbers
+    comparable from one machine to the next, down to changes too small to see in
+    raw wall-clock time."
 description:
-  "How to benchmark hot code reproducibly on shared cloud machines you don’t
-  control: normalize time to a fixed reference workload, lean on exact operation
-  counts, and model the run-to-run noise."
+  "How to measure small speed changes on machines you don’t control, using exact
+  operation counts, a reference workload, and a measured noise level."
 group: "technical"
 indexOrder: 8
 related:
@@ -35,15 +33,14 @@ related:
   - "chord-recognition-algorithm"
   - "measuring-how-wrong-we-are"
 socialDescription:
-  "Wall-clock time isn’t comparable across machines. A toolkit for trustworthy
-  benchmarks anyway: deterministic operation counters, a reference-workload
-  ratio, adaptive sampling, and a calibrated noise model."
+  "Wall-clock time isn’t comparable across machines. How we measure small speed
+  changes anyway, on laptops and shared CI runners."
 socialTitle: "Benchmarking on Hardware You Don’t Control"
 tag: "Technical deep-dive"
 title: "Benchmarking on Hardware You Don’t Control"
 ---
 
-## Why wall-clock time lies
+## The trouble with wall-clock time
 
 WhatChord names the chord you are playing, in real time, from the notes arriving
 over a MIDI connection. The part that does the naming,
@@ -52,10 +49,9 @@ the keys you are holding, so it sits on a _hot path_: code that runs constantly
 and has to stay fast. When we set out to make it faster, we hit a problem before
 changing a line. We could not trust our own measurements.
 
-The problem fits in one number. Some of the
-[ranking optimizations](chord-ranking-performance.html) were worth about 4%. On
-a hot path that is worth shipping, but it is smaller than the run-to-run
-variation an ordinary laptop shows when a background task wakes up
+Some of the [ranking optimizations](chord-ranking-performance.html) were worth
+about 4%. On a hot path that is worth shipping, but it is smaller than the
+run-to-run variation an ordinary laptop shows when a background task wakes up
 mid-benchmark, and far smaller than the gap between two CI runners of different
 vintages. Wall-clock time is hardware-dependent and noisy, and a benchmark that
 reports raw milliseconds cannot tell an improvement from a runner that was less
@@ -71,11 +67,10 @@ dedicated hardware for one app's benchmark, and we wanted numbers that a
 contributor's laptop and a rented CI runner could both reproduce, so we went the
 other way: make the numbers themselves far less hardware-dependent.
 
-What follows is the toolkit we landed on: exact operation counts wherever
-possible, and for the time you still have to measure, a reference-workload
-ratio, adaptive sampling, a calibrated noise model, and a regression gate that
-separates statistical significance from practical significance. Our harness
-lives in
+We settled on exact operation counts wherever possible, and for the time you
+still have to measure, a reference-workload ratio, adaptive sampling, a
+calibrated noise model, and a regression gate that separates statistical
+significance from practical significance. Our harness lives in
 [`benchmark/`](https://github.com/EarthmanMuons/whatchord/tree/main/benchmark)
 and replays fixed inputs through `ChordAnalyzer.analyze`, but nothing below is
 specific to chords. It does assume a workload like ours, though: CPU-bound,
@@ -89,12 +84,12 @@ Timing, however carefully sampled, is fundamentally analog. The most valuable
 measurements in the harness are the ones that are not timed at all:
 deterministic counters of the work the algorithm does.
 
-The recipe is to give each stage of your pipeline a counter for its unit of
-work. Ours count cache hits and misses, roots considered, templates evaluated,
-candidates produced, and candidates ranked; yours might count nodes visited,
-rows scanned, or bytes hashed. These are integers that depend only on the input
-and the code, never on the hardware. On a fixed corpus, any change to a counter
-is a real algorithmic change, full stop, with zero noise to argue about.
+Give each stage of your pipeline a counter for its unit of work. Ours count
+cache hits and misses, roots considered, templates evaluated, candidates
+produced, and candidates ranked; yours might count nodes visited, rows scanned,
+or bytes hashed. These are integers that depend only on the input and the code,
+never on the hardware. On a fixed corpus, any change to a counter is a real
+algorithmic change.
 
 Counters also move before milliseconds do. A scan that quietly stops being
 incremental, a cache that stops hitting, a prune that drops too much: each shows
@@ -115,13 +110,12 @@ or the preprocessor in C.
     dominating the cost. When we later
     <a href="chord-ranking-performance.html"
       >pruned low-scoring candidates before ranking</a
-    >, two counters on a fixed corpus told the story:
+    >, two counters on a fixed corpus showed the effect:
     <code>candidatesRanked</code> fell from 11,983 to 2,120 while
     <code>candidatesProduced</code> held exactly still, corroborating
     that generation did the same amount of work. Golden tests, cases
     with pinned expected output, confirmed that the chosen names had
-    not changed. The largest performance change we have shipped is
-    recorded as exact, hardware-independent integers.
+    not changed.
   </p>
 </div>
 
@@ -149,14 +143,14 @@ or memory bandwidth. If your hot path is memory-bound, an integer loop is the
 wrong yardstick, and the reference should stream memory the same way your code
 does.
 
-Be clear-eyed about what the ratio cancels. It removes hardware differences only
-to the degree that the code under test responds to hardware the same way the
-reference does, and a real engine also touches allocation, branch prediction,
-and cache, so two machines with a different balance of memory speed to compute
-speed will disagree a little even on the ratio. In practice the ratio absorbs
-the first-order difference between machines, raw CPU speed, and leaves a much
-smaller residual. The counters catch what the ratio misses on the algorithmic
-side, and the noise model below keeps the residual from raising false alarms.
+The ratio has limits. It removes hardware differences only to the degree that
+the code under test responds to hardware the same way the reference does, and a
+real engine also touches allocation, branch prediction, and cache, so two
+machines with a different balance of memory speed to compute speed will disagree
+a little even on the ratio. In practice the ratio absorbs the first-order
+difference between machines, raw CPU speed, and leaves a much smaller residual.
+The counters catch what the ratio misses on the algorithmic side, and the noise
+model below keeps the residual from raising false alarms.
 
 ## Decide what the benchmark exercises
 
@@ -176,10 +170,9 @@ corpora: a **reviewed voicing corpus** of deliberately nasty voicings, each one
 studied by hand, and a **common voicing pool** of everyday chord types across
 their inversions, approximating real playing. The benchmark replays only the
 voicings and measures performance; whether the names are right is a question for
-the tests. The standing rule is to never judge a change by the stress corpus
-alone. A slowdown that only shows up on 12-note chromatic clusters is worth
-knowing about, but it should not be confused with one that touches a
-<span class="chord">Cmaj7</span>.
+the tests. We never judge a change by the stress corpus alone. A slowdown that
+only shows up on 12-note chromatic clusters is worth knowing about, but it
+should not be confused with one that touches a <span class="chord">Cmaj7</span>.
 
 ## Memory, in three numbers
 
@@ -207,10 +200,10 @@ channels.
 
 ## Sampling until the number stops moving
 
-A single timing is meaningless, and the usual reflex, running the benchmark some
-round number of times and averaging, is only half a fix: the right sample count
-depends on variance you cannot know in advance, and an average alone says
-nothing about how trustworthy it is.
+A single timing tells you very little. Running the benchmark some round number
+of times and averaging helps, but the right sample count depends on variance you
+cannot know in advance, and an average alone says nothing about how trustworthy
+it is.
 
 So our harness samples adaptively, in the spirit of benchmarking tools like
 [hyperfine](https://github.com/sharkdp/hyperfine) and
@@ -265,22 +258,21 @@ second line, the calibrated noise combined with both runs' sampling confidence
 intervals in quadrature, is the uncertainty window that regression checks
 measure against.
 
-One rule keeps the model honest: a noise model describes only the class of
-machine it was calibrated on. A model built on a laptop says nothing about the
-variance of a hosted CI runner, whose shared tenancy and throttling are a noise
-profile of their own. Calibrate on the machine class that will run your
-regression checks, and recalibrate when that changes.
+A noise model describes only the class of machine it was calibrated on. A model
+built on a laptop says nothing about the variance of a hosted CI runner, whose
+shared tenancy and throttling are a noise profile of their own. Calibrate on the
+machine class that will run your regression checks, and recalibrate when that
+changes.
 
 ## Gate on two thresholds, not one
 
 A baseline is only useful if something checks against it. The harness records a
 baseline file in the repository, holding the normalized scores, counters, and
 memory numbers, and compares every later run against it, failing loudly when a
-metric regresses. That comparison is the gate, and the design point worth
-stealing is that it separates statistical significance from practical
-significance. A change can be statistically real and still too small to care
-about; it can look large and still sit inside the noise. A run fails only when
-both tests trip:
+metric regresses. That comparison is the gate, and it separates statistical
+significance from practical significance. A change can be statistically real and
+still too small to care about; it can look large and still sit inside the noise.
+A run fails only when both tests trip:
 
 - **Time** fails when it is slower than the baseline by at least 5% _and_ falls
   outside the combined uncertainty window.
@@ -291,18 +283,17 @@ both tests trip:
 
 The practical thresholds are a product decision, not a statistical one: pick the
 smallest regression you would actually act on. The statistical window comes from
-the machinery above, and exists only to keep the gate from crying wolf. And
-trust the gate only on a machine class you have calibrated; anywhere else, treat
-the numbers as advisory.
+the machinery above, and exists only to prevent false alarms. And trust the gate
+only on a machine class you have calibrated; anywhere else, treat the numbers as
+advisory.
 
 ## Measuring the measuring tool
 
-One last trap: the benchmark measuring itself. A clock has finite resolution,
-and a timed quantity becomes unreliable as it shrinks toward that floor. So when
+A benchmark can also distort its own results. A clock has finite resolution, and
+a timed quantity becomes unreliable as it shrinks toward that floor. So when
 normalized scores land at awkward magnitudes and you go looking for nicer
-numbers, keep measurement stability and display magnitude as separate decisions,
-and never buy readability by shrinking your yardstick into the timer's
-resolution.
+numbers, treat them as two separate decisions. Choose the workload for reliable
+measurements, then multiply the result if you want more readable numbers.
 
 We hit the trap after a big optimization landed. The normalized scores shrank so
 far, to around 0.099 on one corpus and 0.020 on the other, that they were
@@ -367,31 +358,28 @@ to dominate:
   </tbody>
 </table>
 
-Two things fall out. First, the binding noise is OS scheduling jitter, not timer
-resolution: the per-sample spread stays essentially flat as the workload shrinks
-from 4M down to 400k iterations, while the quantization floor stays two orders
-of magnitude below it. Only when a single sample drops under a couple hundred
-microseconds do resolution and jitter start to bite.
+Between 4 million and 400,000 iterations, the variation changed very little.
+Even at 400,000, it was about twelve times the size of a single timer tick, so
+timer resolution cannot explain it. OS scheduling jitter is the likely cause. At
+100,000 iterations, about 0.2 ms, the variation nearly doubled.
 
-Second, that makes **400k iterations (about 0.8 ms) the smallest workload that
-stays reliable.** At that size our larger score sits near 1.0, which makes the
+That makes **400k iterations (about 0.8 ms) the smallest workload we tested that
+stayed reliable.** At that size our larger score sits near 1.0, which makes the
 display multiplier a clean **×100**: the scores land as readable
 two-to-three-digit integers, with downward headroom as the code keeps getting
 faster. The rescale is purely cosmetic. A uniform factor leaves every relative
 delta, every confidence interval, and every regression decision exactly where it
 was.
 
-## What it buys
+## What we got from it
 
-The payoff is that performance changes get settled with numbers instead of
-guesswork. The counters catch algorithmic changes with zero noise. The
+The counters catch algorithmic changes with no noise at all. The
 reference-normalized, adaptively sampled time catches changes large enough to
 matter, and the noise model keeps the gate from firing on the ones that don't. A
 baseline file in the repo means a change from a year ago and a change from today
 are measured on nearly the same footing, even on different hardware.
 
-For us, that is what made the ranking optimization work legible: a 4% per-pair
-win and an 87% pruning win were both visible and both trustworthy, and the dead
-ends were provably dead because the counters said the work had not budged and
-the golden tests said the output had not either. None of it needed hardware we
-control, which was the point.
+In the ranking work, we could see a 4% per-pair win and an 87% pruning win and
+trust both of them. We could also drop the dead ends with confidence, because
+the counters said the work had not budged and the golden tests said the output
+had not either. None of it needed hardware we control.

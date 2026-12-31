@@ -9,14 +9,13 @@ cta:
     variant: "primary"
   description:
     "Enter any notes and WhatChord identifies the strongest chord names,
-    including close alternatives when the voicing is genuinely ambiguous."
+    including close alternatives when more than one fits."
   title: "Try the process on your own notes."
 decks:
   - "A chord name is a compact explanation of how a set of notes behaves: which
     note is the root, which intervals define the quality, which tones are
-    extensions or alterations, and whether the bass needs slash notation. It is
-    not a prescription for exactly how to voice the chord; it names the harmonic
-    identity those notes suggest."
+    extensions or alterations, and whether the bass needs slash notation. It
+    does not say exactly how to voice the chord."
   - 'This guide works through chord naming by hand, moving from a raw set of
     notes to the name that fits them. It is the companion to the <a
     href="chord-symbols.html">Chord Symbol Guide</a>, which documents how
@@ -281,9 +280,8 @@ A practical naming pass looks like this:
    alterations, and no unnecessary slash bass.
 
 The result is not always unique. Some pitch sets really do have several good
-names, and musical context may decide between them. But this process gives you a
-disciplined way to find the names that are musically defensible before choosing
-the most readable one.
+names, and musical context may decide between them. This process narrows them
+down to the reasonable ones, so you can choose the most readable.
 
 ## Worked Example
 
@@ -460,10 +458,9 @@ justify than the others.
 
 ## Why Spelling Matters
 
-The spelling is not cosmetic. In this example, B♭ is the seventh above C.
-Spelling the same physical piano key as A♯ would make it look like some kind of
-altered sixth instead of the chord's seventh. Both spellings represent the same
-pitch class, but chord symbols use
+In this example, B♭ is the seventh above C. Written as A♯, the same piano key
+would be an augmented sixth above C, which hides the chord's seventh. Both
+spellings represent the same pitch class, but chord symbols use
 [enharmonic spelling](why-chord-naming-is-hard.html#enharmonic-spelling) to show
 function, not just keys on the instrument.
 
@@ -473,7 +470,7 @@ WhatChord evaluates candidate roots and qualities in software rather than by
 hand. It assigns each candidate an explanation cost based on musical fit: stable
 triads and seventh chords, sensible extensions, spelling that fits the chord
 member, and bass relationships that musicians expect to read. Close alternatives
-can still appear when the notes genuinely support more than one interpretation.
+can still appear when the notes support more than one interpretation.
 
 The app asks the same questions a player asks: What is the root? What is the
 base quality? Which notes are extensions or alterations? Is the bass part of the

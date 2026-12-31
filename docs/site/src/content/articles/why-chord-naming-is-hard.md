@@ -1,10 +1,9 @@
 ---
 cardDescription:
-  "The inversions, extensions, altered tones, and enharmonic ambiguities behind
-  real chord recognition, and how WhatChord handles them."
+  "The same piano keys can have several chord names. How WhatChord decides which
+  one to show, and when it shows you the others."
 cta:
-  description:
-    "Free for iOS and Android. No subscription, no ads, no internet required."
+  description: "Free for iOS and Android, with no ads. It works offline."
   secondary:
     href: "/try"
     label: "Try identifying chords in your browser"
@@ -12,15 +11,15 @@ cta:
   storeBadges: true
   title: "Try it on your own keyboard."
 decks:
-  - "Inversions, extensions, altered tones, and enharmonic ambiguities make real
-    chord recognition a hard musical problem. Here is how WhatChord handles
-    them."
+  - "The same four piano keys can spell several different chords. How do you
+    decide which name to show?"
 description:
-  "The inversions, extensions, altered tones, and enharmonic ambiguities that
-  make real chord recognition a hard musical problem."
+  "Why the same notes can have several chord names, with playable examples of
+  inversions, extensions, altered chords, and spelling, and how WhatChord
+  chooses between them."
 featuredDescription:
-  "The inversions, extensions, altered tones, and enharmonic ambiguities behind
-  real chord recognition, and how WhatChord handles them."
+  "The same piano keys can have several chord names. How WhatChord decides which
+  one to show, and when it shows you the others."
 featuredOrder: 0
 group: "musicians"
 indexOrder: 0
@@ -29,43 +28,33 @@ related:
   - "chord-symbols"
   - "scale-degrees"
 socialDescription:
-  "The musical ambiguities that make automated chord recognition a hard problem,
-  and what WhatChord does about them."
+  "The same piano keys can have several chord names. How WhatChord decides which
+  one to show, and when it shows you the others."
 socialTitle: "Why Chord Naming Is Harder Than It Looks"
 tag: "For musicians"
 title: "Why Chord Naming Is Harder Than It Looks"
 ---
 
-## It starts with a deceptively simple question
+## Two names for one chord
 
-You press four notes on a keyboard. A computer reads four numbers. What chord is
-it?
+Play <span class="notes">C-E-G-A</span> on a piano. You’ve just played
+<span class="chord">C6</span>. You’ve also played
+<span class="chord">Am7/C</span>, an A minor 7th chord with C in the bass.
 
-The instinct is to say: look it up in a table. C major is
-<span class="notes">C-E-G</span>. Done. But that instinct breaks down quickly
-when you sit down with a real piece of music, even something straightforward,
-and start paying attention to what you are actually hearing versus what the
-notes technically spell out.
-
-Chord naming is musical interpretation, not pattern matching. The same set of
-notes can legitimately be described in several different ways, and musicians
-resolve this ambiguity constantly through context, convention, and
-[voice-leading](https://en.wikipedia.org/wiki/Voice_leading) intuition. Teaching
-that intuition to a computer requires encoding a surprising amount of musical
-knowledge.
+If you’re writing software that names chords, which one do you put on the
+screen? A table can tell you which names fit a set of notes. It can’t always
+tell you which one a musician would choose. Musicians decide from context,
+convention, and a feel for
+[voice leading](https://en.wikipedia.org/wiki/Voice_leading), and WhatChord has
+to make the same kind of choice from the notes it receives and the key.
 
 ## The same notes, different chords
 
-Start with a simple example. Play the notes <span class="notes">C-E♭-G♭-A</span>
-together. What chord is that?
-
-It is a
-[fully diminished 7th chord](https://en.wikipedia.org/wiki/Diminished_seventh_chord).
-That much is clear from the interval structure: four notes, each a minor third
-apart, stacking perfectly up the octave. But here is the catch: fully diminished
-7th chords are _symmetrical_. Every voicing of this chord divides the octave
-into four equal parts. That means the same four piano keys can support four
-different diminished-7th readings.
+Play the notes <span class="notes">C-E♭-G♭-A</span> together and you have a
+[fully diminished 7th chord](https://en.wikipedia.org/wiki/Diminished_seventh_chord):
+four notes, each a minor third from the next. These chords are symmetrical. They
+divide the octave into four equal parts, so any of the four notes can be the
+root:
 
 <ul class="chord-names">
   <li><span class="chord">Cdim7</span> <span class="notes">C-E♭-G♭-B𝄫</span></li>
@@ -74,101 +63,85 @@ different diminished-7th readings.
   <li><span class="chord">F♯dim7/C</span> <span class="notes">F♯-A-C-E♭</span></li>
 </ul>
 
-So which name is "right"? Without tonal context, none of the four spellings is
-automatically more correct than the others. They are enharmonic descriptions of
-identical piano keys, and the right answer depends on musical context: what key
-you are in, what chord came before, which note is functioning as the bass, and
-where the progression is heading.
+Without tonal context, none of the four is more correct than the others. A
+musician would choose by the key, the chord that came before, the note in the
+bass, and where the progression is heading.
 
-The app starts from the bass. It shows the reading whose root is the lowest
-note, which needs no slash, and lists the others as alternatives. The key helps
-decide how those alternatives are ordered and spelled. With C in the bass and
-the key set to G minor, the first alternative is
-<span class="chord">F♯dim7/C</span>, because F♯ is the leading tone of that key.
+WhatChord starts from the bass. It shows the name whose root is the lowest note,
+which needs no slash, and lists the others as alternatives. The key helps decide
+how those are ordered and spelled. With C in the bass and the key set to G
+minor, the first alternative is <span class="chord">F♯dim7/C</span>, because F♯
+is the leading tone of that key.
 
 ## Inversions: the bass note changes everything
 
-Inversion is one of the main reasons a chord name needs more than a pitch-class
-lookup. When the third is in the bass instead of the root, a major chord carries
-a different weight than it does in root position. When the fifth is in the bass,
+When the third is in the bass instead of the root, a major chord carries a
+different weight than it does in root position. When the fifth is in the bass,
 the same pitch classes can sound stable in one progression and transitional in
 another, depending on the surrounding music.
 
 Classical theory calls these first and second inversion. Jazz and pop use slash
 notation: <span class="chord">C/E</span> (C major with E in the bass),
 <span class="chord">C/G</span> (C major with G in the bass). Either way, the
-relationship between the bass note and the chord tones above it matters, and it
-affects how the chord is named.
+bass note affects the name.
 
-A MIDI keyboard tells the analyzer the pitch class of every sounding note,
-including the lowest one. The lowest note is treated as the bass note and priced
-separately from the upper structure. A chord where the bass is the root has a
-lower explanation cost than the same chord with a bass that requires slash
-notation. Not because root position is "more correct," but because it is the
-more common interpretation and more informative to name explicitly as root
-position first.
+WhatChord gives every possible name an
+[explanation cost](chord-recognition-algorithm.html#template-pricing), where
+lower is better. The lowest note is treated as the bass and priced separately
+from the notes above it. A chord with its root in the bass costs less than the
+same chord with a slash, because root position is the more common reading.
 
-This pricing matters for a subtle reason. Consider
-<span class="notes">C-E-G-A</span> played with C in the bass. Is that
-<span class="chord">C6</span> or <span class="chord">Am7/C</span>? Both are
-completely valid readings: <span class="chord">C6</span> is a major chord with
-an added 6th; <span class="chord">Am7/C</span> is an A minor 7th chord in first
-inversion. In real music, both readings show up. The default behavior is to show
-<span class="chord">C6</span> as the primary interpretation: the root is in the
-bass and no inversion notation is required. <span class="chord">Am7/C</span>
-appears below the chord name as an alternative.
+The lowest cost usually wins. When two names are close, the key can change their
+order. <span class="notes">C-E-G-A</span> with C in the bass is a close call. In
+C major, WhatChord shows <span class="chord">C6</span>, because the root is in
+the bass and no slash is needed, and lists <span class="chord">Am7/C</span> as
+an alternative. In G major it shows <span class="chord">Am7/C</span> first,
+because Am7 is the ii chord of that key.
 
 ## Extensions: when does an extra note become part of the chord?
 
-A triad has three notes. A 7th chord has four. But jazz pianists regularly play
-voicings with five, six, or even seven distinct pitch classes and still call it
-a single chord.
+A triad has three notes. A 7th chord has four. Jazz pianists regularly play
+voicings with five, six, or even seven distinct pitch classes and still call
+each one a single chord.
 
 In common chord-symbol practice, extensions are named as part of a stack: 7, 9,
 11, 13. A major 9th chord (<span class="chord" >Cmaj9</span >) normally implies
-the major 7th as well. The 9 is an extension of the 7th-family chord, not just a
-note tacked on. By contrast, <span class="chord">Cadd9</span> skips the 7th
-entirely and adds the 9th on top of a basic triad. They are different sounds
+the major 7th as well. By contrast, <span class="chord">Cadd9</span> skips the
+7th entirely and adds the 9th on top of a basic triad. They are different sounds
 with different names, even though both contain
 <span class="notes">C-E-G-D</span>.
 
-WhatChord follows this distinction when labeling extensions. When the 7th is
-sounding, a 9, 11, or 13 is named as an extension even if the ones below it are
-missing, matching common chord-symbol practice where the inner extensions are
-often omitted. Without the 7th, a 9 or 11 is labeled as an add tone, add9 or
-add11, and a 13 usually makes a 6th chord.
+WhatChord follows that distinction. When the 7th is sounding, a 9, 11, or 13 is
+named as an extension even if the ones below it are missing, because players
+often leave those out. Without the 7th, a 9 or 11 becomes an added tone, add9 or
+add11, and a 13 usually makes a 6th chord. The
+[Chord Symbol Guide](chord-symbols.html#extensions-vs-added-tones) covers the
+details.
 
-## Altered dominants: a dense naming problem
+## Altered dominants
 
 Dominant 7th chords such as <span class="chord">G7</span>,
-<span class="chord">C7</span>, and <span class="chord">F7</span> are the
-workhorses of functional harmony. They create tension that resolves, and because
-jazz musicians spend so much time on them, dominant 7ths have accumulated a
-particularly rich vocabulary of extensions and alterations.
+<span class="chord">C7</span>, and <span class="chord">F7</span> create tension
+that wants to resolve, and jazz musicians have built a large vocabulary of
+extensions and alterations on top of them.
 
 The "[altered scale](https://en.wikipedia.org/wiki/Altered_scale)," the seventh
 mode of melodic minor, provides a vocabulary of alterations that can be stacked
 on a dominant chord: flat 9, sharp 9, sharp 11 or flat 5, and flat 13 or
 sharp 5. A heavily altered dominant might look like
-<span class="chord">G7(♯9,♯11,♭13)</span>: G plus its major 3rd (B), its minor
-7th (F), and three altered upper extensions. That is six distinct pitch classes
-in a single chord.
+<span class="chord">G7(♯9,♯11,♭13)</span>: G plus its major 3rd (B), 5th (D),
+and minor 7th (F), and then three altered extensions. That is seven different
+notes in one chord.
 
-The dominant 7th sharp-nine chord is particularly well-known, nicknamed the
+The dominant 7th sharp-nine chord is often called the
 "[Hendrix chord](https://en.wikipedia.org/wiki/Dominant_seventh_sharp_ninth_chord)"
 for its prominent use in "Purple Haze," where it appears as
 <span class="chord">E7♯9</span>. Building one on G, the notes are
-<span class="notes">G-B-F-A♯</span>. That A♯ is the same piano key as B♭, but
-the chord role is different: it is the raised 9th above G. Without musical
-context, a naive recognizer might call the same keys a diminished chord, a minor
-chord with a strange bass, or something else entirely. The analyzer recognizes
-the dominant shell (major 3rd + flat 7th) as the anchor, treats the sharp 9 as
-an alteration on that dominant function, and reports
-<span class="chord">G7♯9</span> as expected.
-
-This matters because dominant chords with alterations arise constantly in jazz,
-blues, and rock. Getting them wrong breaks trust with any musician who knows
-what they sound like.
+<span class="notes">G-B-D-F-A♯</span>. That A♯ is the same piano key as B♭, but
+the chord role is different: it is the raised 9th above G. A simple recognizer
+might call the same keys a minor chord with a strange extra note. WhatChord
+treats the major 3rd and flat 7th as the core of the chord, reads the A♯ as an
+alteration, and reports <span class="chord">G7♯9</span>.
 
 ### Upper-structure voicings
 
@@ -176,24 +149,20 @@ Experienced jazz pianists often build dominant chord voicings using an "upper
 structure" technique: the left hand plays the shell tones (usually the 3rd and
 flat 7th of the dominant, often with a bass root supplied nearby), and the right
 hand plays what sounds like a separate chord, often a simple triad built on
-another [scale degree](scale-degrees.html). The result is a rich color that
-resists simple labeling.
-
-In these cases, the analyzer keeps the dominant shell as the anchor instead of
-treating the upper notes as unrelated chord roots. If the bass is itself a color
-tone, such as the ♯11, the result is kept in the dominant family rather than
-being treated as an unrelated root change.
+another [scale degree](scale-degrees.html). In these cases, WhatChord builds the
+name on the dominant shell instead of treating the upper notes as a separate
+chord. If the bass is itself a color tone, such as the ♯11, the result is kept
+in the dominant family rather than being treated as an unrelated root change.
 
 ## Enharmonic spelling
 
 C♯ and D♭ are the same key on a piano. They are the same MIDI note number, but
-they mean different things. Writing the wrong one in a chord symbol or lead
-sheet is a mistake that musicians notice immediately.
+they mean different things.
 
 In the key of E major, the pitch C♯ is the sixth degree of the scale. Writing
-that same piano key as D♭ would be technically enharmonic but functionally
-wrong. In the key of A♭ major, the same piano key is D♭, the fourth degree of
-the scale.
+that same piano key as D♭ would give the right sound but the wrong scale degree.
+In the key of A♭ major, the same piano key is D♭, the fourth degree of the
+scale.
 
 Chord symbols follow the same logic. A dominant 7th built on G spells its minor
 7th as F (two semitones below the octave), never E♯. A diminished 7th on B
@@ -204,51 +173,36 @@ The app uses both the key signature and the identified chord root to determine
 enharmonic spelling. When you have set the key signature to three flats (E♭
 major or C minor), it will favor flat spellings for chord tones and extensions
 throughout. When it identifies a dominant 7th on G, it spells the 7th as F
-regardless of key context, because that is what the chord quality demands. These
-two sources of context combine to produce spellings that look like what a
-professional musician or copyist would write.
+regardless of key context, because that is what the chord quality demands. The
+aim is the spelling a copyist would write.
 
-## Ambiguity is a feature, not a problem
+## When more than one name fits
 
-Some voicings are genuinely ambiguous. Not because the algorithm failed, but
-because the music itself has multiple valid interpretations.
-
-The <span class="chord">C6</span> versus <span class="chord">Am7/C</span> case
-from earlier is the basic version of this problem: the notes are identical, but
-the musical meaning depends on where the harmony is going. Are you at the end of
-a phrase resolving to tonic, or are you in the middle of a
+Some voicings have more than one valid name, and the choice depends on where the
+harmony is going. The first chord in this article might be C6 at the end of a
+phrase in C major, or Am7 at the start of a
 [ii-V-I](https://en.wikipedia.org/wiki/Ii%E2%80%93V%E2%80%93I_progression) in G
-major? The notes do not tell you. The music around them does.
+major. The notes alone can’t tell you which.
 
-Rather than arbitrarily committing to one name, the interface can show both when
-costs are close. The primary result is the highest-ranked interpretation,
-displayed as the main chord name. Other plausible readings appear below it. A
-musician looking at the screen gets the most likely reading immediately, but can
-see at a glance that another name is also in play.
+The notes <span class="notes">B-D-F-A</span> are another example. They can be
+<span class="chord">Bm7(♭5)</span> or <span class="chord">Dm6/B</span>, and
+WhatChord sees only a small difference in cost between the two.
 
-This is the more honest representation of what the notes can support. The four
-notes <span class="notes">B-D-F-A</span> are another example: they can be
-<span class="chord">Bm7(♭5)</span> or <span class="chord">Dm6/B</span>, and the
-two differ only slightly in cost. The app shows
-<span class="chord">Bm7(♭5)</span> as primary (root in the bass), with
-<span class="chord">Dm6/B</span> listed as an alternative.
+When costs are that close, the app shows the highest-ranked reading as the chord
+name and lists the others below it. You get the likeliest name right away, and
+you can see that another one is possible.
 
 ## Where WhatChord fits
 
-WhatChord is not trying to pretend that chord names are objective facts. It
-tries to make the same practical judgment a good player would make first, while
-still showing plausible alternatives when the notes support more than one name.
+WhatChord tries to make the judgment a good player would make first, and to show
+the alternatives when the notes support more than one name.
 
-Each snapshot of sounding notes is evaluated on its own, but not in isolation.
-The app follows the key from the chords you have been playing and reads the next
-one against it, so a change of key changes how what comes after it is named.
-Ensemble mode supplies the other kind of context, naming the chord a pianist
-means when a bassist is covering the root. What it cannot do yet is follow
-individual melodic lines through time, so a melody note held over a chord can
-still pull the name toward something more elaborate than you meant. That is the
-larger point: chord naming is harder than it looks because the notes are only
-the beginning.
+It follows the key from the chords you have been playing and reads each new
+chord against it, so a change of key can change the names that come after it.
+Ensemble mode covers another kind of context, naming the chord a pianist means
+when a bassist is playing the root. WhatChord can’t yet follow individual
+melodic lines through time, so a melody note held over a chord can still pull
+the name toward something more elaborate than you meant.
 
-If you want to see how that musical judgment is represented in code,
-[the underlying algorithm](chord-recognition-algorithm.html) is described in
-more technical depth.
+[Building a Real-Time Chord Recognizer](chord-recognition-algorithm.html)
+explains how the costs and ranking work.

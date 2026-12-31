@@ -1,7 +1,7 @@
 ---
 cardDescription:
-  "The bitmasks, chord-quality templates, explanation costs and ranking
-  heuristics, and LRU cache behind real-time chord recognition."
+  "How the engine turns a handful of notes into a ranked list of chord names,
+  from bitmasks and templates to costs and tie-breakers."
 cta:
   action:
     href: "https://github.com/EarthmanMuons/whatchord"
@@ -9,7 +9,7 @@ cta:
     label: "View source on GitHub"
     variant: "ghost"
   description:
-    "Free for iOS and Android. No subscription, no ads, all analysis on-device."
+    "Free for iOS and Android, with no ads. All analysis is on-device."
   secondary:
     href: "/try"
     label: "Try identifying chords in your browser"
@@ -22,13 +22,11 @@ decks:
     heuristics, and the small LRU cache that keeps real-time chord
     identification fast."
 description:
-  "A technical deep-dive into the pitch-class bitmasks, chord templates, implied
-  roots, explanation costs, ranking heuristics, and LRU cache behind real-time
-  chord identification."
+  "How WhatChord’s engine names chords in real time: finding every plausible
+  reading of the notes, pricing each one, and settling the close calls."
 featuredDescription:
-  "A detailed look at the bitmasks, chord-quality templates, explanation costs,
-  ranking heuristics, and LRU cache that power real-time chord identification in
-  a standalone Dart engine."
+  "How the engine turns a handful of notes into a ranked list of chord names:
+  what each reading costs, and what settles the close calls."
 featuredOrder: 1
 group: "technical"
 indexOrder: 4
@@ -37,39 +35,37 @@ related:
   - "turning-live-midi-into-chord-events"
   - "key-detection-algorithm"
 socialDescription:
-  "A detailed look at the bitmasks, templates, implied roots, explanation costs,
-  ranking heuristics, and LRU cache that power real-time chord identification."
+  "How WhatChord’s engine turns a handful of notes into a ranked list of chord
+  names, from bitmasks and templates to costs and tie-breakers."
 socialTitle: "Building a Real-Time Chord Recognizer"
 tag: "Technical deep-dive"
 title: "Building a Real-Time Chord Recognizer"
 ---
 
-## The problem is not a lookup
+## Why a dictionary falls short
 
-The first intuition when building a chord recognizer is to build a dictionary.
-There are only 12 pitch classes, which means there are only `2^12 = 4096`
-possible pitch-class sets. Store a name for each set, and when a user plays
+The obvious way to build a chord recognizer is with a dictionary. There are only
+12 pitch classes, which means there are only `2^12 = 4096` possible pitch-class
+sets. Store a name for each set, and when a user plays
 <span class="notes">C-E-G</span>, look up <span class="notes">C-E-G</span> and
 return "C major."
 
-The problem is not memory. Four thousand entries is trivial. The problem is
-meaning. A pitch-class set does not contain enough information to decide what
-musicians will call it.
+Four thousand entries would be easy to store. The trouble is that a pitch-class
+set does not contain enough information to decide what musicians will call it.
 
 Players routinely omit notes that a dictionary entry might expect; in an
 ensemble, another instrument may even supply the root. Extended chords add notes
-that no fixed entry anticipates. And the same set of pitch classes can
-legitimately be described as
+that no fixed entry anticipates. And the same set of pitch classes can be
+described as
 [multiple different chords depending on musical context](why-chord-naming-is-hard.html).
 
-What you actually need is a cost model. It has to evaluate how well any given
-set of notes fits each chord type, rank all plausible interpretations, and apply
-musical judgment when costs are close.
+So WhatChord uses a cost model. It evaluates how well a set of notes fits each
+chord type, ranks the plausible interpretations, and applies musical judgment
+when costs are close.
 
 ## Overview: a four-stage pipeline
 
-Before diving into each component, here is the overall shape of the algorithm. A
-snapshot of sounding notes and its analysis context enter at the top; a ranked
+A snapshot of sounding notes and its analysis context enter at the top; a ranked
 list of chord interpretations comes out at the bottom. A separate
 [segmentation stage](turning-live-midi-into-chord-events.html) decides which
 live snapshots become stable chord events.
@@ -117,8 +113,7 @@ live snapshots become stable chord events.
   </div>
 </div>
 
-The rest of this article walks through each stage in detail, ending with a
-discussion of known limitations.
+The rest of this article walks through each stage.
 
 ## Pitch classes and bitmasks
 
@@ -195,8 +190,7 @@ This representation is compact and fast. Checking whether a pitch class is
 present is a single bitwise AND. Counting present pitch classes is a
 [popcount](https://en.wikipedia.org/wiki/Hamming_weight). Rotating the set
 relative to a candidate root is a loop over bits with
-[modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic). All of
-these operations are cheap.
+[modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
 
 Candidate generation depends on the playing mode. Solo mode tests only pitch
 classes present in the voicing as roots. This keeps the candidate count small
@@ -397,11 +391,12 @@ The 27 templates, organized by complexity:
   </tbody>
 </table>
 
-Notice that the perfect 5th is optional for most chord families. Requiring it
-would cause the algorithm to miss many idiomatic voicings in common use. The
-power chord is the exception: a bare fifth is the whole chord, so its fifth is
-required, and the reading is discarded outright if any tone it cannot name as
-color is left over.
+The perfect 5th is optional for most chord families. Requiring it would cause
+the algorithm to miss many idiomatic voicings in common use. The power chord is
+the exception. It requires both the root and the fifth, and the reading is
+discarded outright if any tone it cannot name as color is left over. The app
+still treats two notes alone as an interval, so a plain power chord needs one of
+its notes doubled.
 
 Penalty tones are not hard rejections. The template is still evaluated; it just
 pays an added price. This handles cases where a note might simultaneously belong
@@ -580,9 +575,8 @@ that rewarded each matched template slot and normalized by template size. That
 formulation systematically favored rare four-tone templates that booked every
 sounding note as a required tone over more common readings that treat one note
 as color, and it took a dozen hand-tuned counterweight bonuses to fight the
-bias. Pricing the input directly removes the bias at the source: a rare name can
-still win, but only when it explains the voicing decisively more cheaply than
-any common name.
+bias. With the input priced directly, a rare name can still win, but only when
+it explains the voicing for much less than any common name.
 
 ## Extension extraction
 
@@ -621,12 +615,12 @@ explicit altered major-seventh colors from being misread as contradictions.
 
 ## How the prices were tuned
 
-The prices were not established arbitrarily. They started as musician-judged
-priors, were calibrated offline against a pool of every distinct 3–7 note
-pitch-class set, and were then tuned against a set of golden test cases:
-specific voicings where the expected output was chosen in advance. Most golden
-cases capture chords a musician would name unambiguously; ambiguous cases pin
-the intended primary reading for the current cost and ranking model.
+The prices started as musician-judged priors, were calibrated offline against a
+pool of every distinct 3–7 note pitch-class set, and were then tuned against a
+set of golden test cases: specific voicings where the expected output was chosen
+in advance. Most golden cases capture chords a musician would name
+unambiguously; ambiguous cases pin the intended primary reading for the current
+cost and ranking model.
 
 The test suite covers major, minor, diminished, dominant, altered, and extended
 voicings across different inversions and ambiguous situations. The tuning loop
@@ -663,11 +657,8 @@ The same diagnostic output also exposes
 decisions: MIDI provides pitch classes, and the engine chooses note names from
 the winning chord context.
 
-That kind of diagnostic visibility was essential for understanding why the
-algorithm chose wrong answers and what needed to change. A weight that fixed one
-case would sometimes break another, and the only way to make progress without
-regressing was to have the full ranked list visible while making targeted
-adjustments.
+A weight that fixed one case would sometimes break another, so we kept the full
+ranked list in view while making each adjustment.
 
 ## The ranking problem
 
@@ -708,14 +699,14 @@ The ordered list below applies only after those hard rules have had a chance to
 run. If none of them fire and the cost difference is greater than `0.25` (the
 `nearTieWindow` constant), the lower-cost candidate wins on cost alone.
 
+The alternatives shown in the app use the same cost window as a lower bound,
+then include every ranked candidate through the last cost-window match. This
+keeps hard-rule ordering coherent when a higher-ranked candidate sits just
+outside the raw numeric window.
+
 When costs are within the near-tie window, tie-breaker rules are applied
 sequentially. The first rule that produces a non-tie result decides the
 ordering:
-
-The displayed alternatives use the same cost window as a lower bound, then
-include every ranked candidate through the last cost-window match. This keeps
-hard-rule ordering coherent when a higher-ranked candidate sits just outside the
-raw numeric window.
 
 1. Prefer a voicing-supported upper-structure slash: a complete chord stacked
    above an isolated bass note, when the input carries real octaves
@@ -802,7 +793,7 @@ the same order for a given input.
 That linearization is not free. To know which candidate nothing else outranks,
 the engine has to compare every candidate against every other, which is
 quadratic in the candidate count and dominates uncached analysis time. The
-[ranking-performance deep dive](chord-ranking-performance.html) covers the
+[ranking performance article](chord-ranking-performance.html) covers the
 measurement, dead ends, and pruning work in detail.
 
 ## Ensemble mode
@@ -909,9 +900,8 @@ and written back into the context. So the analyzer itself is memoryless, while
 the context it runs against is not: temporal information reaches chord naming
 through the key, and only through the key.
 
-That routing is deliberate. Feeding the previous chord into ranking directly was
-measured against a baseline that already knew the key, and it added nothing: the
-key carries essentially everything the recent past has to offer.
+We also tried feeding the previous chord into ranking directly. Measured against
+a baseline that already knew the key, it added almost nothing.
 
 ## What the algorithm does not handle
 
@@ -929,8 +919,7 @@ A few things are known limitations or non-goals:
   [just-intonation](https://en.wikipedia.org/wiki/Just_intonation) distinctions
   have no representation in this model.
 
-The cost heuristics are tuned from experience. They encode accumulated musical
-convention, but they are adjustable constants, not proven axioms. Edge cases and
+The costs encode musical convention, and they can be adjusted. Edge cases and
 counterexamples help improve them.
 
 ## The codebase

@@ -1,7 +1,7 @@
 ---
 cardDescription:
-  "How WhatChord turns note-by-note MIDI input into stable chord events, and the
-  measurements behind its 200 ms stability window."
+  "How WhatChord decides which chords in a stream of MIDI notes count, and what
+  we measured to choose a 200 ms wait."
 cta:
   description:
     "WhatChord turns live MIDI into stable chord names and history, on-device.
@@ -21,9 +21,8 @@ decks:
     where their boundaries belong, and why the app waits one fifth of a second
     before committing."
 description:
-  "How WhatChord turns continuous, note-by-note MIDI input into stable chord
-  events using a pending-challenger state machine, onset-preserving boundaries,
-  and a measured 200 ms stability window."
+  "MIDI sends notes, not chords. How WhatChord decides when one chord ends and
+  the next begins, and what we measured to choose a 200 ms wait."
 group: "technical"
 indexOrder: 5
 related:
@@ -31,9 +30,8 @@ related:
   - "key-detection-algorithm"
   - "measuring-how-wrong-we-are"
 socialDescription:
-  "MIDI sends notes, not chord boundaries. Here is how WhatChord turns a noisy
-  stream of live playing into stable chord events, and why it waits 200 ms
-  before believing a new name."
+  "MIDI sends notes, not chords. How WhatChord decides when one chord ends and
+  the next begins, and why it waits 200 ms before counting one."
 socialTitle: "Turning Live MIDI Into Chord Events"
 tag: "Technical deep-dive"
 title: "Turning Live MIDI Into Chord Events"
@@ -105,13 +103,13 @@ usually shows:
   </div>
 </div>
 
-A **chord event** is more than a name. It records when the chord began, how long
-it lasted, which pitch classes sounded, which one was in the bass, the exact
-MIDI voicing, the recognizer’s selected identity, and the nearby alternative
-readings available at that moment. It also preserves the tonality and playing
-context used for ranking, along with how far apart the candidates scored.
-Downstream code can therefore interpret the original decision and measure its
-ambiguity without rerunning recognition. The history stays in memory only. The
+A **chord event** records when the chord began, how long it lasted, which pitch
+classes sounded, which one was in the bass, the exact MIDI voicing, the
+recognizer’s selected identity, and the nearby alternative readings available at
+that moment. It also preserves the tonality and playing context used for
+ranking, along with how far apart the candidates scored. Downstream code can
+therefore interpret the original decision and measure its ambiguity without
+rerunning recognition. The history stays in memory only. The
 [streaming key detector](key-detection-algorithm.html) consumes these events
 rather than the much noisier stream of raw note changes.
 
@@ -150,8 +148,8 @@ one uninterrupted event. A brief added note can therefore produce a fleeting
 in two.
 
 If the challenger does survive, it becomes the current chord and the previous
-one is committed if it lasted long enough. Crucially, the boundary is placed at
-the challenger’s original onset, not 200 ms later:
+one is committed if it lasted long enough. The boundary is placed at the
+challenger’s original onset, not 200 ms later:
 
 <table class="article-table">
   <thead>
@@ -335,10 +333,8 @@ name on screen follows a quicker rule, covered below.
 The original 200 ms value was an engineering judgment. It shipped with the first
 version of chord history, before there were any recorded performances to test it
 against: long enough to reject many finger rolls, short enough to feel like part
-of the gesture. The responsible next question was whether that plausible number
-held up once it could be measured.
-
-It did, but not because 200 ms emerged as a clear optimum.
+of the gesture. Once we had recordings, we could check it. The number held up,
+although nothing in the data singled it out as the best choice.
 
 The segmenter was extracted into pure, clock-independent Dart so recorded MIDI
 performances could pass through the exact state machine used by the app. We then
@@ -400,12 +396,10 @@ only one or two points, neither of which was established as a real improvement.
 At 800 ms, only about a quarter as many events remained as at 200 ms. Stable
 agreement fell five points, while Reactive did no better than at 200 ms.
 
-That is the useful conclusion: 200 ms sits comfortably on the flat part of the
-curve. It filters a large amount of transient input without pretending that
-waiting longer can clean up every ambiguity. The study also showed why the key
-detector still needs its own fading memory. A sustain-pedal blur can last much
-longer than any sensible segmentation window; it is sustained ambiguous
-evidence, not a quick mistake.
+So 200 ms sits on the flat part of the curve. It filters out a lot of transient
+input, and waiting longer would not have cleaned up the rest. The key detector
+still needs its own fading memory, because a sustain-pedal blur can last much
+longer than any sensible segmentation window.
 
 ## The screen needed a different rule
 
@@ -468,18 +462,17 @@ table describes the gated display, not the one that replaced it.
 
 ## What the segmenter deliberately gives up
 
-Every stability policy chooses what not to represent. WhatChord will omit an
-intentional chord held for less than 200 ms. Fast ornaments and dense runs are
-more likely to disappear from chord history altogether. This trades recall for
-precision: the app would rather record fewer defensible chords than preserve
-every intermediate guess as though it were equally meaningful.
+An intentional chord held for less than 200 ms can appear on screen and still be
+missing from the chord history. Fast ornaments and dense runs are the most
+likely to go missing. This trades recall for precision: the app would rather
+record fewer defensible chords than preserve every intermediate guess as though
+it were equally meaningful.
 
 The segmenter also cannot separate a melody from an accompaniment, infer an
 unsounded harmony, or clean up a pedal wash that persists beyond the gate. Those
 are different problems. Recognition decides what a snapshot means, segmentation
 decides whether it lasted, and key detection decides how the accepted sequence
-fits together over time. Keeping those responsibilities separate is what makes
-each one measurable.
+fits together over time. Keeping them separate lets us measure each one.
 
 ## The codebase
 
