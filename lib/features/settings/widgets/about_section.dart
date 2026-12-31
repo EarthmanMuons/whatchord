@@ -15,8 +15,18 @@ import '../services/settings_reset_service.dart';
 class AboutSection extends ConsumerWidget {
   const AboutSection({super.key});
 
+  static final _appStoreReview = Uri.parse(
+    'https://apps.apple.com/app/id6758409779?action=write-review',
+  );
+  static final _googlePlay = Uri.parse(
+    'https://play.google.com/store/apps/details?id=com.earthmanmuons.whatchord',
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isIos = Theme.of(context).platform == TargetPlatform.iOS;
+    final storeName = isIos ? 'the App Store' : 'Google Play';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -69,6 +79,19 @@ class AboutSection extends ConsumerWidget {
                 // Settings can also open from Explore.
                 Navigator.of(context).popUntil((route) => route.isFirst);
               },
+            ),
+          ),
+        ),
+
+        Semantics(
+          onTapHint: 'Open $storeName',
+          child: ListTile(
+            leading: const Icon(Icons.star_outline),
+            title: const Text('Rate WhatChord'),
+            subtitle: Text('Leave a review on $storeName'),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: () => unawaited(
+              openUrl(context, isIos ? _appStoreReview : _googlePlay),
             ),
           ),
         ),
