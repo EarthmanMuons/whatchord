@@ -104,6 +104,12 @@ That is the important result: most of the chord language that appears in this
 large, mixed real-music corpus is already inside WhatChord's present recognition
 surface.
 
+**Correction (2026-12-31):** The duration row adds values in different units.
+ChoCo records duration in seconds for audio sources and in measures and beats
+for scores, and the script sums them without converting. Treat 98.81% as a rough
+check only. The observation row is not affected. The conclusion below also cites
+duration, but the observation counts support it on their own.
+
 ## Most Common Chord Bodies
 
 The highest-frequency bodies were unsurprising and useful as a sanity check:
