@@ -1,7 +1,6 @@
 ---
 cardDescription:
-  "A tour of WhatChord’s well-measured bad ideas, and why reproducible negative
-  results are as valuable as the experiments that become features."
+  "Thirty-two reasonable ideas we built, measured, and did not adopt as planned."
 cta:
   action:
     external: true
@@ -21,17 +20,14 @@ decks:
   - "We have a lot of ideas about how WhatChord ought to work. This would be
     more impressive if the data agreed with us on more of them."
   - "Our research archive records the ideas that shipped, the ideas that failed,
-    and enough detail to run the argument again. Keeping that record is part of
-    the work. It is how we keep untested intuition from quietly deciding how the
-    app behaves."
+    and enough detail to run the argument again. Keeping it stops untested
+    intuition from deciding how the app behaves."
 description:
-  "A plain-English tour of WhatChord’s negative research results, and why
-  reproducible experiments that stop bad ideas are as valuable as positive
-  findings."
+  "Thirty-two ideas for better chord naming and key detection that we built,
+  measured, and did not adopt as planned, in plain English."
 featuredDescription:
-  "A frozen protocol, held-out music, and a dated log of every idea that failed:
-  the discipline that keeps WhatChord’s analysis grounded in measurement rather
-  than intuition."
+  "Thirty-two reasonable ideas we built, measured, and did not adopt as planned,
+  including one problem our own benchmark had made up."
 featuredOrder: 3
 group: "technical"
 indexOrder: 10
@@ -46,14 +42,26 @@ snapshot:
     href="https://github.com/EarthmanMuons/whatchord/tree/main/research">research
     archive</a> has the experiments since then.'
 socialDescription:
-  "WhatChord has a growing collection of well-measured bad ideas. Here is why
-  reproducible negative results matter as much as features that ship."
+  "Thirty-two reasonable ideas for WhatChord that we built, measured, and did
+  not adopt as planned."
 socialTitle: "We Can Measure Exactly How Wrong We Are"
 tag: "Research practice"
 title: "We Can Measure Exactly How Wrong We Are"
 ---
 
-## A promising idea is not a result
+One of our benchmarks is built from sheet music in which an analyst has written
+the name of each chord. We play the notes to WhatChord and check whether it
+gives the same name. In nearly a quarter of the chords, there were extra notes
+that didn’t belong to the chord the analyst had written, and WhatChord got most
+of those wrong. We blamed the melody and started planning ways to ignore it.
+
+Then we looked at how the benchmark collected its notes. It took every note
+played while a chord lasted and handed them over all at once, so a whole phrase
+of melody was squashed into one big chord. When we counted only the notes that
+sounded together, the share of chords with extra notes fell from 22.8% to 1.1%.
+We had been planning a fix for chords that nobody had played.
+
+## Things we thought would work
 
 WhatChord watches the notes arriving from a MIDI keyboard and tries to
 [name the chord](why-chord-naming-is-hard.html), infer the key, and keep both
@@ -63,37 +71,33 @@ pedal. It is the sort of problem that produces wonderfully plausible ideas.
 Surely the previous chord will clarify this one. Surely a
 [cadence](https://en.wikipedia.org/wiki/Cadence) will reveal the key. Surely
 notes held only by the pedal are safe to ignore. Surely a more sophisticated
-probability model will outperform the simple one. Surely.
+probability model will outperform the simple one.
 
 We have built and measured all of those ideas. Many did not help. Several did
 exactly what they promised and still made the app worse. A few revealed that we
 were trying to fix the wrong layer entirely.
 
-That is good news.
-
-A negative result can save users from a regression, save the codebase from a new
-mechanism it must carry forever, and save the next round of research from
-repeating an attractive dead end. But it can do those things only if somebody
-can tell what was tested, against what, and under which rules. "We tried it
-once" is an anecdote. A reproducible negative result is reusable knowledge.
+A negative result is still useful. It can save users from a regression, the
+codebase from a mechanism it would have to carry forever, and the next round of
+research from repeating an attractive dead end. It can only do that if somebody
+can tell what was tested, against what, and under which rules.
 
 <div class="callout">
   <p>
     Research rarely proves that an idea can never work. It can show that a
     specific mechanism, tested on declared data against a declared baseline,
     did not improve the thing it claimed to improve enough to justify shipping.
-    That narrower statement is still extremely useful.
   </p>
 </div>
 
 ## How we arrange to lose an argument with ourselves
 
 For each serious investigation, we write down the question, the measurements,
-and the adoption bar before running the experiment. When an idea needs tuning,
-we divide the music itself into two sets, keeping every work whole so that no
-sonata or song lands half on each side: a development set, where ideas may be
-refined, and a held-out set that stays sealed until the final configuration is
-fixed.
+and what would count as an improvement before running the experiment. When an
+idea needs tuning, we divide the music itself into two sets, keeping every work
+whole so that no sonata or song lands half on each side: a development set,
+where ideas may be refined, and a held-out set that stays sealed until the final
+configuration is fixed.
 
 When testing a proposed change, we run both the current system and the changed
 system on the same music. We measure the difference separately for each piece,
@@ -116,8 +120,7 @@ harness whose command-line default had drifted from the detector's own,
 performed-music labels aligned to the wrong moments, and two research tools
 quietly broken by a file move. Each surfaced because the record was specific
 enough for a later run to disagree with it, and because a disagreement was
-treated as a finding rather than a nuisance. Reproducibility is not just a
-courtesy to a future reader. It is an alarm system for the present.
+treated as a finding rather than a nuisance.
 
 ## The cabinet of extremely reasonable ideas
 
@@ -136,9 +139,9 @@ investigations.
 
 - **Score each chord by its harmonic function.** Rules such as "a dominant
   seventh strongly suggests this key" handled tidy textbook examples but lost to
-  a simpler summary of the notes on real scores. In the calm section-key
-  detector they were eventually removed, improving accuracy and stopping each
-  blues seventh from sounding like a move to another key.
+  a simpler summary of the notes on real scores. They were eventually removed
+  from the setting that favors a stable key, improving accuracy and stopping
+  each blues seventh from sounding like a move to another key.
 
 - **Reward familiar chord progressions.** Cadences and
   [ii-V-I](https://en.wikipedia.org/wiki/Ii%E2%80%93V%E2%80%93I_progression)
@@ -149,8 +152,8 @@ investigations.
 
 - **Trust the chord recognizer's confidence.** Down-weighting uncertain chord
   names sounded tailor-made for messy live input. On clean scores and performed
-  piano, at both stable and reactive settings, it changed nothing useful. Six
-  null results closed it.
+  piano, at both stable and reactive settings, it changed nothing useful. We
+  tried it six ways before giving up.
 
 - **Reward the chord that sounds like home.** A gentle dose did nothing; a
   stronger dose partially fixed the blues while making classical pieces worse.
@@ -185,7 +188,7 @@ Also from WhatKey and WhatKey Local:
 - **Forget the past faster.** The detector's evidence for a key fades as it
   goes, and speeding that up caught more key changes, exactly as expected. It
   also invented more key changes. The accuracy gain did not survive held-out
-  music. Later work let us re-adopt the trade-off honestly in the Key Detection
+  music. Later work let us bring the trade-off back in the Key Detection
   setting's Stable, Balanced, and Reactive options: the modes offer different
   degrees of responsiveness, not progressively better accuracy.
 
@@ -202,14 +205,14 @@ Also from WhatKey and WhatKey Local:
 
 - **Model how long keys actually last.** We first swept the simpler "how long do
   keys usually last?" knob across an enormous range. The output barely cared,
-  leaving little for an explicit-duration model to improve. That measured
-  ceiling saved us from building the larger model.
+  leaving little for an explicit-duration model to improve. That saved us from
+  building the larger model.
 
 - **Let the detector infer when a new musical section begins.** Adaptive
-  changepoint detection found real changes faster and was genuinely better in
-  the most reactive regime. It also mistook colorful harmony for a succession of
-  new sections. No setting matched the calm accuracy and stability the app was
-  designed to show.
+  changepoint detection found real changes faster and did better at the setting
+  that responds fastest to key changes. It also mistook colorful harmony for a
+  succession of new sections. No setting matched the calm accuracy and stability
+  the app was designed to show.
 
 - **Give each behavior mode more tuning knobs.** We tested separate controls for
   memory, decisiveness, and uncertainty. Most reproduced the same responsiveness
@@ -246,12 +249,9 @@ work.
   correct, spelling was already about 99.4% right. Almost the entire remaining
   gap came from detecting the wrong key, which no clever speller can repair.
 
-- **Teach the analyzer to ignore melody notes.** A benchmark seemed to show a
-  large error class where melody notes pushed the app toward bigger chord names,
-  so we considered filtering them out. Counting only notes that sounded at the
-  same moment shrank the bucket from 22.8% of events to 1.1%: the original view
-  had assembled a melodic line into imaginary chords. Little remained for the
-  rule to fix.
+- **Teach the analyzer to ignore melody notes.** This is the idea from the top
+  of the page. Once the benchmark counted only notes that sounded together,
+  little remained for the rule to fix.
 
 - **Add classical augmented-sixth names.** Scores call these sounds
   [augmented sixths](https://en.wikipedia.org/wiki/Augmented_sixth_chord); the
@@ -287,9 +287,8 @@ path.
 - **Match the analyst's root.** In many disagreements the app chose the sounding
   bass while a
   [Roman-numeral analyst](https://en.wikipedia.org/wiki/Roman_numeral_analysis)
-  chose an implied functional root. That was a difference between naming
-  cultures, not an engine defect, so we declined to optimize the app away from
-  its stated audience.
+  chose an implied functional root. Both are valid conventions, so we kept the
+  names our audience expects.
 
 - **Re-rank the app's existing alternatives.** We hoped the analyst's chord was
   already ranked second. For nine tenths of the time they disagreed, it was not
@@ -297,9 +296,9 @@ path.
   no target.
 
 - **Treat the highest extra note as melody.** The extra tone was actually on top
-  only about a quarter of the time. The honest version would require tracking
-  several musical voices through time, a substantial project for a small
-  measured ceiling.
+  only about a quarter of the time. Doing it properly would require tracking
+  several musical voices through time, a substantial project with little room
+  for improvement.
 
 - **Expand the test pool with real octave layouts.** Across nearly eight
   thousand observed layouts, the engine kept the same name 99.3% of the time.
@@ -340,13 +339,13 @@ and a name pays for everything else it asks a reader to accept.
 - **Charge rare fancy names more.** Combined with the cheaper unexplained tone
   above, this package broke curated musical judgments, including the canonical
   [minor-major seventh](https://en.wikipedia.org/wiki/Minor_major_seventh_chord)
-  in harmonic minor, and was reverted under its predeclared rule.
+  in harmonic minor, and was reverted under the rule we had set beforehand.
 
 - **Charge rare names more except when the key makes them conventional.** The
   app already had a rule protecting the textbook harmonic-minor case, but the
   price hike pushed the candidates too far apart for that rule to apply.
   Exempting that context would also exempt most of the errors the change was
-  meant to fix, leaving almost nothing to gain. Clever, measured, empty.
+  meant to fix, leaving almost nothing to gain.
 
 - **Add every label found in a large corpus.**
   [When we checked our vocabulary against that corpus](million-chord-annotations.html),
@@ -357,32 +356,26 @@ and a name pays for everything else it asks a reader to accept.
 
 ## What the failures bought
 
-This is not a graveyard of wasted work. Negative experiments produced the
-performance replay tools, paired comparison machinery, exposure-weighted chord
-pools, provenance tracking for held versus pedaled notes, frozen corpora, and
-behavioral suites. All of it now guards every later change.
+The failed experiments left us with tools for replaying performances, a way to
+compare two versions piece by piece, chord lists weighted by how often each one
+is really played, a way to tell held keys from notes sustained by the pedal, and
+fixed sets of music to test against. We still use them to check later changes.
 
 They also pointed toward several wins. Removing clever key-evidence layers made
-the shipped detector simpler. Measuring flicker moved the solution from chord
-analysis into display policy. Discovering that an ensemble candidate was absent,
-not badly ranked, led to the real fix. Testing a cold-start prior exposed that
-the waiting gate itself was unnecessary.
+the shipped detector simpler. Measuring flicker showed that the fix belonged in
+the display and not in the chord analysis. Discovering that an ensemble
+candidate was absent, not badly ranked, led to the real fix. Testing an initial
+assumption about the key showed that the three-chord wait was unnecessary.
 
-The discipline is what lets a result be surprising without becoming negotiable.
-We can like an idea, implement it correctly, watch it move the exact mechanism
-we predicted, and still decline it because the app as a whole gets worse. We can
-also change our minds later when a new measurement shows that the mechanism
-belongs in a narrower job.
-
-## The point of keeping the receipts
+## Why we keep the record
 
 Positive results are naturally preserved: they become code, release notes, and
-screenshots. Negative results disappear unless preserving them is an explicit
-part of the method. Once they disappear, every plausible idea becomes new again.
+screenshots. Negative results disappear unless somebody writes them down, and
+then every plausible idea looks new again.
 
 So we keep the protocol, the split, the command, the correction, and the result
 that hurt our feelings. A future contributor can reproduce the number, challenge
 the premise, add a better corpus, or show that a once-useless mechanism now has
-a job. Until then, we know more than "it felt wrong."
+a job.
 
 We know exactly how wrong we were. Within a 95% confidence interval.

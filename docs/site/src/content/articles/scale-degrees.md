@@ -5,8 +5,7 @@ cardDescription:
 cta:
   description:
     "WhatChord highlights the Roman numeral when a chord fits the current key
-    you’re playing in. Free for iOS and Android. No subscription, no ads, no
-    internet required."
+    you’re playing in. Free for iOS and Android, with no ads. It works offline."
   secondary:
     href: "/try"
     label: "Name chords in a key in your browser"
@@ -45,8 +44,8 @@ title: "Scale Degree Guide"
 In the seven-note scales used in tonal harmony, the tonic is degree 1, and the
 scale is numbered up from there, through 7, with the octave arriving back at 1.
 The numbers are relative, not absolute. In the C major scale, the fifth degree
-is G; in the E major scale, the fifth degree is B. Same role in the key,
-different pitch on the instrument.
+is G; in the E major scale, the fifth degree is B. The role in the key is the
+same, but the pitch is different.
 
 <div class="member-stack-scroll">
   <table class="member-stack">
@@ -478,8 +477,7 @@ strong dominant-to-tonic resolution.
 Seventh chords extend the same stack. The major scale gives
 <span class="chord">Cmaj7</span> on the tonic, <span class="chord">Dm7</span> on
 the supertonic, the dominant seventh <span class="chord">G7</span> on the fifth,
-and the half-diminished <span class="chord">Bm7(♭5)</span> on the seventh. A
-Roman numeral, in the end, is just a scale degree carrying a chord.
+and the half-diminished <span class="chord">Bm7(♭5)</span> on the seventh.
 
 ## Degrees and Spelling
 
@@ -516,6 +514,3 @@ Tap **Scale** beside it to open Explore, which shows every scale's tones and
 formula. Where stacked-third harmony applies, it also lays out the diatonic
 triads and seventh chords with Roman numerals. Selecting a degree shows its
 technical name and, where appropriate, its resolution tendency.
-
-Thinking in degrees is what makes harmony portable: a note, a chord, or a
-progression keeps its meaning as you move it from key to key.

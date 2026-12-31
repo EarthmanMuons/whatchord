@@ -1,8 +1,7 @@
 ---
 cardDescription:
-  "Why the chord comparator is non-transitive, why that forces an O(n²) Copeland
-  linearization, and how we cut its cost by an order of magnitude without
-  changing what a musician sees."
+  "Why ranking chord names can’t use an ordinary sort, and how we made it about
+  ten times faster without changing which name comes first."
 cta:
   action:
     href: "https://github.com/EarthmanMuons/whatchord"
@@ -26,9 +25,9 @@ decks:
     constant factors, then by questioning a hidden requirement that had made the
     larger optimization look impossible."
 description:
-  "Naming a chord means ranking every plausible name, a step that can’t use an
-  ordinary sort. Why WhatChord’s ranking is quadratic by design, and how we made
-  it an order of magnitude faster without changing the answer a musician sees."
+  "Why ranking chord names can’t use an ordinary sort, which optimizations
+  worked, which didn’t, and how we made it about ten times faster without
+  changing which name comes first."
 group: "technical"
 indexOrder: 7
 related:
@@ -45,9 +44,8 @@ snapshot:
     href="chord-recognition-algorithm.html">Building a Real-Time Chord
     Recognizer</a> describes the current engine.'
 socialDescription:
-  "Ranking a chord’s possible names can’t use an ordinary sort, which makes it
-  quadratic by design. The optimizations that worked, the ones that didn’t, and
-  the reframe that cut the cost tenfold."
+  "Why ranking chord names can’t use an ordinary sort, and how we made it about
+  ten times faster. Includes the optimizations that didn’t work."
 socialTitle: "Optimizing an Algorithm That’s Quadratic by Design"
 tag: "Technical deep-dive"
 title: "Optimizing an Algorithm That’s Quadratic by Design"
@@ -115,17 +113,16 @@ three at once, so there is nothing coherent for a sort to return. Hand a cyclic
 comparator to a general sort and the outcome can depend on the candidates'
 starting order.
 
-Notice what kind of thing a hard rule is. A score is a fact about one candidate,
-but a hard rule is a verdict about one specific matchup: this reading beats that
-reading when the two meet, and it says nothing about any other pairing. That is
-why the overrides cannot simply be folded into the score, say as a bonus so
-large it always wins. A bonus cannot stay that narrow; it would lift its holder
-over every candidate in the list, not just the one rival the rule was written
-against. Scores judge candidates one at a time, rules judge them two at a time,
-and only the two-at-a-time kind can produce a cycle. This split does quiet work
-in everything that follows.
+A score is a fact about one candidate, but a hard rule is a verdict about one
+specific matchup: this reading beats that reading when the two meet, and it says
+nothing about any other pairing. That is why the overrides cannot simply be
+folded into the score, say as a bonus so large it always wins. A bonus cannot
+stay that narrow; it would lift its holder over every candidate in the list, not
+just the one rival the rule was written against. Scores judge candidates one at
+a time, rules judge them two at a time, and only the two-at-a-time kind can
+produce a cycle.
 
-So the engine does not sort. It _linearizes_ the relation, turning the web of
+So instead of sorting, the engine _linearizes_ the relation, turning the web of
 pairwise preferences into one ordered list:
 
 <pre><code><span class="cm">// beats[i][j] == true  =&gt;  candidate i should rank above j.</span>
@@ -145,17 +142,17 @@ pairwise preferences into one ordered list:
   <span class="kw">return</span> result;
 }</code></pre>
 
-Two important points. First, to know whether a candidate is "beaten by nothing
-remaining," you need the full matrix of pairwise results: every `beats[i][j]`
-combination. Building that matrix is `n²` calls to the comparator, where `n` is
-the number of candidates. Second, when a cycle blocks progress, the tie-break
-borrows [Copeland's method](https://en.wikipedia.org/wiki/Copeland%27s_method)
-from voting theory: count how many of the others each candidate beats, and take
-the one that beats the most. That count is **global**, summed over every
-remaining candidate. That global count is why several appealing shortcuts are
-unsafe.
+The engine works out every `beats[i][j]` result up front, because both steps use
+them. With `n` candidates there are `n(n − 1)` ordered pairs to consider, so
+building that matrix takes `O(n²)` work.
 
-## The cost is real, and it grows with the chord
+When a cycle blocks progress, the tie-break borrows
+[Copeland's method](https://en.wikipedia.org/wiki/Copeland%27s_method) from
+voting theory: count how many of the others each candidate beats, and take the
+one that beats the most. That count is **global**, summed over every remaining
+candidate. That global count is why several appealing shortcuts are unsafe.
+
+## The cost grows with the chord
 
 The engine builds a candidate for every
 [reasonable pairing of a root note with a chord shape it can find in the voicing](chord-recognition-algorithm.html),
@@ -229,13 +226,10 @@ show up as a changed count instead of hiding inside noisy timings.
 
 ## Win #1: gate the hard-rule scan
 
-The first observation is that almost none of the 21 hard rules could possibly
-apply to a given pair. Each rule fires only for a specific structural pairing
-(an altered-fifth dominant against a remote spelling, a complete triad against a
-deficient inverted reading, and so on), and crucially that condition is
-**candidate-local**: it depends only on a single candidate's quality,
-extensions, or precomputed features, never on the candidate it is being compared
-against.
+Each hard rule compares two candidates, but one candidate is often enough to
+tell that a rule cannot apply. A rule about altered dominants, for example, has
+no reason to look at two ordinary major triads. Almost none of the 21 hard rules
+could apply to any given pair.
 
 So each rule gets a _gate_: a quick test on a single candidate that is
 guaranteed to say "yes" whenever the rule could possibly apply. Once per
@@ -253,12 +247,11 @@ check only those.
 <span class="kw">final</span> shared = gateMasks[i] &amp; gateMasks[j];
 <span class="kw">for</span> (<span class="kw">final</span> rule <span class="kw">in</span> <span class="fn">rulesIn</span>(shared)) { ... }</code></pre>
 
-A skipped rule would have returned null anyway, so this is **provably
-output-identical**, not just empirically validated. Candidate generation and
-scoring are untouched, the generation counters stay byte-identical, and the
-ranking golden plus the cycle and hard-rule unit tests pass unchanged. A
-too-narrow gate would silently drop a real decision, so those test suites are
-the safety net.
+A skipped rule would have returned null anyway, so the output is **provably
+identical**. Candidate generation and scoring are untouched, the generation
+counters stay byte-identical, and the ranking golden plus the cycle and
+hard-rule unit tests pass unchanged. A too-narrow gate would silently drop a
+real decision, so those test suites are the safety net.
 
 Result: timing for uncached analysis of the adversarial corpus dropped about
 **27%**, and everyday voicings sped up 1.2 to 1.7x. This is a constant-factor
@@ -368,8 +361,8 @@ We built it with a safety harness that runs both the fast path and the full
 algorithm during tests and asserts they produce the same order (the check is
 compiled out of release builds). It was correct. It also **never triggered.**
 
-The fast path fired on **zero of every voicing we measured, including a plain C
-major triad.** Every measured voicing has at least one near-tie pair somewhere
+The fast path did not apply to a single voicing we measured, not even a plain C
+major triad. Every measured voicing has at least one near-tie pair somewhere
 down its long candidate list that a tie-breaker flips, and a single out-of-order
 pair forces the full fallback. The detection pass added work without finding a
 usable fast path, for a net loss of about 1%.
@@ -417,7 +410,7 @@ re-rank almost everything:
 The biggest tangle is essentially the whole candidate set. Scores are packed
 closely enough that the within-0.20 near-tie links chain through almost
 everything, so re-ranking just the tangle means re-ranking nearly everything
-anyway. There is nothing small to isolate.
+anyway.
 
 ## Win #2: make each comparison cheaper
 
@@ -475,7 +468,7 @@ iteration over densely-scored candidates. Under the constraint we were holding,
 there was no lever left. Together, the safe optimizations delivered roughly a
 30% improvement.
 
-## The reframe: we were answering the wrong question
+## Changing the requirement
 
 Every conclusion above, the dead-end pruning and the intrinsic n², is correct
 under one assumption: **byte-identical output.** We had been protecting the
@@ -516,11 +509,11 @@ product question is "can we prune without breaking the promise to the user?"
 ## Choosing the prune margin
 
 The prune keeps every candidate scoring within a fixed margin of the top score
-(`rankingPruneMargin`) and drops the rest before ranking. The catch is that this
-margin is a **correctness threshold, not a tuning knob**. If it is ever smaller
-than the gap at which a candidate could still have been shown to the user, the
-prune deletes something the user was supposed to see. That makes it a worst-case
-bound, so it would be a mistake to set it from an average or a
+(`rankingPruneMargin`) and drops the rest before ranking. This margin is a
+**correctness threshold**. If it is ever smaller than the gap at which a
+candidate could still have been shown to the user, the prune deletes something
+the user was supposed to see. That makes it a worst-case bound, so it would be a
+mistake to set it from an average or a
 [standard deviation](https://en.wikipedia.org/wiki/Standard_deviation): a
 typical-case band would be most likely to fail on the rare cases the margin is
 supposed to protect.
@@ -580,10 +573,10 @@ A multi-seed adversarial sweep (5,000+ dense voicings, sizes 7 to 12) held the
 ceiling at 2.858 (an 8-note cluster), with only four voicings above 2.5.
 Performance was essentially flat across margins: the reviewed corpus kept about
 10 candidates at margin 2.0, 15 at 3.0, and 20 at 4.0, all a greater-than-94%
-reduction in n² pairs against the roughly 86-candidate baseline. Speed did not
-pick the number; correctness did. We took **3.0**: it clears the 2.858
-adversarial ceiling, keeps every surfaced reading on all three corpora, and
-changes nothing a musician sees.
+reduction in n² pairs against the roughly 86-candidate baseline. So we chose the
+margin for correctness and took **3.0**: it clears the 2.858 adversarial
+ceiling, keeps every surfaced reading on all three corpora, and changes nothing
+a musician sees.
 
 ## Checking the golden failures
 
@@ -631,12 +624,7 @@ adversarial cases were paying full ranking cost to order.
 
 ## The takeaway
 
-The most expensive constraint in this work was one we imposed on ourselves and
-never stated: byte-identical output. Under that constraint, the safe
-optimizations were constant-factor only. The tenfold win did not come from a
-more clever algorithm. It came from comparing the constraint to what the product
-promises.
-
-The gate masks and per-pair fast paths are still in the engine, still provably
-identical, and still earning their roughly 30% on top. But the headline number
-came from removing a guarantee the app did not actually need.
+The most expensive constraint in this work was one we had imposed on ourselves
+without stating it: byte-identical output. We had been preserving the exact
+order of every candidate, including dozens that nobody would ever see. Once we
+stopped requiring that, we could discard most of them before ranking.
