@@ -244,11 +244,17 @@
   }
 
   // Matches the app's symbol: heavy root, lighter quality, quiet bass. The text
-  // content stays the plain symbol so it copies correctly.
+  // content stays the plain symbol so it copies correctly. A long one shrinks by
+  // its length, and can only break between its parts.
   function renderSymbol(element, symbol) {
     var parts = /^([A-G][♯♭𝄪𝄫]*)(.*?)(\/[A-G][♯♭𝄪𝄫]*)?$/u.exec(symbol || "");
-    element.textContent = parts ? parts[2] : symbol || "";
+    element.style.setProperty("--length", Array.from(symbol || "").length || 1);
+    element.textContent = parts ? "" : symbol || "";
     if (!parts) return;
+    (parts[2].match(/\(?[^,(]+,?/g) || []).forEach(function (part, i) {
+      if (i || part[0] === "(") element.append(document.createElement("wbr"));
+      element.append(part);
+    });
     var root = document.createElement("b");
     root.textContent = parts[1];
     element.prepend(root);
@@ -256,7 +262,7 @@
       var bass = document.createElement("span");
       bass.className = "sym-bass";
       bass.textContent = parts[3];
-      element.append(bass);
+      element.append(document.createElement("wbr"), bass);
     }
   }
 
