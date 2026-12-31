@@ -1,5 +1,5 @@
-// Stages the real app for screenshots and videos: a fake MIDI keyboard plays
-// the notes and a finder taps the controls.
+// Stages the real app for screenshots: a fake MIDI keyboard plays the notes and
+// a finder taps the controls.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,10 +58,7 @@ final scenes = <String, Scene>{
   '7-landscape': Scene((s) => s.play([55, 59, 62, 65, 68]), landscape: true),
 
   // The website.
-  'real_time': Scene((s) => s.play([59, 62, 65, 67]), look: AppLook.dark),
   'whatkey': Scene(_key),
-  'why_this_chord': Scene(_why),
-  'explore_modes': Scene(exploreMinorSeventh),
   for (final look in [AppLook.light, AppLook.dark, AppLook.colorful])
     'theme-${look.name}': Scene(
       (s) async {
@@ -72,21 +69,7 @@ final scenes = <String, Scene>{
       look: look,
       landscape: true,
     ),
-
-  // Plain pages, to lift the status bar from.
-  for (final look in [AppLook.light, AppLook.dark])
-    'status-${look.name}': Scene((s) async => s.cover(look), look: look),
 };
-
-/// Also where the Explore video starts.
-Future<void> exploreMinorSeventh(Stage s) async {
-  await s.setKey(const Tonality(Tonic.a, TonalityMode.minor));
-  await s.play([57, 60, 64, 67]);
-  await s.tap(byTooltip('Explore chords'));
-  // Lets the keyboard show the explored chord instead of the played one.
-  s.release([57, 60, 64, 67]);
-  await s.settle();
-}
 
 Future<void> _why(Stage s) async {
   await s.play([59, 62, 65, 69]);
@@ -116,7 +99,6 @@ class Stage {
 
   /// Lets the app run for a while.
   final Future<void> Function(Duration time) wait;
-  final _cover = ValueNotifier<Color?>(null);
 
   static Future<Stage> open(
     WidgetController controller, {
@@ -146,18 +128,7 @@ class Stage {
   late final Widget app = UncontrolledProviderScope(
     key: ObjectKey(this),
     container: container,
-    child: ValueListenableBuilder(
-      valueListenable: _cover,
-      child: const MyApp(),
-      builder: (_, color, app) => Stack(
-        textDirection: TextDirection.ltr,
-        fit: StackFit.expand,
-        children: [
-          app!,
-          if (color != null) ColoredBox(color: color),
-        ],
-      ),
-    ),
+    child: const MyApp(),
   );
 
   Future<void> connect() async {
@@ -206,13 +177,18 @@ class Stage {
   }
 
   Future<void> play(List<int> notes) async {
-    press(notes);
+    for (final note in notes) {
+      _midi.emitMessage(
+        MidiMessage(
+          type: MidiMessageType.noteOn,
+          channel: 0,
+          note: note,
+          velocity: 80,
+        ),
+      );
+    }
     await settle();
   }
-
-  void press(List<int> notes) => _send(MidiMessageType.noteOn, notes);
-
-  void release(List<int> notes) => _send(MidiMessageType.noteOff, notes);
 
   /// Holds the piano's sustain pedal down.
   Future<void> holdPedal() async {
@@ -236,28 +212,8 @@ class Stage {
     await settle();
   }
 
-  Future<void> setKey(Tonality tonality) =>
-      container.read(selectedTonalityProvider.notifier).setTonality(tonality);
-
-  void cover(AppLook look) =>
-      _cover.value = look == AppLook.dark ? Colors.black : Colors.white;
-
-  void _send(MidiMessageType type, List<int> notes) {
-    for (final note in notes) {
-      _midi.emitMessage(
-        MidiMessage(
-          type: type,
-          channel: 0,
-          note: note,
-          velocity: type == MidiMessageType.noteOn ? 80 : 0,
-        ),
-      );
-    }
-  }
-
   void dispose() {
     container.dispose();
     _midi.dispose();
-    _cover.dispose();
   }
 }
