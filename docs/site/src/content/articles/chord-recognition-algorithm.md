@@ -531,7 +531,8 @@ for everything else it asks a reader to accept. The lowest cost is the best fit.
       <td class="neg mono">0.5&ndash;1.7</td>
       <td>
         By the degree it would fill: a perfect fifth is routinely
-        dropped (0.5), but a chord without its third (1.7), seventh
+        dropped (0.5), but a chord without its third (1.7, or 1.1 for a
+        bare root, fifth, and flat seventh), seventh
         (0.75), suspension (1.4), or defining altered fifth (0.9) is
         barely that chord. At most one may be missing.
       </td>
@@ -670,26 +671,24 @@ adjustments.
 
 ## The ranking problem
 
-The debug output above shows why raw cost is only the first half of the problem.
-Once multiple readings are plausible, the analysis engine needs a separate
-ranking layer that encodes musical priorities more directly than a single
-numeric cost can.
+Raw cost is only the first half of the problem. Once multiple readings are
+plausible, the analysis engine needs a separate ranking layer that encodes
+musical priorities more directly than a single numeric cost can.
 
-This is not an isolated case. Several common note sets produce near-identical
-costs for multiple plausible interpretations, and the cost alone cannot
-distinguish which one a musician would name:
+Several common note sets produce near-identical costs for multiple plausible
+interpretations, and the cost alone cannot distinguish which one a musician
+would name:
 
 - <span class="notes">C-E-G-A</span>: <span class="chord">C6</span> vs.
-  <span class="chord">Am7/C</span> (identical costs; which reading wins depends
-  on context and function)
-- <span class="notes">B-E-G</span> with B in the bass:
-  <span class="chord">Em/B</span> vs. <span class="chord">G6/B</span> (the
-  complete triad should beat an inverted 6th-chord spelling whose fifth is
-  absent)
+  <span class="chord">Am7/C</span> (0.00 and 0.15 with C in the bass; the key
+  can decide which reading wins)
+- <span class="notes">B-D-F-A</span>: <span class="chord">Bm7(♭5)</span> vs.
+  <span class="chord">Dm6/B</span> (0.10 and 0.15; the same four notes, named
+  from two different roots)
 - <span class="notes">B-D-F-A♭</span>: <span class="chord">Bdim7</span> vs.
   <span class="chord">G♯dim7/B</span> vs. <span class="chord">Ddim7/C♭</span>
-  vs. <span class="chord">Fdim7/C♭</span> (C♭ = B enharmonically; all four
-  readings cost identically due to dim7 symmetry)
+  vs. <span class="chord">Fdim7/C♭</span> (C♭ = B enharmonically; dim7 symmetry
+  makes all four the same chord shape, and the last three cost the same 0.25)
 
 The analyzer handles these ambiguities with two ranking paths: narrow structural
 overrides for cases where the conventional name should win despite cost, and
@@ -732,52 +731,50 @@ raw numeric window.
 7. Prefer major-seventh upper-structure sus slash
 8. Prefer root-position dominant sus, including flat-nine sus colors, over
    remote slash reinterpretations
-9. Prefer flat-nine-bass dominant shells over remote minor-major or diminished
-   reinterpretations
-10. Prefer the cleaner-spelled reading of tritone-twin extended dominants
-    (<span class="chord">C7alt</span> vs <span class="chord">G♭(9,♯11)</span>
-    shapes), unless one side is a complete natural-thirteenth stack
-11. Prefer stable extended dominant inversions over altered-fifth dominant slash
-12. Prefer a complete altered dominant thirteenth over an altered
+9. Prefer the cleaner-spelled reading of tritone-twin extended dominants
+   (<span class="chord">C7alt</span> vs <span class="chord">G♭(9,♯11)</span>
+   shapes), unless one side is a complete natural-thirteenth stack
+10. Prefer stable extended dominant inversions over altered-fifth dominant slash
+11. Prefer a complete altered dominant thirteenth over an altered
     minor-thirteenth reading with rarer color
-13. Prefer a complete flat-nine flat-thirteen dominant over a remote diminished
+12. Prefer a complete flat-nine flat-thirteen dominant over a remote diminished
     or seventh-family spelling
-14. Prefer complete major-triad ♯11 inversions over sparse major-13-sus4
+13. Prefer complete major-triad ♯11 inversions over sparse major-13-sus4
     spellings
-15. Prefer a complete major-triad inversion over a seventh-family chord where
+14. Prefer a complete major-triad inversion over a seventh-family chord where
     the bass is only an add-extension
-16. Prefer root-position diminished 7th
-17. Prefer dominant 7th slash over non-dominant seventh-family slash
-18. Prefer a reading that names every tone over one that drops a tone, unless
+15. Prefer root-position diminished 7th
+16. Prefer dominant 7th slash over non-dominant seventh-family slash
+17. Prefer a reading that names every tone over one that drops a tone, unless
     that would promote rarer altered bookkeeping above a lower-cost idiomatic
     shell
-19. Prefer a lower-cost add-chord reading over an unusual seventh-family
+18. Prefer a lower-cost add-chord reading over an unusual seventh-family
     spelling that omits the third
-20. Prefer a harmonic-minor tonic over a split-third major-triad inversion
-21. Prefer a lower-cost major-seventh-bass inversion over a slash reading where
+19. Prefer a harmonic-minor tonic over a split-third major-triad inversion
+20. Prefer a lower-cost major-seventh-bass inversion over a slash reading where
     the bass is only a remote color tone
-22. Prefer fewer altered/tension colors
-23. Prefer diatonic chords
-24. Prefer a root-position relative-minor seventh over the equivalent
+21. Prefer fewer altered/tension colors
+22. Prefer diatonic chords
+23. Prefer a root-position relative-minor seventh over the equivalent
     major-sixth slash reading
-25. Prefer the tonic chord
-26. Prefer a complete triad with add-tone extensions over an unusual or sparse
+24. Prefer the tonic chord
+25. Prefer a complete triad with add-tone extensions over an unusual or sparse
     seventh-family reading that turns the same pitches into remote color
-27. Prefer natural extensions (9/11/13) over add-tones, then fewer overall,
+26. Prefer natural extensions (9/11/13) over add-tones, then fewer overall,
     unless that would reward an incomplete slash chord
-28. Prefer root position
-29. Prefer the more common name when the corpus shows a strong preference
+27. Prefer root position
+28. Prefer the more common name when the corpus shows a strong preference
     between otherwise equivalent spellings
-30. Prefer cleaner spelling for otherwise tied tritone-related flat-five
+29. Prefer cleaner spelling for otherwise tied tritone-related flat-five
     dominant readings
-31. Prefer more conventional inversion, based on the bass tone's named role in
+30. Prefer more conventional inversion, based on the bass tone's named role in
     the candidate rather than its raw interval alone
-32. Prefer 7th chords over triads when both fit and the seventh is actually
+31. Prefer 7th chords over triads when both fit and the seventh is actually
     sounding, unless the seventh-family spelling is a suspended slash label with
     no third competing against a complete sixth-chord reading
-33. Prefer fewer extensions
-34. Avoid suspended chords
-35. Prefer the reading whose members spell more cleanly in context
+32. Prefer fewer extensions
+33. Avoid suspended chords
+34. Prefer the reading whose members spell more cleanly in context
 
 If all of these rules still have not produced a winner, there is a deterministic
 fallback: sort by root pitch class numerically. This ensures the output is
