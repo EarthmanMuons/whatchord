@@ -15,7 +15,7 @@ your device.
 <p align="center">
   <img
     src="docs/site/public/images/theme_modes.webp"
-    alt="WhatChord identifying a Bm7(b5) chord from the notes B, D, F, and A, shown in light and dark themes."
+    alt="WhatChord identifying a Bm7(b5) chord from the notes B, D, F, and A, shown in its light, dark, and Colorful looks."
     width="640"
   >
 </p>

@@ -42,6 +42,7 @@ const siteScenes = [
   "explore_modes",
   "theme-light",
   "theme-dark",
+  "theme-colorful",
   "status-light",
   "status-dark",
 ];
@@ -81,7 +82,7 @@ const allScenes = {
 };
 
 // Anything that is not a device names scenes: "2-key", "key", or "2", and
-// "theme" for both themes.
+// "theme" for every look.
 const chosen = process.argv.slice(2);
 const isNamedBy = (scene, word) => {
   const bare = scene.replace(/^\d-/, "");
@@ -105,7 +106,7 @@ if (chosen.includes("--list")) {
   console.log(list);
   process.exit();
 }
-// Both halves of the theme picture have to match.
+// All the parts of the theme picture have to match.
 if (words.some((word) => /^theme-/.test(word))) words.push("theme");
 const unknown = words.filter(
   (word) =>
@@ -498,11 +499,14 @@ async function updateSite() {
       ...["-strip", "-quality", "90", path.join(siteDir, `${name}.webp`)],
     ]);
   }
-  // A script from toolbox-envy that splits the picture along its diagonal.
+  // A script from toolbox-envy that joins the pictures along diagonals.
   if (taken.some((name) => name.startsWith("theme-"))) {
     await run("diagmerge", [
+      // The long middle part needs more area to look as large as the others.
+      ...["--shares", "28,43,29"],
       shot("theme-light"),
       shot("theme-dark"),
+      shot("theme-colorful"),
       path.join(siteDir, "theme_modes.webp"),
     ]);
   }

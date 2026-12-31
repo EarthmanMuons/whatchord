@@ -62,11 +62,11 @@ final scenes = <String, Scene>{
   'whatkey': Scene(_key),
   'why_this_chord': Scene(_why),
   'explore_modes': Scene(exploreMinorSeventh),
-  for (final look in [AppLook.light, AppLook.dark])
+  for (final look in [AppLook.light, AppLook.dark, AppLook.colorful])
     'theme-${look.name}': Scene(
       (s) async {
         await s.play([59, 62, 65, 69]);
-        // One of the pair shows the pedal in use.
+        // One of them shows the pedal in use.
         if (look == AppLook.dark) await s.holdPedal();
       },
       look: look,
