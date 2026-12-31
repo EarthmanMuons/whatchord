@@ -208,7 +208,7 @@ button {
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .sym b {
@@ -219,6 +219,7 @@ button {
 
 .sym-bass {
   color: var(--text-2);
+  white-space: nowrap;
 }
 
 /* ─── Navigation ──────────────────────────────────────────────── */
@@ -522,9 +523,17 @@ button {
   min-height: calc(100svh - 64px - var(--piano-height));
 }
 
+.stage-chord {
+  container-type: inline-size;
+}
+
+/* A long symbol shrinks to stay on one line. Its characters average under
+   0.46em wide. */
 .stage-chord > .sym {
+  --size: clamp(4.5rem, min(16vw, 34vh), 15rem);
+
   min-height: 1em;
-  font-size: clamp(4.5rem, min(16vw, 34vh), 15rem);
+  font-size: min(var(--size), 100cqw / (var(--length, 1) * 0.46));
 }
 
 .stage-name {
@@ -747,15 +756,16 @@ button {
 
 /* Sits at the end of the page and sticks to the bottom of the window. The
    wrapper keeps its size and lets clicks through, so nothing moves when the
-   piano shrinks or slides away inside it. */
+   piano shrinks or slides away inside it. The extra height is for the tab. */
 .home-dock {
+  --dock-height: calc(var(--piano-height) + 48px);
+
   position: sticky;
   bottom: 0;
   z-index: 5;
-  height: var(--piano-height);
-  margin-top: calc(var(--piano-height) * -1);
+  height: var(--dock-height);
+  margin-top: calc(var(--dock-height) * -1);
   overflow: clip;
-  overflow-clip-margin: 48px;
   pointer-events: none;
 }
 
@@ -795,11 +805,13 @@ button {
   border-bottom: 0;
 }
 
+/* Shrinks a long symbol to fit beside the button. */
 .dock-tab .sym {
-  font-size: 2rem;
+  font-size: clamp(1.1rem, (100vw - 13rem) / (var(--length, 1) * 0.46), 2rem);
 }
 
 .dock-tab button {
+  flex: none;
   min-height: 46px;
   padding: 0 12px;
   font-weight: 600;
@@ -834,7 +846,7 @@ button {
   }
 
   .stage-chord > .sym {
-    font-size: 5rem;
+    --size: 5rem;
   }
 
   .stage h1 {
@@ -861,7 +873,11 @@ button {
   }
 
   .dock-tab {
+    right: 0;
     bottom: 104px;
+    gap: 8px;
+    padding-left: 14px;
+    border-right: 0;
   }
 
   /* No margin to hang in, so the mark sits above the words. */
