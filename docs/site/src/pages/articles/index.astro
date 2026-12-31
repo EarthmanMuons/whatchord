@@ -10,7 +10,13 @@ const articles = (await getCollection("articles")).sort(
   (a, b) => a.data.indexOrder - b.data.indexOrder,
 );
 const inGroup = (group: string) =>
-  articles.filter((article) => article.data.group === group).map(articleItem);
+  articles
+    .filter(({ data }) => data.group === group && !data.snapshot)
+    .map(articleItem);
+const snapshots = articles
+  .filter(({ data }) => data.snapshot)
+  .map(articleItem)
+  .sort((a, b) => (b.month ?? "").localeCompare(a.month ?? ""));
 ---
 
 <BaseLayout
@@ -35,6 +41,16 @@ const inGroup = (group: string) =>
     <section>
       <h2 id="technical-deep-dives">How it’s built</h2>
       <ArticleList items={inGroup("technical")} />
+    </section>
+    <section>
+      <h2 id="snapshots">What we tried and measured</h2>
+      <div>
+        <p class="group-intro">
+          Write-ups of work from a particular month. The app has changed since,
+          so each one is dated and says what is different now.
+        </p>
+        <ArticleList items={snapshots} />
+      </div>
     </section>
     <section>
       <h2 id="research-projects">Research notes</h2>

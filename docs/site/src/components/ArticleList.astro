@@ -1,7 +1,10 @@
 ---
+import { formatMonth } from "../data/articleItems";
+
 interface Item {
   description: string;
   href: string;
+  month?: string;
   title: string;
 }
 
@@ -16,6 +19,9 @@ const { items } = Astro.props;
   {items.map((item) => (
     <li>
       <a href={item.href}>{item.title}</a>
+      {item.month && (
+        <time datetime={item.month}>{formatMonth(item.month)}</time>
+      )}
       <p>{item.description}</p>
     </li>
   ))}

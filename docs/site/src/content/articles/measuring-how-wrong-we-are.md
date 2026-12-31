@@ -39,6 +39,12 @@ related:
   - "million-chord-annotations"
   - "benchmarking-on-hardware-you-dont-control"
   - "chord-recognition-algorithm"
+snapshot:
+  month: "2026-07"
+  note:
+    'This tour covers ideas we had measured by July 2026. The <a
+    href="https://github.com/EarthmanMuons/whatchord/tree/main/research">research
+    archive</a> has the experiments since then.'
 socialDescription:
   "WhatChord has a growing collection of well-measured bad ideas. Here is why
   reproducible negative results matter as much as features that ship."
