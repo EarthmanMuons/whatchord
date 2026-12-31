@@ -1,37 +1,53 @@
-// Draws Google Play's feature graphic with the app's own lettering. Run by
-// capture.mjs.
+// Draws Google Play's feature graphic and the website's link preview with the
+// app's own lettering and piano. Run by capture.mjs.
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:whatchord_app/core/core.dart';
+import 'package:whatchord_app/features/piano/widgets/piano_keyboard/piano_keyboard.dart';
 import 'package:whatchord_app/features/theory/theory.dart';
 
 const _outDir = String.fromEnvironment('OUT');
 
-/// Google Play takes no other size.
-const _size = Size(1024, 500);
-
 void main() {
-  testWidgets('feature graphic', (tester) async {
+  // Google Play takes no other size.
+  _draw(
+    'feature-graphic',
+    const Size(1024, 500),
+    AppLook.colorful,
+    const _Graphic(),
+  );
+
+  _draw(
+    'homepage_social',
+    const Size(1200, 630),
+    AppLook.dark,
+    const _Preview(),
+  );
+}
+
+void _draw(String name, Size size, AppLook look, Widget picture) {
+  testWidgets(name, (tester) async {
     debugDisableShadows = false;
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = _size;
+      ..physicalSize = size;
     addTearDown(tester.view.reset);
 
     final boundary = GlobalKey();
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: buildAppTheme(palette: AppPalette.blue, look: AppLook.colorful),
+        theme: buildAppTheme(palette: AppPalette.blue, look: look),
         home: RepaintBoundary(
           key: boundary,
-          child: const Material(child: _Graphic()),
+          child: Material(child: picture),
         ),
       ),
     );
@@ -48,11 +64,136 @@ void main() {
       final image = await page.toImage();
       final png = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
-      File('$_outDir/feature-graphic.png')
-          .writeAsBytesSync(png!.buffer.asUint8List());
+      File('$_outDir/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
     });
     debugDisableShadows = true;
   });
+}
+
+/// A link preview laid out like the top of the website's home page. The words
+/// stay large because most apps show these small.
+class _Preview extends StatelessWidget {
+  const _Preview();
+
+  static const _margin = 64.0;
+  static const _pianoHeight = 190.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme.titleLarge!
+        .copyWith(color: colors.onSurface, height: 1.15);
+    return ColoredBox(
+      color: colors.surface,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _margin),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 11,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          height: 236,
+                          child: const ChordSymbolText(
+                            parts: ChordSymbolDisplayParts(
+                              root: 'B♭',
+                              quality: 'm7',
+                              bass: null,
+                            ),
+                            maxSize: 250,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          'B♭ minor seventh',
+                          style: text.copyWith(fontSize: 34),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 48),
+                  Expanded(
+                    flex: 10,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            DecoratedBox(
+                              // Shows through the keys cut out of the logo.
+                              decoration: const ShapeDecoration(
+                                shape: CircleBorder(
+                                  side: BorderSide(
+                                    color: Color(0xFF3C6090),
+                                    width: 4,
+                                  ),
+                                ),
+                                color: Colors.white,
+                              ),
+                              child: SvgPicture.asset(
+                                'assets/logos/whatchord_logo_circle.svg',
+                                width: 60,
+                                colorFilter: const ColorFilter.mode(
+                                  Color(0xFF3C6090),
+                                  BlendMode.srcIn,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 18),
+                            Text.rich(
+                              const TextSpan(
+                                text: 'What',
+                                children: [
+                                  TextSpan(
+                                    text: 'Chord',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              style: text.copyWith(
+                                fontSize: 40,
+                                fontWeight: FontWeight.w400,
+                                letterSpacing: -0.8,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 32),
+                        Text(
+                          'Names the chords you play.',
+                          style: text.copyWith(
+                            fontSize: 54,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          PianoKeyboard(
+            whiteKeyCount: 22,
+            firstMidiNote: 41,
+            height: _pianoHeight,
+            highlightedNoteNumbers: const {58, 61, 65, 68},
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Notes flowing into the names they could have, with the best one lit.

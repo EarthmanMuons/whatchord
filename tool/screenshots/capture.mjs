@@ -35,17 +35,7 @@ const storeScenes = [
 const tabletScenes = storeScenes.filter((scene) => scene !== "6-why");
 // Every Android tablet picture is already landscape.
 const ipadScenes = [...tabletScenes, "7-landscape"];
-const siteScenes = [
-  "real_time",
-  "whatkey",
-  "why_this_chord",
-  "explore_modes",
-  "theme-light",
-  "theme-dark",
-  "theme-colorful",
-  "status-light",
-  "status-dark",
-];
+const siteScenes = ["whatkey", "theme-light", "theme-dark", "theme-colorful"];
 
 // 9:41 on the day of the first iPhone, which iPads show beside the time.
 const clock = new Date(2007, 0, 9, 9, 41).toISOString();
@@ -69,11 +59,10 @@ const jobs = {
   iphone: () => ios("iphone", "iPhone 18 Pro Max"),
   ipad: () => ios("ipad", "iPad Pro 13-inch (M5)"),
   android,
-  videos: film,
   graphic,
 };
 // Drawn without a device, and with no scenes to choose from.
-const extras = ["videos", "graphic"];
+const extras = ["graphic"];
 const allScenes = {
   iphone: [...storeScenes, ...siteScenes],
   ipad: ipadScenes,
@@ -132,7 +121,6 @@ const hasWork = (name) =>
 const devices = chosen.filter(
   (name) => jobs[name] && !(words.length && extras.includes(name)),
 );
-if (devices.includes("iphone")) devices.push("videos");
 const names = Object.keys(jobs).filter(
   (name) =>
     (!devices.length || devices.includes(name) || chosen.includes(name)) &&
@@ -420,37 +408,18 @@ async function until(ready, problem = "Timed out waiting to start.") {
   }
 }
 
-// Films the videos without a device, under the status bar the iPhone showed.
-async function film() {
-  const bar = (look) => path.join(outDir, `status-${look}.png`);
-  const strip = (look) => [
-    path.join(outDir, `iphone/status-${look}.png`),
-    ...["-crop", "1320x186+0+0", "+repage", "-colorspace", "Gray"],
-  ];
-  const lift = (color) => [
-    ...["-background", color, "-alpha", "shape", "-resize", "50%"],
-  ];
-  // Only the light page shows the black island, so the dark bar borrows it.
-  await run("magick", [
-    ...strip("light"),
-    "-negate",
-    ...lift("black"),
-    bar("light"),
-  ]);
-  await run("magick", [
-    ...["(", ...strip("dark"), ...lift("white"), ")"],
-    ...["(", bar("light"), "-crop", "200x93+230+0", "+repage", ")"],
-    ...["-geometry", "+230+0", "-composite", bar("dark")],
-  ]);
-  await render("videos_test.dart");
-}
-
 async function graphic() {
   await render("graphic_test.dart");
   const file = path.join(outDir, "feature-graphic.png");
   // Google Play turns away graphics with transparency.
   await run("magick", [file, "-alpha", "off", "-strip", file]);
   console.log("feature-graphic.png");
+  await run("magick", [
+    path.join(outDir, "homepage_social.png"),
+    ...["-alpha", "off", "-strip", "-quality", "92"],
+    path.join(siteDir, "homepage_social.jpg"),
+  ]);
+  console.log("homepage_social.jpg");
 }
 
 // Runs one of the scripts that draw the app without a device.
@@ -488,15 +457,10 @@ async function render(file) {
 async function updateSite() {
   const taken = names.includes("iphone") ? scenesFor("iphone") : [];
   const shot = (name) => path.join(outDir, "iphone", `${name}.png`);
-  for (const name of [
-    "real_time",
-    "whatkey",
-    "why_this_chord",
-    "explore_modes",
-  ].filter((name) => taken.includes(name))) {
+  if (taken.includes("whatkey")) {
     await run("magick", [
-      shot(name),
-      ...["-strip", "-quality", "90", path.join(siteDir, `${name}.webp`)],
+      shot("whatkey"),
+      ...["-strip", "-quality", "90", path.join(siteDir, "whatkey.webp")],
     ]);
   }
   // A script from toolbox-envy that joins the pictures along diagonals.
@@ -509,12 +473,5 @@ async function updateSite() {
       shot("theme-colorful"),
       path.join(siteDir, "theme_modes.webp"),
     ]);
-  }
-  if (!names.includes("videos")) return;
-  for (const name of ["real_time", "explore_modes"]) {
-    copyFileSync(
-      path.join(outDir, `${name}.mp4`),
-      path.join(siteDir, `${name}.mp4`),
-    );
   }
 }
