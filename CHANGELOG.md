@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Rate WhatChord, a new row in Settings, opens the app's page in the App Store
+  or Google Play.
+
 ## [2026.12.30] - 2026-12-30
 
 ### Added
