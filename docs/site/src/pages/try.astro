@@ -10,21 +10,21 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   canonicalPath={"/try"}
   currentNav="try"
   description={
-    "Identify a chord right in your browser. Type notes or MIDI numbers and WhatChord names the voicing using the same engine that powers the app."
+    "Find out what chord you’re playing. Press the piano keys or type the notes to see the chord’s name, its inversion, and the other names it could have. Free, in your browser."
   }
   image={"/images/try_social.jpg"}
   imageAlt={"WhatChord: Identify a chord in your browser"}
   socialDescription={
-    "Type notes, get the chord name and its alternatives. The same on-device engine that powers the WhatChord app, running in your browser."
+    "Press the piano keys or type the notes to see the chord’s name and the other names it could have. Free, in your browser."
   }
-  socialTitle={"Try WhatChord - Identify a Chord"}
+  socialTitle={"Piano Chord Identifier"}
   styles={["/css/try.css"]}
-  title={"Try It - Identify a Chord | WhatChord"}
+  title={"Piano Chord Identifier: Name a Chord From Its Notes | WhatChord"}
 >
   <main id="content" class="try">
     <div class="try-columns">
       <section class="try-result" aria-labelledby="try-title">
-        <h1 id="try-title">Name a chord</h1>
+        <h1 id="try-title">Piano chord identifier</h1>
         <div id="chosen" aria-live="polite">
           <p class="try-loading needs-js">Loading</p>
           <noscript>
@@ -163,6 +163,53 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           play, and explains its choices. It’s free, with no ads.
         </p>
         <StoreBadges />
+      </section>
+
+      <section class="try-about">
+        <h2>What chord is this?</h2>
+        <p>
+          Press the notes you’re playing, or type them in, and WhatChord names
+          the chord. The lowest note counts as the bass, so inversions work too:{" "}
+          <a class="notes" href="/try?notes=E+G+C&key=C%3Amaj">
+            E-G-C
+          </a>{" "}
+          is <span class="chord">C/E</span>, a C major chord with E at the
+          bottom. It also knows extended and altered chords, such as{" "}
+          <a class="notes" href="/try?notes=G+B+D+F+A%23&key=C%3Amaj">
+            G-B-D-F-A♯
+          </a>
+          , which is <span class="chord">G7♯9</span>.
+        </p>
+
+        <h2>When a chord has two names</h2>
+        <p>
+          <span class="chord">C6</span> and <span class="chord">Am7/C</span> are
+          the same four notes, so WhatChord uses the key to choose between them.
+          It puts <span class="chord">C6</span> first{" "}
+          <a href="/try?notes=C+E+G+A&key=C%3Amaj">in C major</a> and{" "}
+          <span class="chord">Am7/C</span> first{" "}
+          <a href="/try?notes=C+E+G+A&key=G%3Amaj">in G major</a>. Set the key
+          to match your song, and check the other names if the first one doesn’t
+          fit. There are more examples in{" "}
+          <a href="/articles/why-chord-naming-is-hard.html">
+            Why Chord Naming Is Harder Than It Looks
+          </a>
+          .
+        </p>
+
+        <h2>Chords without the root</h2>
+        <p>
+          Pianists often leave out the root when a bassist is playing it. Choose
+          Ensemble to name those voicings. On its own,{" "}
+          <a class="notes" href="/try?notes=E+Bb+D+G&key=C%3Amaj">
+            E-B♭-D-G
+          </a>{" "}
+          is <span class="chord">Em7(♭5)</span>. With a bassist on C, it’s{" "}
+          <a class="chord" href="/try?notes=E+Bb+D+G&key=C%3Amaj&mode=ensemble">
+            C9
+          </a>
+          .
+        </p>
       </section>
     </div>
 

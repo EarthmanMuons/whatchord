@@ -81,7 +81,8 @@
   // Matches the static <title> in try.html; restored when there is no result
   // to show. The Worker overrides the served title for seeded links, so we
   // cannot read this back from document.title at boot.
-  var DEFAULT_TITLE = "Try It - Identify a Chord | WhatChord";
+  var DEFAULT_TITLE =
+    "Piano Chord Identifier: Name a Chord From Its Notes | WhatChord";
 
   var els = {
     notes: document.getElementById("notes-input"),
