@@ -13,22 +13,46 @@ const featuredArticles = (await getCollection("articles"))
   .sort((a, b) => a.data.featuredOrder! - b.data.featuredOrder!)
   .map(articleItem);
 const scaleChords = ["C", "Dm", "Em", "F", "G", "Am", "Bdim"];
+// Tells search engines the site's name and that the app is free.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: "WhatChord",
+      url: Astro.site,
+    },
+    {
+      "@type": "MobileApplication",
+      name: "WhatChord",
+      description:
+        "Names the chords you play on a MIDI keyboard, follows the key, and explains its choices.",
+      url: Astro.site,
+      image: new URL("/images/homepage_social.jpg", Astro.site),
+      applicationCategory: "MultimediaApplication",
+      operatingSystem: "iOS, iPadOS, Android",
+      offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+      sameAs: [
+        "https://apps.apple.com/us/app/whatchord-midi/id6758409779",
+        "https://play.google.com/store/apps/details?id=com.earthmanmuons.whatchord",
+        "https://github.com/EarthmanMuons/whatchord",
+      ],
+    },
+  ],
+};
 ---
 
 <BaseLayout
   currentNav="home"
+  structuredData={structuredData}
   description={
-    "Identify chords from live MIDI or manual note entry, follow the key as you play, then explore chords, scales, voicings, and harmonic context. Free, no ads, all on-device."
+    "WhatChord names the chords you play on a MIDI keyboard, follows the key, and explains its choices. Free and open source, with no ads, for iPhone, iPad, and Android."
   }
   socialDescription={
     "WhatChord names the chords you play. Connect a MIDI keyboard or enter notes by hand. Free, open source, and available for iPhone, iPad, and Android."
   }
-  socialTitle={
-    "WhatChord - Chord Identification, Key Detection, and Harmony Exploration"
-  }
-  title={
-    "WhatChord - Chord Identification, Key Detection, and Harmony Exploration"
-  }
+  socialTitle={"WhatChord: Real-Time Chord Identifier for MIDI Keyboards"}
+  title={"WhatChord: Real-Time Chord Identifier for MIDI Keyboards"}
 >
   <main id="content" class="home">
     <section class="stage" data-notes="58 61 65 68">
