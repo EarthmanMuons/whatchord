@@ -13,7 +13,7 @@ cta:
     Android, with no subscription and no ads."
   secondary:
     href: "/try"
-    label: "Try identifying chords in your browser →"
+    label: "Try identifying chords in your browser"
     lead: "Prefer not to install?"
   storeBadges: true
   title: "See the engine behind the numbers."
@@ -325,7 +325,7 @@ So we measured reliability against workload size directly, 400 samples at each
 size, to find how small the workload can get before resolution and jitter start
 to dominate:
 
-<table class="score-table">
+<table class="article-table">
   <thead>
     <tr>
       <th>Iterations</th>

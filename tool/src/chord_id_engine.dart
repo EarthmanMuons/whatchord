@@ -92,6 +92,8 @@ class ChordIdResult {
     required this.candidates,
     required this.warnings,
     required this.errors,
+    this.pitchClasses = const [],
+    this.midi = const [],
   });
 
   final bool ok;
@@ -100,6 +102,13 @@ class ChordIdResult {
   /// spelling preserved and duplicate MIDI numbers collapsed, e.g. for input
   /// "E G C" -> ["E", "G", "C"].
   final List<String> notes;
+
+  /// Distinct pitch classes of the input, however they were spelled.
+  final List<int> pitchClasses;
+
+  /// The accepted MIDI numbers, lowest first, or empty when any note was given
+  /// by name and so has no octave.
+  final List<int> midi;
   final String bass;
   final String key;
   final List<ChordIdCandidate> candidates;
@@ -108,7 +117,13 @@ class ChordIdResult {
 
   Map<String, Object?> toJson() => <String, Object?>{
     'ok': ok,
-    'input': <String, Object?>{'notes': notes, 'bass': bass, 'key': key},
+    'input': <String, Object?>{
+      'notes': notes,
+      'pitchClasses': pitchClasses,
+      'midi': midi,
+      'bass': bass,
+      'key': key,
+    },
     'candidates': [for (final c in candidates) c.toJson()],
     'warnings': warnings,
     'errors': errors,
@@ -214,6 +229,10 @@ ChordIdResult identifyChord(
   );
 
   final noteLabels = inputNoteLabels(parsed, tonality: tonality);
+  final pitchClasses = pcs.toSet().toList();
+  final registers = midi.length == pcs.length
+      ? (midi.toSet().toList()..sort())
+      : const <int>[];
 
   final bassPreserved = parsed.pcLabels[bassPc];
   final bassLabel = noteDisplayLabel(
@@ -235,6 +254,8 @@ ChordIdResult identifyChord(
     return ChordIdResult(
       ok: true,
       notes: noteLabels,
+      pitchClasses: pitchClasses,
+      midi: registers,
       bass: bassLabel,
       key: keyLabel,
       candidates: const [],
@@ -284,6 +305,8 @@ ChordIdResult identifyChord(
   return ChordIdResult(
     ok: true,
     notes: noteLabels,
+    pitchClasses: pitchClasses,
+    midi: registers,
     bass: bassLabel,
     key: keyLabel,
     candidates: candidates,

@@ -9,7 +9,7 @@ cta:
     internet required."
   secondary:
     href: "/try"
-    label: "Name chords in a key in your browser →"
+    label: "Name chords in a key in your browser"
     lead: "Prefer not to install?"
   storeBadges: true
   title: "Watch the degrees as you play."
@@ -497,16 +497,13 @@ spells the notes inside a chord, applied to the roots themselves.
 ## Tendency and Function
 
 Scale degrees describe both melodic tendencies and harmonic functions. As a
-note, the leading tone tends to rise to the tonic. As chord roots,
-<span class="chord">V</span> tends toward <span class="chord">I</span>, while
-<span class="chord">ii</span> commonly prepares <span class="chord">V</span>.
-These relationships transpose from one major key to another because they follow
-degrees rather than letters.
+note, the leading tone tends to rise to the tonic. As chord roots, `V` tends
+toward `I`, while `ii` commonly prepares `V`. These relationships transpose from
+one major key to another because they follow degrees rather than letters.
 
 This is why analysis so often reduces to a handful of numerals. A progression of
-<span class="chord">ii</span>-<span class="chord" >V</span >-<span class="chord">I</span>
-behaves the same in every major key because it is a statement about degrees: the
-supertonic moving to the dominant, the dominant resolving home.
+`ii-V-I` behaves the same in every major key because it is a statement about
+degrees: the supertonic moving to the dominant, the dominant resolving home.
 
 ## How WhatChord Uses Scale Degrees
 

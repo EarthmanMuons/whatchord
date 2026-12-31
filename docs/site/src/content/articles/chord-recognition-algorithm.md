@@ -12,7 +12,7 @@ cta:
     "Free for iOS and Android. No subscription, no ads, all analysis on-device."
   secondary:
     href: "/try"
-    label: "Try identifying chords in your browser →"
+    label: "Try identifying chords in your browser"
     lead: "Prefer not to install?"
   storeBadges: true
   title: "See it in action."
@@ -49,7 +49,8 @@ title: "Building a Real-Time Chord Recognizer"
 The first intuition when building a chord recognizer is to build a dictionary.
 There are only 12 pitch classes, which means there are only `2^12 = 4096`
 possible pitch-class sets. Store a name for each set, and when a user plays
-C-E-G, look up C-E-G and return "<span class="chord">C major</span>."
+<span class="notes">C-E-G</span>, look up <span class="notes">C-E-G</span> and
+return "C major."
 
 The problem is not memory. Four thousand entries is trivial. The problem is
 meaning. A pitch-class set does not contain enough information to decide what
@@ -74,17 +75,18 @@ list of chord interpretations comes out at the bottom. A separate
 live snapshots become stable chord events.
 
 <div class="pipeline-flow">
-  <div class="pf-endpoint">
-    Input: sounding pitch classes + bass note + analysis context
+  <div class="pf-box pf-data">
+    <div class="pf-name">Input</div>
+    <div class="pf-sub">Sounding pitch classes + bass note + analysis context</div>
   </div>
-  <div class="pf-arrow">↓</div>
+  <div class="pf-arrow" aria-hidden="true"></div>
   <div class="pf-box">
     <div class="pf-name">Pitch-class bitmask</div>
     <div class="pf-sub">
       12-bit integer: one bit per semitone in the octave
     </div>
   </div>
-  <div class="pf-arrow">↓</div>
+  <div class="pf-arrow" aria-hidden="true"></div>
   <div class="pf-box">
     <div class="pf-name">Candidate generation</div>
     <div class="pf-sub">
@@ -92,7 +94,7 @@ live snapshots become stable chord events.
       tightly constrained implied roots
     </div>
   </div>
-  <div class="pf-arrow">↓</div>
+  <div class="pf-arrow" aria-hidden="true"></div>
   <div class="pf-box">
     <div class="pf-name">Explanation cost</div>
     <div class="pf-sub">
@@ -100,7 +102,7 @@ live snapshots become stable chord events.
       core tones are free, everything else costs
     </div>
   </div>
-  <div class="pf-arrow">↓</div>
+  <div class="pf-arrow" aria-hidden="true"></div>
   <div class="pf-box">
     <div class="pf-name">Ranking</div>
     <div class="pf-sub">
@@ -108,9 +110,10 @@ live snapshots become stable chord events.
       rules override when cost alone would pick the wrong answer
     </div>
   </div>
-  <div class="pf-arrow">↓</div>
-  <div class="pf-endpoint">
-    Output: top ranked chord candidates, result cached in LRU
+  <div class="pf-arrow" aria-hidden="true"></div>
+  <div class="pf-box pf-data">
+    <div class="pf-name">Output</div>
+    <div class="pf-sub">Top ranked chord candidates, result cached in LRU</div>
   </div>
 </div>
 
@@ -462,7 +465,7 @@ for everything else it asks a reader to accept. The lowest cost is the best fit.
         missing is rejected; those same tones are add tones or sixths.
         An 11 or 13 with no 9 under it pays a small surcharge (it is
         really an add-tone wearing a stack name), waived for an 11 in
-        the bass (the sus-pedal idiom, Am7/D). On marked-vocabulary
+        the bass (the sus-pedal idiom, <span class="chord">Am7/D</span>). On marked-vocabulary
         hosts (a 13 on a half-diminished or minor-major seventh) the
         price is multiplied by 1.75.
       </td>
@@ -504,7 +507,7 @@ for everything else it asks a reader to accept. The lowest cost is the best fit.
         the name fails to integrate: an added ♭9 or ♯9 alongside other
         colors pays 0.15, and a ♭9 on a major sixth or seventh chord
         among other colors pays 0.3. A lone chromatic color (the
-        harmonic-minor C6♭9, the Phrygian Cmadd♭9) is untouched.
+        harmonic-minor <span class="chord">C6♭9</span>, the Phrygian <span class="chord">Cmadd♭9</span>) is untouched.
         Fifthless minor-major ♭9+11 stacks pay 0.9 because they are
         usually chromatic bookkeeping rather than normal minor-major
         vocabulary.
@@ -515,11 +518,11 @@ for everything else it asks a reader to accept. The lowest cost is the best fit.
       <td class="neg mono">0.5 / 0.75</td>
       <td>
         A ♯11 or ♭13 with no fifth-slot tone sounding reads as the
-        altered fifth instead: C-E-G♭ is C(♭5), not a fifthless
-        Cadd♯11, and G-B-F-A-D♯ is G7♯5(9), not G9♭13. Fifthless
-        major-family Lydian stacks with a supporting ninth (D♭maj9♯11)
+        altered fifth instead: <span class="notes">C-E-G♭</span> is <span class="chord">C(♭5)</span>, not a fifthless
+        <span class="chord">Cadd♯11</span>, and <span class="notes">G-B-F-A-D♯</span> is <span class="chord">G9♯5</span>, not <span class="chord">G9♭13</span>. Fifthless
+        major-family Lydian stacks with a supporting ninth (<span class="chord">D♭maj9♯11</span>)
         and the harmonic-minor m(maj7)♭13 idiom are exempt, as are
-        minor-third flat-five hosts like Em7(♭5,♭13), whose flat five
+        minor-third flat-five hosts like <span class="chord">Em7(♭5,♭13)</span>, whose flat five
         already occupies the slot.
       </td>
     </tr>
@@ -556,7 +559,7 @@ for everything else it asks a reader to accept. The lowest cost is the best fit.
         suspended tone 0.7; unexplained 1.0. Diminished and augmented
         chords invert freely, so their fifth in the bass counts as a
         plain core tone rather than an altered fifth. A complete plain
-        triad over its added-ninth bass (the D/E idiom) is treated as
+        triad over its added-ninth bass (the <span class="chord">D/E</span> idiom) is treated as
         an upper-structure pedal instead.
       </td>
     </tr>
@@ -565,7 +568,7 @@ for everything else it asks a reader to accept. The lowest cost is the best fit.
       <td class="neg mono">0.45</td>
       <td>
         A three-tone root-third-sixth set is better read as the
-        relative minor's triad (C-E-A as Am/C, not C6)
+        relative minor's triad (<span class="notes">C-E-A</span> as <span class="chord">Am/C</span>, not <span class="chord">C6</span>)
       </td>
     </tr>
   </tbody>
@@ -601,11 +604,12 @@ stacked extension regardless of which lower stack members are also sounding,
 matching [common chord-symbol practice](chord-symbols.html) where the inner
 extensions are freely omitted. Without a 7th, the same pitch class is labeled as
 an add tone instead, with one hard exception: a bare major or minor triad plus a
-major sixth is a sixth chord (C6, Cm6), so its add13 relabeling is rejected
-outright rather than merely priced higher. The rejection spares the case where
-the sixth is the bass, since the add13 label folds into the slash and the
-reading survives as the conventional triad-over-sixth-bass symbol (A-C-E as
-C/A).
+major sixth is a sixth chord (<span class="chord">C6</span>,
+<span class="chord">Cm6</span>), so its add13 relabeling is rejected outright
+rather than merely priced higher. The rejection spares the case where the sixth
+is the bass, since the add13 label folds into the slash and the reading survives
+as the conventional triad-over-sixth-bass symbol
+(<span class="notes">A-C-E</span> as <span class="chord">C/A</span>).
 
 Interval 3 is normally a minor third, but the analyzer allows a few narrow
 musical exceptions where that pitch clearly functions as sharp-nine color
@@ -675,12 +679,14 @@ This is not an isolated case. Several common note sets produce near-identical
 costs for multiple plausible interpretations, and the cost alone cannot
 distinguish which one a musician would name:
 
-- C-E-G-A: <span class="chord">C6</span> vs. <span class="chord">Am7/C</span>
-  (identical costs; which reading wins depends on context and function)
-- B-E-G with B in the bass: <span class="chord">Em/B</span> vs.
-  <span class="chord">G6/B</span> (the complete triad should beat an inverted
-  6th-chord spelling whose fifth is absent)
-- B-D-F-A♭: <span class="chord">Bdim7</span> vs.
+- <span class="notes">C-E-G-A</span>: <span class="chord">C6</span> vs.
+  <span class="chord">Am7/C</span> (identical costs; which reading wins depends
+  on context and function)
+- <span class="notes">B-E-G</span> with B in the bass:
+  <span class="chord">Em/B</span> vs. <span class="chord">G6/B</span> (the
+  complete triad should beat an inverted 6th-chord spelling whose fifth is
+  absent)
+- <span class="notes">B-D-F-A♭</span>: <span class="chord">Bdim7</span> vs.
   <span class="chord">G♯dim7/B</span> vs. <span class="chord">Ddim7/C♭</span>
   vs. <span class="chord">Fdim7/C♭</span> (C♭ = B enharmonically; all four
   readings cost identically due to dim7 symmetry)
@@ -728,8 +734,9 @@ raw numeric window.
    remote slash reinterpretations
 9. Prefer flat-nine-bass dominant shells over remote minor-major or diminished
    reinterpretations
-10. Prefer the cleaner-spelled reading of tritone-twin extended dominants (C7alt
-    vs G♭(9,♯11) shapes), unless one side is a complete natural-thirteenth stack
+10. Prefer the cleaner-spelled reading of tritone-twin extended dominants
+    (<span class="chord">C7alt</span> vs <span class="chord">G♭(9,♯11)</span>
+    shapes), unless one side is a complete natural-thirteenth stack
 11. Prefer stable extended dominant inversions over altered-fifth dominant slash
 12. Prefer a complete altered dominant thirteenth over an altered
     minor-thirteenth reading with rarer color
@@ -803,18 +810,18 @@ measurement, dead ends, and pruning work in detail.
 
 ## Ensemble mode
 
-A pianist comping over a bassist might play <span class="chord">E-B♭-D-A</span>
-to mean <span class="chord">C13</span>: the third, seventh, ninth, and
-thirteenth of the chord while leaving C to the bass player. Ensemble mode
-represents C as an implied root even though it is absent from the keyboard
-voicing.
+A pianist comping over a bassist might play <span class="notes">E-B♭-D-A</span>
+to mean <span class="chord" data-rootless="52 58 62 69">C13</span>: the third,
+seventh, ninth, and thirteenth of the chord while leaving C to the bass player.
+Ensemble mode represents C as an implied root even though it is absent from the
+keyboard voicing.
 
 Pitch content alone cannot reveal whether a root was intentionally omitted:
-<span class="chord">C-E-G</span>, for example, is both a complete
+<span class="notes">C-E-G</span>, for example, is both a complete
 <span class="chord">C</span> triad and a rootless
-<span class="chord">Am7</span>. The playing mode therefore makes the assumption
-explicit. Solo mode expects the keyboard part to include the root; Ensemble mode
-allows another part to provide it.
+<span class="chord" data-rootless="48 52 55">Am7</span>. The playing mode
+therefore makes the assumption explicit. Solo mode expects the keyboard part to
+include the root; Ensemble mode allows another part to provide it.
 
 In Ensemble mode, candidate generation runs an additional pass over absent pitch
 classes. An implied-root candidate qualifies only when:
@@ -847,9 +854,11 @@ plain-extension requirement rejects those re-readings. If two implied-root
 readings remain in a near tie, the dominant-family reading wins.
 
 The result uses the plain chord symbol with a "rootless" tag, not a slash chord:
-<span class="chord">E-B♭-D-A</span> appears as <span class="chord">C13</span>,
-not <span class="chord">C13/E</span>. The tone breakdown marks C as implied, and
-the keyboard draws the nearest matching C below the played bass as a hollow key.
+<span class="notes">E-B♭-D-A</span> appears as
+<span class="chord" data-rootless="52 58 62 69">C13</span>, not
+<span class="chord not-used">C13/E</span>. The tone breakdown marks C as
+implied, and the keyboard draws the nearest matching C below the played bass as
+a hollow key.
 
 ## Caching for real-time performance
 

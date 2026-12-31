@@ -1,0 +1,12 @@
+---
+interface Props {
+  symbol: string;
+}
+
+const [, root, rest, bass] =
+  /^([A-G][♯♭]*)(.*?)(\/[A-G][♯♭]*)?$/u.exec(Astro.props.symbol) ?? [];
+---
+
+<b>{root}</b>
+{rest}
+{bass && <span class="sym-bass">{bass}</span>}

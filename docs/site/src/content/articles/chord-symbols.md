@@ -6,7 +6,7 @@ cardDescription:
 cta:
   action:
     href: "/try"
-    label: "Try it in your browser →"
+    label: "Try it in your browser"
     variant: "primary"
   description:
     "Enter any notes and WhatChord identifies the chord and formats its symbol
@@ -52,8 +52,8 @@ symbol should I write to suggest this chord, and what will a player do with what
 I wrote? This guide answers the first: given a set of notes, which symbol names
 them.
 
-The other two allow more latitude. The notes D-G-A-C are exactly
-<span class="chord">D7sus4</span>, but a lead sheet might write
+The other two allow more latitude. The notes <span class="notes">D-G-A-C</span>
+are exactly <span class="chord">D7sus4</span>, but a lead sheet might write
 <span class="chord">D7sus</span>, or even <span class="chord">Dsus</span>,
 trusting the reader to fill in the seventh. A performer, in turn, may voice any
 of these freely; jazz players will happily hang a seventh on anything.
@@ -349,12 +349,12 @@ should be understood as part of that chord's identity rather than turned into a
 performance instruction.
 
 Dropping the third is a different matter, because the third is much of what a
-name claims. A bare root, fifth, and flat seventh (the jazz shell voicing D-A-C)
-functions as a dominant seventh while sounding no third at all, and writing it
-as a plain <span class="chord">D7</span> would assert a major third that never
-sounded. Here the omission is the identity information rather than a performance
-instruction, so the marker earns its place:
-<span class="chord">D7(omit3)</span>.
+name claims. A bare root, fifth, and flat seventh (the jazz shell voicing
+<span class="notes">D-A-C</span>) functions as a dominant seventh while sounding
+no third at all, and writing it as a plain <span class="chord">D7</span> would
+assert a major third that never sounded. Here the omission is the identity
+information rather than a performance instruction, so the marker earns its
+place: <span class="chord">D7(omit3)</span>.
 
 The spelling follows the copyist standard. Brandt and Roemer's _Standardized
 Chord Symbol Notation_ shows exactly this symbol and prefers "omit" over "no".

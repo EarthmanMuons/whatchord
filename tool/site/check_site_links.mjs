@@ -156,7 +156,11 @@ export async function checkSiteLinks(rootArgument) {
         continue;
       }
 
-      if (url.origin !== siteOrigin || url.pathname !== route) {
+      if (
+        url.origin !== siteOrigin ||
+        htmlPathForRoute(url.pathname, publicFiles) !==
+          htmlPathForRoute(route, publicFiles)
+      ) {
         failures.push(
           `${route}: current-page link points to "${href}" instead of this page`,
         );

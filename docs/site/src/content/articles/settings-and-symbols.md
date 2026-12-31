@@ -101,7 +101,7 @@ instead of two, and any note or tap wakes it.
 
 <figure class="app-figure">
   <img src="/images/app/keyboard-rootless.webp" alt="Piano keyboard with four colored keys and an outlined middle C" width="393" height="131" loading="lazy" />
-  <figcaption>A rootless Cmaj9 in Ensemble mode: four sounding notes, with the implied root outlined.</figcaption>
+  <figcaption>A rootless <span class="chord" data-rootless="64 67 71 74">Cmaj9</span> in Ensemble mode: four sounding notes, with the implied root outlined.</figcaption>
 </figure>
 
 <figure class="app-figure">
@@ -152,7 +152,7 @@ chord until you close it.
 
 <figure class="app-figure app-figure-phone">
   <img src="/images/app/why-this-chord.webp" alt="The Why This Chord? page, ranking Bm7(♭5) as chosen and Dm6/B as possible" width="393" height="573" loading="lazy" />
-  <figcaption>The first two readings of the notes B-D-F-A.</figcaption>
+  <figcaption>The first two readings of the notes <span class="notes">B-D-F-A</span>.</figcaption>
 </figure>
 
 <table class="article-table"><thead><tr><th scope="col">Label</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><strong>Chosen</strong></td><td>The name shown on the main screen.</td></tr><tr><td><strong>Possible</strong></td><td>A close alternative that could also be right.</td></tr><tr><td><strong>Unlikely</strong></td><td>A reading that fits the notes less well.</td></tr></tbody></table>

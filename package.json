@@ -1,8 +1,9 @@
 {
   "private": true,
   "scripts": {
-    "site:build": "astro build --root docs/site && npm run site:links",
+    "site:build": "astro build --root docs/site && npm run site:links && npm run site:chords",
     "site:check": "astro check --root docs/site",
+    "site:chords": "node tool/site/check_chord_voicings.mjs",
     "site:dev": "cd docs/site && astro dev",
     "site:links": "node tool/site/check_site_links.mjs docs/site/dist",
     "site:preview": "astro preview --root docs/site"

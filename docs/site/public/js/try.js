@@ -1,4 +1,4 @@
-// Drives the browser chord-identification demo (try.html). Reads input, calls
+// Drives the browser chord-identification demo (try.html). Reads typed notes or the piano, calls
 // the compiled Dart engine (window.whatchordIdentify), and renders results.
 // Seeds musical state from and writes it to the URL query string so links are
 // shareable. Presentation preferences remain local to the viewer.
@@ -75,9 +75,8 @@
   var IS_IOS =
     /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  // On iOS the native Smart App Banner already offers the app, so trim the
-  // header to a breadcrumb plus Source (see try.css) to avoid a clashing
-  // second app prompt.
+  // On iOS the native Smart App Banner already offers the app, so hide the
+  // "Get the app" button (see try.css) to avoid a clashing second prompt.
   if (IS_IOS) document.documentElement.classList.add("is-ios");
   // Matches the static <title> in try.html; restored when there is no result
   // to show. The Worker overrides the served title for seeded links, so we
@@ -93,16 +92,41 @@
     playing: document.getElementById("playing-mode"),
     status: document.getElementById("status"),
     resultsHead: document.getElementById("results-head"),
-    echo: document.getElementById("echo"),
+    chosen: document.getElementById("chosen"),
+    others: document.getElementById("others"),
     candidates: document.getElementById("candidates"),
-    rankingFeedback: document.getElementById("ranking-feedback"),
-    symbolLegend: document.getElementById("symbol-legend"),
     copyLink: document.getElementById("copy-link"),
+    copyStatus: document.getElementById("copy-status"),
     copyLabel: document.querySelector("#copy-link .copy-label"),
     openApp: document.getElementById("open-app"),
   };
 
+  var piano = window.WhatChordPiano;
+  // Flat keys write the notes you press with flats.
+  var FLAT_KEYS = /^([A-G]b|F):maj$|^([A-G]b|[CDFG]):min$/;
+  var FLATS = "C Db D Eb E F Gb G Ab A Bb B".split(" ");
+  var SHARPS = "C C# D D# E F F# G G# A A# B".split(" ");
+  var keyboard = piano.create(
+    document.querySelector(".try-dock [data-piano]"),
+    function (played) {
+      var names = FLAT_KEYS.test(currentKey()) ? FLATS : SHARPS;
+      els.notes.value = played
+        .sort(function (a, b) {
+          return a - b;
+        })
+        .map(function (note) {
+          return names[note % 12];
+        })
+        .join(" ");
+      state.canonicalNotes = null;
+      state.fromPiano = true;
+      syncClear();
+      run();
+    },
+  );
+
   var state = {
+    fromPiano: false,
     mode: DEFAULT_MODE,
     notation: loadNotation(),
     // Playing context; deliberately not persisted so a fresh visit is solo.
@@ -195,6 +219,7 @@
   els.keyRoot.addEventListener("change", scheduleRun);
   els.notes.addEventListener("input", function () {
     state.canonicalNotes = null;
+    state.fromPiano = false;
     syncClear();
     scheduleRun();
   });
@@ -206,6 +231,7 @@
 
   els.clear.addEventListener("click", function () {
     els.notes.value = "";
+    state.fromPiano = false;
     syncClear();
     els.notes.focus();
     scheduleRun();
@@ -218,16 +244,20 @@
 
   els.copyLink.addEventListener("click", function () {
     var url = location.origin + "/try" + buildQuery();
-    var done = function () {
-      els.copyLabel.textContent = "Copied!";
+    var report = function (text) {
+      els.copyLabel.textContent = text;
+      els.copyStatus.textContent = text;
       setTimeout(function () {
         els.copyLabel.textContent = "Copy link";
+        els.copyStatus.textContent = "";
       }, 1500);
     };
+    var done = report.bind(null, "Link copied");
+    var failed = report.bind(null, "Couldn’t copy");
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(done, done);
+      navigator.clipboard.writeText(url).then(done, failed);
     } else {
-      done();
+      failed();
     }
   });
 
@@ -278,7 +308,7 @@
   // Worker uses for shared links, so it no longer reflects a stale seeded
   // chord once the user starts typing their own notes.
   function syncTitle(result) {
-    if (result && result.ok && result.candidates.length) {
+    if (result && result.ok && isChord(result) && result.candidates.length) {
       document.title =
         result.input.notes.join(" ") +
         " → " +
@@ -332,162 +362,101 @@
   }
 
   function render(result) {
-    els.candidates.innerHTML = "";
-    els.rankingFeedback.hidden = true;
-    els.symbolLegend.hidden = true;
+    els.candidates.textContent = "";
+    els.others.hidden = true;
+    els.resultsHead.hidden = !result.ok;
 
     if (!result.ok) {
+      renderChosen(null, "I can’t read those notes");
       setStatus(result.errors.join(" "), "error");
-      els.resultsHead.hidden = true;
+      return;
+    }
+    setStatus((result.warnings || []).join(" "), "warning");
+    if (!isChord(result)) {
+      renderChosen(null, "Keep going, three notes or more make a chord");
       return;
     }
 
-    if (result.warnings && result.warnings.length) {
-      setStatus(result.warnings.join(" "), "warning");
-    } else {
-      setStatus("");
-    }
-
-    els.resultsHead.hidden = false;
-    els.echo.innerHTML = "";
-    addEcho("Notes", result.input.notes.join(" "));
-    addEcho("Bass", result.input.bass);
-    addEcho("Key", result.input.key);
-    addEcho("Mode", state.ensemble ? "Ensemble" : "");
-
-    if (!result.candidates.length) {
-      var none = document.createElement("div");
-      none.className = "try-notes";
-      none.textContent = "No chord candidates for these notes.";
-      els.candidates.appendChild(none);
-      return;
-    }
-
-    result.candidates.forEach(function (c) {
-      els.candidates.appendChild(renderCandidate(c));
+    renderChosen(result.candidates[0], "No name for these notes");
+    result.candidates.slice(1).forEach(function (candidate) {
+      els.candidates.appendChild(renderOther(candidate));
     });
-    els.rankingFeedback.hidden = false;
-    els.symbolLegend.hidden = false;
+    els.others.hidden = result.candidates.length < 2;
   }
 
-  function addEcho(label, value) {
-    if (!value) return;
-    // Real space between items (not a flex gap) so copy/paste keeps them apart.
-    if (els.echo.childNodes.length) {
-      els.echo.appendChild(document.createTextNode(" "));
-    }
-    var span = document.createElement("span");
-    span.className = "try-echo-item";
-    span.appendChild(document.createTextNode(label + ": "));
-    var b = document.createElement("b");
-    b.textContent = value;
-    span.appendChild(b);
-    els.echo.appendChild(span);
+  // The app shows one or two notes as notes and intervals, not chords.
+  function isChord(result) {
+    return result.input.pitchClasses.length > 2;
   }
 
-  var TAG_LABEL = {
-    chosen: "Chosen",
-    possible: "Possible",
-    unlikely: "Unlikely",
-  };
+  function line(className, text) {
+    var element = document.createElement("p");
+    element.className = className;
+    element.textContent = text;
+    return element;
+  }
 
-  function renderCandidate(c) {
-    var row = document.createElement("div");
-    row.className =
-      "try-candidate" + (c.class === "chosen" ? " is-chosen" : "");
+  function symbolLine(symbol) {
+    var element = line("sym", "");
+    piano.renderSymbol(element, symbol);
+    return element;
+  }
 
-    var rank = document.createElement("div");
-    rank.className = "try-rank";
-    rank.textContent = c.rank;
-
-    var main = document.createElement("div");
-    main.className = "try-cand-main";
-    var symbol = document.createElement("div");
-    symbol.className = "try-symbol";
-    appendSymbol(symbol, c.symbol);
-    var academicName = document.createElement("div");
-    academicName.className = "try-academic-name";
-    academicName.textContent = c.academicName;
-    var notes = document.createElement("div");
-    notes.className = "try-notes";
-    appendNoteGroup(notes, "Chord tones", formatNoteList(c.chordTones));
-    if (c.alsoPlayedNotes) {
-      var separator = document.createElement("span");
-      separator.className = "try-notes-also-played-marker";
-      separator.textContent = " + ";
-      notes.appendChild(separator);
-      appendNoteGroup(notes, "also", formatNoteList(c.alsoPlayedNotes));
+  function renderChosen(candidate, fallback) {
+    els.chosen.textContent = "";
+    if (!candidate) {
+      els.chosen.append(line("try-empty", fallback));
+      return;
     }
-    main.appendChild(symbol);
-    main.appendChild(academicName);
-    main.appendChild(notes);
+    els.chosen.append(
+      symbolLine(candidate.symbol),
+      line("try-name", candidate.academicName),
+      tonesLine(candidate),
+    );
+  }
 
-    var tag = document.createElement("span");
-    tag.className = "try-tag tag-" + c.class;
-    tag.textContent = TAG_LABEL[c.class] || c.class;
-
-    var cost = document.createElement("div");
-    cost.className = "try-cost";
-    cost.textContent = c.cost.toFixed(2);
-
-    row.appendChild(rank);
-    row.appendChild(main);
-    row.appendChild(tag);
-    row.appendChild(cost);
+  function renderOther(candidate) {
+    var row = document.createElement("li");
+    row.className = "is-" + candidate.class;
+    var likelihood = document.createElement("span");
+    likelihood.className = "tier tier-" + candidate.class;
+    likelihood.textContent =
+      candidate.class === "possible" ? "Possible" : "Unlikely";
+    row.append(
+      symbolLine(candidate.symbol),
+      likelihood,
+      line("try-name", candidate.academicName),
+      tonesLine(candidate),
+    );
     return row;
   }
 
-  // Matches the app's chord symbol: the root note is emphasized (bold, larger)
-  // while the quality/extensions and any slash bass stay lighter and smaller.
-  // The bass slash is wrapped only for visual spacing; its text stays "/" so
-  // selection and copy/paste preserve the compact canonical chord symbol.
-  // The root is always a letter A-G plus glyph accidentals; no quality token
-  // begins with one of those accidentals right after the root, so this split is
-  // unambiguous for the international note names the engine emits here.
-  var ROOT_RE = /^[A-G][♯♭\u{1D12A}\u{1D12B}]*/u;
-  var SLASH_BASS_RE = /\/([A-G][♯♭\u{1D12A}\u{1D12B}]*)$/u;
-  function appendSymbol(container, text) {
-    var m = ROOT_RE.exec(text);
-    if (!m || !m[0]) {
-      container.textContent = text;
-      return;
+  function tonesLine(candidate) {
+    var element = line("try-tones", "");
+    element.append(noteList(candidate.chordTones));
+    if (candidate.alsoPlayedNotes) {
+      element.append(", also playing ", noteList(candidate.alsoPlayedNotes));
     }
-    var root = document.createElement("span");
-    root.className = "try-symbol-root";
-    root.textContent = m[0];
-    container.appendChild(root);
-    var rest = text.slice(m[0].length);
-    appendSymbolRest(container, rest);
+    return element;
   }
 
-  function appendSymbolRest(container, text) {
-    if (!text) return;
-    var slash = SLASH_BASS_RE.exec(text);
-    if (!slash || !slash[1]) {
-      container.appendChild(document.createTextNode(text));
-      return;
-    }
-    var before = text.slice(0, slash.index);
-    if (before) container.appendChild(document.createTextNode(before));
-    var slashSpan = document.createElement("span");
-    slashSpan.className = "try-symbol-bass-slash";
-    slashSpan.textContent = "/";
-    container.appendChild(slashSpan);
-    container.appendChild(document.createTextNode(slash[1]));
+  function noteList(value) {
+    var element = document.createElement("span");
+    element.className = "notes";
+    element.textContent = value.trim().split(/\s+/).join("-");
+    return element;
   }
 
-  function appendNoteGroup(container, label, value) {
-    var group = document.createElement("span");
-    var labelSpan = document.createElement("span");
-    labelSpan.className = "try-notes-label";
-    labelSpan.textContent = label + ": ";
-    group.appendChild(labelSpan);
-    group.appendChild(document.createTextNode(value));
-    container.appendChild(group);
-  }
-
-  function formatNoteList(value) {
-    return value.trim().split(/\s+/).join("-");
+  // Shows typed notes on the piano. Notes played there stay where they are.
+  function showOnPiano(input) {
+    if (state.fromPiano) return;
+    var pitchClasses = input.notes.map(function (name) {
+      return piano.pitchClass(toAsciiNote(name).replace("x", "##"));
+    });
+    keyboard.set(
+      input.midi.length ? piano.fit(input.midi) : piano.place(pitchClasses),
+      true,
+    );
   }
 
   // ─── Run loop ──────────────────────────────────────────────────
@@ -504,10 +473,11 @@
       state.canonicalNotes = null;
       syncUrl();
       syncTitle(null);
-      els.candidates.innerHTML = "";
+      els.candidates.textContent = "";
+      els.others.hidden = true;
       els.resultsHead.hidden = true;
-      els.rankingFeedback.hidden = true;
-      els.symbolLegend.hidden = true;
+      renderChosen(null, "Press some keys, or type a few notes");
+      showOnPiano({ notes: [], midi: [] });
       updateOpenAppLink();
       setStatus("");
       return;
@@ -519,13 +489,19 @@
       state.ensemble ? "ensemble" : "solo",
     );
     var result = JSON.parse(json);
-    state.canonicalNotes = result.ok
-      ? result.input.notes.map(toAsciiNote).join(" ")
-      : null;
+    state.canonicalNotes = result.ok ? linkNotes(result.input) : null;
     syncUrl();
     syncTitle(result);
     render(result);
+    if (result.ok) showOnPiano(result.input);
     updateOpenAppLink();
+  }
+
+  // MIDI numbers stay numbers in a link, because names would lose the octaves.
+  function linkNotes(input) {
+    return (input.midi.length ? input.midi : input.notes.map(toAsciiNote)).join(
+      " ",
+    );
   }
 
   function toAsciiNote(note) {
@@ -543,7 +519,8 @@
     rebuildKeyRoot(rootPc);
     syncClear();
     run();
-    els.notes.focus();
+    // A touch keyboard would cover the piano.
+    if (window.matchMedia("(pointer: fine)").matches) els.notes.focus();
   }
 
   if (window.whatchordReady) {

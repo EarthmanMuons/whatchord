@@ -71,6 +71,30 @@ display characters in those contexts.
 The production build checks that local links, assets, and heading fragments
 resolve in the generated site.
 
+## Design
+
+The site uses the app's own look: its light and dark blue palettes, Inter for
+words, and Sofia Sans Condensed for chord symbols. Colors are `light-dark()`
+pairs at the top of `public/css/style.css`. They follow the visitor's system
+setting until the header button overrides it, and printing always uses the light
+set.
+
+The piano is one component, `src/components/Piano.astro`, with its behavior in
+`public/js/piano.js`. Its keys keep a minimum width so a finger can hit them, so
+it scrolls sideways on narrow screens. Mark anything that is useless without
+scripts with `needs-js`, which hides it when they do not run. Lit keys carry a
+dot because the color alone is too close to an unlit key.
+
+In articles, `<span class="chord">` marks a chord name and
+`<span class="notes">` marks a list of notes. Names written out as words and
+labels quoted from a dataset stay plain or use code style. Names the piano can
+play become buttons, and the production build checks each one against the
+engine. The build fails if it can't play one, unless the symbol is on the
+script's short list of exceptions. Add `data-rootless` with MIDI note numbers
+when the text describes a chord played without its root.
+
+The font files in `public/fonts/` are subsets of the ones in `assets/fonts/`.
+
 ## Chord Engine
 
 `public/js/chord-id.js` is a committed generated artifact because it is loaded

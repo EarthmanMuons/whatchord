@@ -1,9 +1,10 @@
 ---
 import { getEntries, type CollectionEntry } from "astro:content";
 
-import ArticleCard from "../components/ArticleCard.astro";
 import ArticleCta from "../components/ArticleCta.astro";
-import ExternalArticleCard from "../components/ExternalArticleCard.astro";
+import ArticleList from "../components/ArticleList.astro";
+import Piano from "../components/Piano.astro";
+import { articleItem } from "../data/articleItems";
 import BaseLayout from "./BaseLayout.astro";
 
 interface Props {
@@ -11,7 +12,11 @@ interface Props {
 }
 
 const { article } = Astro.props;
-const related = await getEntries(article.data.related);
+const related = [
+  ...(await getEntries(article.data.related)).map(articleItem),
+  ...(article.data.relatedExternal ?? []),
+];
+const playable = article.body?.includes('class="chord"') ?? false;
 ---
 
 <BaseLayout
@@ -20,38 +25,63 @@ const related = await getEntries(article.data.related);
   description={article.data.description}
   image={article.data.socialImage?.src}
   imageAlt={article.data.socialImage?.alt}
+  currentNav="article"
+  playableChords={playable}
   socialDescription={article.data.socialDescription}
   socialTitle={article.data.socialTitle}
   socialType="article"
   title={`${article.data.socialTitle} | WhatChord`}
 >
-  <article>
-    <div class="article-wrap">
+  <main id="content">
+    <article>
       <header class="article-header">
-        <div class="article-header-meta">
-          <a class="article-back" href="/articles/">← Articles</a>
-          <div class="article-tag">{article.data.tag}</div>
-        </div>
         <h1>{article.data.title}</h1>
-        {
-          article.data.decks.map((deck) => (
-            <p class="article-deck" set:html={deck} />
-          ))
-        }
+        {article.data.decks.map((deck) => (
+          <p class="article-deck" set:html={deck} />
+        ))}
+        {playable && (
+          <p class="chord-hint" data-chord-hint hidden>
+            Press any <span>underlined chord</span> to see it on a piano.
+          </p>
+        )}
       </header>
       <div class="article-body">
         <slot />
         <ArticleCta cta={article.data.cta} />
-        <div class="article-related">
-          <h4>Related reading</h4>
-          {related.map((entry) => <ArticleCard article={entry} showTag />)}
-          {
-            article.data.relatedExternal?.map((entry) => (
-              <ExternalArticleCard {...entry} />
-            ))
-          }
-        </div>
+        <section class="article-related">
+          <h2>Related reading</h2>
+          <ArticleList items={related} />
+        </section>
       </div>
-    </div>
-  </article>
+    </article>
+  </main>
+  {playable && (
+    <aside
+      id="chord-dock"
+      class="chord-dock"
+      data-chord-dock
+      aria-label="Chord on a piano"
+      hidden
+    >
+      <div class="chord-dock-bar">
+        <p role="status">
+          <span class="sym" data-dock-symbol aria-hidden="true" />
+          <span class="dock-name" data-dock-name />
+          <span class="notes" data-dock-tones />
+        </p>
+        <button type="button" data-dock-close>
+          Close
+        </button>
+      </div>
+      <Piano />
+    </aside>
+  )}
+  <Fragment slot="scripts">
+    {playable && (
+      <>
+        <script is:inline src="/js/piano.js" />
+        <script is:inline src="/js/article.js" />
+      </>
+    )}
+  </Fragment>
 </BaseLayout>

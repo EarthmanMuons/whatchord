@@ -14,7 +14,7 @@ cta:
     behind these decisions."
   secondary:
     href: "/try"
-    label: "Try identifying chords in your browser →"
+    label: "Try identifying chords in your browser"
     lead: "Curious what survived?"
   title: "Inspect the evidence, including the inconvenient parts."
 decks:

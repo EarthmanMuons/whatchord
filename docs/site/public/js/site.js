@@ -22,7 +22,10 @@
         var anchor = document.createElement("a");
         anchor.className = "heading-anchor";
         anchor.href = "#" + heading.id;
-        anchor.setAttribute("aria-label", "Link to this section");
+        var text = heading.textContent.trim();
+        // Keeps the link's own name out of the heading's.
+        heading.setAttribute("aria-label", text);
+        anchor.setAttribute("aria-label", "Link to " + text);
         anchor.innerHTML =
           '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
           '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M10.6 13.4a4 4 0 0 1 0-5.7l2.8-2.8a4 4 0 0 1 5.7 5.7l-1.5 1.5"/>' +
@@ -75,7 +78,7 @@
       var pageUrl = resolvedPageUrl();
       document
         .querySelectorAll(
-          ".article-body a[href], .articles-index a[href], .try-feedback a[href]",
+          ".article-body a[href], .articles-index a[href], .try-others a[href]",
         )
         .forEach(function (link) {
           var href = link.getAttribute("href");
@@ -97,117 +100,4 @@
     syncPrintUrls();
     window.addEventListener("beforeprint", syncPrintUrls);
   }
-
-  // The mobile nav menu is a disclosure: the hamburger button toggles the
-  // menu and reports its state via aria-expanded. Also close on an outside
-  // click, on Escape, or after choosing an item.
-  var navBurger = document.querySelector(".nav-burger");
-  var navMenu = document.querySelector(".nav-menu");
-  if (navBurger && navMenu) {
-    function navOpen() {
-      return navBurger.getAttribute("aria-expanded") === "true";
-    }
-
-    function setNavOpen(open) {
-      navBurger.setAttribute("aria-expanded", String(open));
-      navMenu.classList.toggle("is-open", open);
-    }
-
-    navBurger.addEventListener("click", function () {
-      setNavOpen(!navOpen());
-    });
-
-    document.addEventListener("click", function (event) {
-      if (!navOpen() || navBurger.contains(event.target)) return;
-      // A chosen menu link closes the menu (then navigates); any other outside
-      // click just closes it.
-      if (navMenu.contains(event.target)) {
-        if (event.target.closest("a")) setNavOpen(false);
-        return;
-      }
-      setNavOpen(false);
-    });
-
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && navOpen()) {
-        setNavOpen(false);
-        navBurger.focus();
-      }
-    });
-  }
-
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return;
-  }
-
-  document.querySelectorAll("[data-motion-media]").forEach(function (element) {
-    var video = element.querySelector("[data-motion-video]");
-    var toggle = element.querySelector("[data-motion-toggle]");
-    if (!video) return;
-
-    var userPaused = false;
-
-    function setPaused(isPaused) {
-      element.classList.toggle("is-video-paused", isPaused);
-      if (toggle) {
-        toggle.setAttribute(
-          "aria-label",
-          isPaused ? "Play animation" : "Pause animation",
-        );
-      }
-    }
-
-    function activateVideoControl() {
-      element.classList.add("is-video-active");
-      setPaused(video.paused);
-      if (toggle) {
-        toggle.hidden = false;
-      }
-    }
-
-    function activateVideo() {
-      var play = video.play();
-      if (play && typeof play.then === "function") {
-        play.then(activateVideoControl).catch(function () {});
-        return;
-      }
-
-      activateVideoControl();
-    }
-
-    if (toggle) {
-      toggle.addEventListener("click", function () {
-        if (video.paused) {
-          userPaused = false;
-          activateVideo();
-          return;
-        }
-
-        userPaused = true;
-        video.pause();
-        setPaused(true);
-      });
-    }
-
-    // Only run the video while it is on screen, and respect a manual pause
-    // when scrolling back into view.
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              if (!userPaused) activateVideo();
-            } else {
-              video.pause();
-            }
-          });
-        },
-        { threshold: 0.25 },
-      ).observe(element);
-    } else if (video.readyState >= 3) {
-      activateVideo();
-    } else {
-      video.addEventListener("canplay", activateVideo, { once: true });
-    }
-  });
 })();
