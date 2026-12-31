@@ -5,7 +5,7 @@ cardDescription:
 cta:
   action:
     href: "/try"
-    label: "Try it in your browser →"
+    label: "Try it in your browser"
     variant: "primary"
   description:
     "Enter any notes and WhatChord identifies the strongest chord names,
@@ -154,8 +154,9 @@ Chord symbols have defaults for those interval qualities.
 The third is major by default, unless `m` makes it minor. The fifth and eleventh
 are perfect by default, unless altered. Every default here matches the major
 scale except the seventh: the bare `7` means the lowered, minor seventh, so
-<span class="chord">C7</span> is C-E-G-B♭, not C-E-G-B. The word `maj` changes
-only that seventh, so <span class="chord">Cmaj7</span> means C-E-G-B, while
+<span class="chord">C7</span> is <span class="notes">C-E-G-B♭</span>, not
+<span class="notes">C-E-G-B</span>. The word `maj` changes only that seventh, so
+<span class="chord">Cmaj7</span> means <span class="notes">C-E-G-B</span>, while
 <span class="chord">Cm7</span> changes the third to E♭ but leaves the seventh at
 its default B♭.
 
@@ -163,11 +164,11 @@ Diminished and augmented are interval qualities too. A diminished interval is
 one semitone smaller than minor or perfect. An augmented interval is one
 semitone larger than major or perfect. Chord labels use those interval qualities
 as shortcuts: <span class="chord">Cdim</span> means a minor third plus a
-diminished fifth, C-E♭-G♭. <span class="chord">Cdim7</span> adds a diminished
-seventh, B𝄫. A half-diminished seventh chord,
-<span class="chord">Cm7(♭5)</span>, keeps the default minor seventh and lowers
-only the fifth. <span class="chord">Caug</span> means an augmented triad:
-C-E-G♯.
+diminished fifth, <span class="notes">C-E♭-G♭</span>.
+<span class="chord">Cdim7</span> adds a diminished seventh, B𝄫. A
+half-diminished seventh chord, <span class="chord">Cm7(♭5)</span>, keeps the
+default minor seventh and lowers only the fifth. <span class="chord">Caug</span>
+means an augmented triad: <span class="notes">C-E-G♯</span>.
 
 ## From Degrees to Quality Names
 
@@ -186,57 +187,57 @@ pattern those degrees make. A few common patterns do most of the work:
     <tr>
       <td>Major triad</td>
       <td><code>1, 3, 5</code></td>
-      <td><span class="chord">C</span> = C-E-G</td>
+      <td><span class="chord">C</span> = <span class="notes">C-E-G</span></td>
     </tr>
     <tr>
       <td>Minor triad</td>
       <td><code>1, ♭3, 5</code></td>
-      <td><span class="chord">Cm</span> = C-E♭-G</td>
+      <td><span class="chord">Cm</span> = <span class="notes">C-E♭-G</span></td>
     </tr>
     <tr>
       <td>Diminished triad</td>
       <td><code>1, ♭3, ♭5</code></td>
-      <td><span class="chord">Cdim</span> = C-E♭-G♭</td>
+      <td><span class="chord">Cdim</span> = <span class="notes">C-E♭-G♭</span></td>
     </tr>
     <tr>
       <td>Augmented triad</td>
       <td><code>1, 3, ♯5</code></td>
-      <td><span class="chord">Caug</span> = C-E-G♯</td>
+      <td><span class="chord">Caug</span> = <span class="notes">C-E-G♯</span></td>
     </tr>
     <tr>
       <td>Dominant seventh</td>
       <td><code>1, 3, 5, ♭7</code></td>
-      <td><span class="chord">C7</span> = C-E-G-B♭</td>
+      <td><span class="chord">C7</span> = <span class="notes">C-E-G-B♭</span></td>
     </tr>
     <tr>
       <td>Major seventh</td>
       <td><code>1, 3, 5, 7</code></td>
-      <td><span class="chord">Cmaj7</span> = C-E-G-B</td>
+      <td><span class="chord">Cmaj7</span> = <span class="notes">C-E-G-B</span></td>
     </tr>
     <tr>
       <td>Minor seventh</td>
       <td><code>1, ♭3, 5, ♭7</code></td>
-      <td><span class="chord">Cm7</span> = C-E♭-G-B♭</td>
+      <td><span class="chord">Cm7</span> = <span class="notes">C-E♭-G-B♭</span></td>
     </tr>
     <tr>
       <td>Half-diminished seventh</td>
       <td><code>1, ♭3, ♭5, ♭7</code></td>
-      <td><span class="chord">Cm7(♭5)</span> = C-E♭-G♭-B♭</td>
+      <td><span class="chord">Cm7(♭5)</span> = <span class="notes">C-E♭-G♭-B♭</span></td>
     </tr>
     <tr>
       <td>Fully diminished seventh</td>
       <td><code>1, ♭3, ♭5, 𝄫7</code></td>
-      <td><span class="chord">Cdim7</span> = C-E♭-G♭-B𝄫</td>
+      <td><span class="chord">Cdim7</span> = <span class="notes">C-E♭-G♭-B𝄫</span></td>
     </tr>
     <tr>
       <td>Dominant ninth</td>
       <td><code>1, 3, 5, ♭7, 9</code></td>
-      <td><span class="chord">C9</span> = C-E-G-B♭-D</td>
+      <td><span class="chord">C9</span> = <span class="notes">C-E-G-B♭-D</span></td>
     </tr>
     <tr>
       <td>Added ninth</td>
       <td><code>1, 3, 5, 9</code></td>
-      <td><span class="chord">Cadd9</span> = C-E-G-D</td>
+      <td><span class="chord">Cadd9</span> = <span class="notes">C-E-G-D</span></td>
     </tr>
   </tbody>
 </table>
@@ -286,10 +287,10 @@ the most readable one.
 
 ## Worked Example
 
-Suppose the sounding notes are C-E-G-B♭-D, with C in the bass. The goal is to
-work from the notes toward a name, not to assume the name first. C is a good
-root to test because it is in the bass, and the notes above it include the
-familiar C-E-G shape.
+Suppose the sounding notes are <span class="notes">C-E-G-B♭-D</span>, with C in
+the bass. The goal is to work from the notes toward a name, not to assume the
+name first. C is a good root to test because it is in the bass, and the notes
+above it include the familiar <span class="notes">C-E-G</span> shape.
 
 Start by stacking thirds above C through the ninth:
 
@@ -319,13 +320,13 @@ Start by stacking thirds above C through the ninth:
   </table>
 </div>
 
-Now compare the sounding notes to those slots. C-E-G gives a major triad because
-the third is E, not E♭. The seventh slot above C is some kind of B; the sounding
-note is B♭, which is the default minor seventh. A major triad plus the default
-minor seventh is written <span class="chord">C7</span>, not
-<span class="chord">Cm7</span>, because nothing has made the third minor. D is
-in the ninth slot. Because the seventh is present, that D is an extension rather
-than an added tone.
+Now compare the sounding notes to those slots. <span class="notes">C-E-G</span>
+gives a major triad because the third is E, not E♭. The seventh slot above C is
+some kind of B; the sounding note is B♭, which is the default minor seventh. A
+major triad plus the default minor seventh is written
+<span class="chord">C7</span>, not <span class="chord">Cm7</span>, because
+nothing has made the third minor. D is in the ninth slot. Because the seventh is
+present, that D is an extension rather than an added tone.
 
 <div class="member-stack-scroll">
   <table class="member-stack">
@@ -361,10 +362,11 @@ roots.
 ## Trying Other Roots
 
 For this note set, the candidate roots are the notes that are actually sounding:
-C-E-G-B♭-D.
+<span class="notes">C-E-G-B♭-D</span>.
 
-Try E next. The letter stack above E is E-G-B-D-F-A-C. The sounding notes then
-map as E-G-B♭-D-C:
+Try E next. The letter stack above E is
+<span class="notes">E-G-B-D-F-A-C</span>. The sounding notes then map as
+<span class="notes">E-G-B♭-D-C</span>:
 
 <div class="member-stack-scroll">
   <table class="member-stack">
@@ -413,31 +415,31 @@ Doing the same check for each sounding note gives this comparison:
   <tbody>
     <tr>
       <td>C</td>
-      <td>C-E-G-B♭-D</td>
+      <td><span class="notes">C-E-G-B♭-D</span></td>
       <td><code>1, 3, 5, ♭7, 9</code></td>
       <td><span class="chord">C9</span></td>
     </tr>
     <tr>
       <td>E</td>
-      <td>E-G-B♭-D-C</td>
+      <td><span class="notes">E-G-B♭-D-C</span></td>
       <td><code>1, ♭3, ♭5, ♭7, ♭13</code></td>
       <td><span class="chord">Em7(♭5,♭13) / C</span></td>
     </tr>
     <tr>
       <td>G</td>
-      <td>G-B♭-D-C-E</td>
+      <td><span class="notes">G-B♭-D-C-E</span></td>
       <td><code>1, ♭3, 5, 11, 13</code></td>
       <td><span class="chord">Gm6 / C</span></td>
     </tr>
     <tr>
       <td>B♭</td>
-      <td>B♭-D-C-E-G</td>
+      <td><span class="notes">B♭-D-C-E-G</span></td>
       <td><code>1, 3, 9, ♯11, 13</code></td>
       <td><span class="chord">B♭6♯11 / C</span></td>
     </tr>
     <tr>
       <td>D</td>
-      <td>D-C-E-G-B♭</td>
+      <td><span class="notes">D-C-E-G-B♭</span></td>
       <td><code>1, ♭7, 9, 11, ♭13</code></td>
       <td><span class="chord">D9sus4(♭13) / C</span></td>
     </tr>

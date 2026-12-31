@@ -40,6 +40,22 @@ void main() {
     expect(result.notes, ['B', 'F♯', 'D♯', 'E♯', 'G♯', 'C♯']);
   });
 
+  test('returns the accepted MIDI numbers, lowest first', () {
+    final result = identifyChord('76-36, 55 128 55');
+
+    expect(result.midi, [36, 55, 76]);
+    expect(result.pitchClasses, unorderedEquals([0, 4, 7]));
+    expect(result.warnings.single, contains('128'));
+  });
+
+  test('returns no MIDI numbers when a note was given by name', () {
+    expect(identifyChord('36 E G').midi, isEmpty);
+  });
+
+  test('counts enharmonic spellings as one pitch class', () {
+    expect(identifyChord('C D# Eb').pitchClasses, [0, 3]);
+  });
+
   group('identifyChord input limits', () {
     test('accepts up to 512 characters', () {
       final notes =

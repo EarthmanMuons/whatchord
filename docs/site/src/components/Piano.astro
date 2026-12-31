@@ -1,0 +1,37 @@
+---
+const FIRST = 36;
+const LAST = 96;
+const NAMES = "C,C sharp,D,D sharp,E,F,F sharp,G,G sharp,A,A sharp,B".split(
+  ",",
+);
+
+const isBlack = (note: number) => [1, 3, 6, 8, 10].includes(note % 12);
+const notes = Array.from({ length: LAST - FIRST + 1 }, (_, i) => FIRST + i);
+const label = (note: number) =>
+  `${NAMES[note % 12]} ${Math.floor(note / 12) - 1}`;
+---
+
+<div
+  class="piano"
+  data-piano
+  role="group"
+  aria-label="Piano"
+  aria-describedby="piano-help"
+>
+  <p id="piano-help" hidden>
+    Use the left and right arrow keys to move between notes. Press Space to
+    select or release a note.
+  </p>
+  <div class="piano-keys">
+    {notes.map((note) => (
+      <button
+        class={isBlack(note) ? "key-black" : "key-white"}
+        type="button"
+        data-note={note}
+        tabindex={note === 60 ? 0 : -1}
+        aria-label={label(note)}
+        aria-pressed="false"
+      />
+    ))}
+  </div>
+</div>

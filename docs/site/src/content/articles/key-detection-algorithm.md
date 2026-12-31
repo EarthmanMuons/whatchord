@@ -90,11 +90,11 @@ explanation gets a share of the total probability. One chord event goes in, one
 updated distribution comes out.
 
 <div class="pipeline-flow">
-  <div class="pf-endpoint">
-    Input: one committed chord event (sounding pitch classes,
-    selected chord reading, duration)
+  <div class="pf-box pf-data">
+    <div class="pf-name">Input</div>
+    <div class="pf-sub">One committed chord event (sounding pitch classes, selected chord reading, duration)</div>
   </div>
-  <div class="pf-arrow">↓</div>
+  <div class="pf-arrow" aria-hidden="true"></div>
   <div class="pf-box">
     <div class="pf-name">Predict</div>
     <div class="pf-sub">
@@ -102,7 +102,7 @@ updated distribution comes out.
       stay, sometimes move, nearby keys favored
     </div>
   </div>
-  <div class="pf-arrow">↓</div>
+  <div class="pf-arrow" aria-hidden="true"></div>
   <div class="pf-box">
     <div class="pf-name">Score the evidence</div>
     <div class="pf-sub">
@@ -110,7 +110,7 @@ updated distribution comes out.
       then soften into a probability distribution
     </div>
   </div>
-  <div class="pf-arrow">↓</div>
+  <div class="pf-arrow" aria-hidden="true"></div>
   <div class="pf-box">
     <div class="pf-name">Observe</div>
     <div class="pf-sub">
@@ -118,7 +118,7 @@ updated distribution comes out.
       100%; this is the new belief
     </div>
   </div>
-  <div class="pf-arrow">↓</div>
+  <div class="pf-arrow" aria-hidden="true"></div>
   <div class="pf-box">
     <div class="pf-name">Claim or abstain</div>
     <div class="pf-sub">
@@ -126,8 +126,10 @@ updated distribution comes out.
       runner-up
     </div>
   </div>
-  <div class="pf-endpoint">
-    Output: a key and a confidence, or nothing
+  <div class="pf-arrow" aria-hidden="true"></div>
+  <div class="pf-box pf-data">
+    <div class="pf-name">Output</div>
+    <div class="pf-sub">A key and a confidence, or nothing</div>
   </div>
 </div>
 

@@ -13,7 +13,7 @@ cta:
     reproduction commands, and additional unsupported-label details."
   secondary:
     href: "/try"
-    label: "Try identifying chords in your browser →"
+    label: "Try identifying chords in your browser"
     lead: "Curious how it names them?"
   title: "Read the research note."
 decks:
@@ -75,10 +75,9 @@ real annotated music.
 The analysis looked at converted [JAMS](https://github.com/marl/jams) (JSON
 Annotated Music Specification) files from ChoCo and extracted
 [Harte-style](https://ismir2005.ismir.net/proceedings/1080.pdf) chord labels
-such as <span class="chord">C:maj</span>, <span class="chord">D:min7</span>,
-<span class="chord">G:7(b9)</span>, and <span class="chord">F#:hdim7</span>.
-Then it removed the root from each label, so C major, E-flat major, and F-sharp
-major all count as the same chord body: major.
+such as `C:maj`, `D:min7`, `G:7(b9)`, and `F#:hdim7`. Then it removed the root
+from each label, so C major, E-flat major, and F-sharp major all count as the
+same chord body: major.
 
 <div class="callout">
   <p>

@@ -41,18 +41,19 @@ title: "Turning Live MIDI Into Chord Events"
 
 ## MIDI does not contain chord boundaries
 
-Press C, E, and G on a keyboard and the musical idea may be one
-<span class="chord">C major</span> chord. The MIDI connection reports three
-separate note-on messages. They may arrive a few milliseconds apart, or much
-farther apart if the chord is played as an arpeggio. Releases arrive separately
-too, while the sustain pedal can keep old notes sounding underneath the next
-harmony.
+Press C, E, and G on a keyboard and the musical idea may be one C major chord.
+The MIDI connection reports three separate note-on messages. They may arrive a
+few milliseconds apart, or much farther apart if the chord is played as an
+arpeggio. Releases arrive separately too, while the sustain pedal can keep old
+notes sounding underneath the next harmony.
 
 During one ordinary gesture, the sounding-note state might pass through C alone,
-then C-E, then C-E-G, then C-E-G-D, and finally C-E-G again. Once enough notes
-sound to form a chord, [the chord recognizer](chord-recognition-algorithm.html)
-analyzes each new snapshot. Some snapshots are meaningful chords. Others are
-just the route a pair of hands took between them.
+then <span class="notes">C-E</span>, then <span class="notes">C-E-G</span>, then
+<span class="notes">C-E-G-D</span>, and finally <span class="notes">C-E-G</span>
+again. Once enough notes sound to form a chord,
+[the chord recognizer](chord-recognition-algorithm.html) analyzes each new
+snapshot. Some snapshots are meaningful chords. Others are just the route a pair
+of hands took between them.
 
 Recognition and segmentation answer different questions:
 
@@ -71,24 +72,25 @@ The input path has one more stage than a static chord-recognition diagram
 usually shows:
 
 <div class="pipeline-flow">
-  <div class="pf-endpoint">
-    Input: MIDI note-on, note-off, and sustain-pedal messages
+  <div class="pf-box pf-data">
+    <div class="pf-name">Input</div>
+    <div class="pf-sub">MIDI note-on, note-off, and sustain-pedal messages</div>
   </div>
-  <div class="pf-arrow">↓</div>
+  <div class="pf-arrow" aria-hidden="true"></div>
   <div class="pf-box">
     <div class="pf-name">Sounding-note state</div>
     <div class="pf-sub">
       Merge physically held notes with notes still held by the pedal
     </div>
   </div>
-  <div class="pf-arrow">↓</div>
+  <div class="pf-arrow" aria-hidden="true"></div>
   <div class="pf-box">
     <div class="pf-name">Chord recognition</div>
     <div class="pf-sub">
       Rank the plausible names for the current snapshot
     </div>
   </div>
-  <div class="pf-arrow">↓</div>
+  <div class="pf-arrow" aria-hidden="true"></div>
   <div class="pf-box">
     <div class="pf-name">Chord-event segmentation</div>
     <div class="pf-sub">
@@ -96,10 +98,10 @@ usually shows:
       and ends
     </div>
   </div>
-  <div class="pf-arrow">↓</div>
-  <div class="pf-endpoint">
-    Output: a settled chord for screen readers, and committed events for history
-    and key detection
+  <div class="pf-arrow" aria-hidden="true"></div>
+  <div class="pf-box pf-data">
+    <div class="pf-name">Output</div>
+    <div class="pf-sub">A settled chord for screen readers, and committed events for history and key detection</div>
   </div>
 </div>
 
@@ -144,8 +146,8 @@ current chord. The new identity becomes a **pending challenger**.
 If the original identity returns before the challenger survives the 200 ms
 stability window, the challenger is discarded. The original chord continues as
 one uninterrupted event. A brief added note can therefore produce a fleeting
-<span class="chord">Cadd9</span> reading without splitting a held
-<span class="chord">C major</span> chord in two.
+<span class="chord">Cadd9</span> reading without splitting a held C major chord
+in two.
 
 If the challenger does survive, it becomes the current chord and the previous
 one is committed if it lasted long enough. Crucially, the boundary is placed at
@@ -204,7 +206,7 @@ challenger is discarded. Events that never lasted 200 ms are dropped.
     tabindex="0"
   >
     <svg
-      viewBox="0 0 780 490"
+      viewBox="0 0 672 360"
       role="img"
       aria-labelledby="segmenter-state-title segmenter-state-desc"
     >
@@ -227,96 +229,78 @@ challenger is discarded. Events that never lasted 200 ms are dropped.
           viewBox="0 0 10 10"
           refX="9"
           refY="5"
-          markerWidth="7"
-          markerHeight="7"
+          markerWidth="9"
+          markerHeight="9"
+          markerUnits="userSpaceOnUse"
           orient="auto-start-reverse"
         >
           <path class="state-arrowhead" d="M 0 0 L 10 5 L 0 10 z"></path>
         </marker>
+        <marker
+          id="segmenter-arrow-emphasis"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="9"
+          markerHeight="9"
+          markerUnits="userSpaceOnUse"
+          orient="auto-start-reverse"
+        >
+          <path class="state-arrowhead state-arrowhead-emphasis" d="M 0 0 L 10 5 L 0 10 z"></path>
+        </marker>
       </defs>
       <g class="state-nodes">
-        <rect class="state-node" x="35" y="190" width="190" height="76" rx="14">
-        </rect>
-        <text class="state-node-title" x="130" y="220">No active chord</text>
-        <text class="state-node-subtitle" x="130" y="244">
-          Waiting for eligible input
-        </text>
-        <rect class="state-node" x="295" y="190" width="190" height="76" rx="14">
-        </rect>
-        <text class="state-node-title" x="390" y="220">
-          Tracking current chord
-        </text>
-        <text class="state-node-subtitle" x="390" y="244">
-          Identity A
-        </text>
-        <rect class="state-node" x="555" y="190" width="190" height="76" rx="14">
-        </rect>
-        <text class="state-node-title" x="650" y="220">
-          Testing challenger
-        </text>
-        <text class="state-node-subtitle" x="650" y="244">
-          Identity B
-        </text>
+        <rect class="state-node" x="12" y="126" width="188" height="72" rx="7"></rect>
+        <text class="state-node-title" x="106" y="157">No active chord</text>
+        <text class="state-node-subtitle" x="106" y="179">Waiting for eligible input</text>
+        <rect class="state-node" x="242" y="126" width="188" height="72" rx="7"></rect>
+        <text class="state-node-title" x="336" y="157">Tracking current chord</text>
+        <text class="state-node-subtitle" x="336" y="179">Identity A</text>
+        <rect class="state-node" x="472" y="126" width="188" height="72" rx="7"></rect>
+        <text class="state-node-title" x="566" y="157">Testing challenger</text>
+        <text class="state-node-subtitle" x="566" y="179">Identity B</text>
       </g>
       <g class="state-transitions">
         <path
           class="state-transition"
-          d="M 225 211 L 295 211"
+          d="M 200 148 L 242 148"
           marker-end="url(#segmenter-arrow)"
         ></path>
-        <text class="state-transition-label" x="260" y="174">
-          Eligible chord
-        </text>
+        <text class="state-transition-label" x="221" y="112">Eligible chord</text>
         <path
           class="state-transition"
-          d="M 295 249 L 225 249"
+          d="M 242 176 L 200 176"
           marker-end="url(#segmenter-arrow)"
         ></path>
-        <text class="state-transition-label" x="260" y="285">Release</text>
-        <text class="state-transition-action" x="260" y="303">
-          Commit if long enough
-        </text>
+        <text class="state-transition-label" x="221" y="221">Release</text>
+        <text class="state-transition-action" x="221" y="239">Commit if long enough</text>
         <path
           class="state-transition"
-          d="M 485 211 L 555 211"
+          d="M 430 148 L 472 148"
           marker-end="url(#segmenter-arrow)"
         ></path>
-        <text class="state-transition-label" x="520" y="174">
-          Different identity
-        </text>
+        <text class="state-transition-label" x="451" y="112">Different identity</text>
         <path
           class="state-transition"
-          d="M 555 249 L 485 249"
+          d="M 472 176 L 430 176"
           marker-end="url(#segmenter-arrow)"
         ></path>
-        <text class="state-transition-label" x="520" y="285">
-          A returns before 200 ms
-        </text>
-        <text class="state-transition-action" x="520" y="303">
-          Discard B
-        </text>
+        <text class="state-transition-label" x="451" y="221">A returns before 200 ms</text>
+        <text class="state-transition-action" x="451" y="239">Discard B</text>
         <path
           class="state-transition state-transition-emphasis"
-          d="M 650 190 C 650 85, 390 85, 390 190"
-          marker-end="url(#segmenter-arrow)"
+          d="M 566 126 C 566 42, 336 42, 336 126"
+          marker-end="url(#segmenter-arrow-emphasis)"
         ></path>
-        <text class="state-transition-label" x="520" y="58">
-          B reaches its deadline
-        </text>
-        <text class="state-transition-action" x="520" y="78">
-          Commit A at B’s onset if long enough; promote B
-        </text>
+        <text class="state-transition-label" x="451" y="28">B reaches its deadline</text>
+        <text class="state-transition-action" x="451" y="46">Commit A at B’s onset if long enough; promote B</text>
         <path
           class="state-transition"
-          d="M 650 266 C 650 410, 130 410, 130 266"
+          d="M 566 198 C 566 332, 106 332, 106 198"
           marker-end="url(#segmenter-arrow)"
         ></path>
-        <text class="state-transition-label" x="390" y="442">
-          Release before B’s deadline
-        </text>
-        <text class="state-transition-action" x="390" y="462">
-          Commit A at B’s onset if long enough; discard B
-        </text>
+        <text class="state-transition-label" x="336" y="324">Release before B’s deadline</text>
+        <text class="state-transition-action" x="336" y="342">Commit A at B’s onset if long enough; discard B</text>
       </g>
     </svg>
   </div>

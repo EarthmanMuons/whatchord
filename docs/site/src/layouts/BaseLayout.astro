@@ -5,8 +5,9 @@ import SiteNav from "../components/SiteNav.astro";
 interface Props {
   appleItunesApp?: string;
   bodyClass?: string;
+  playableChords?: boolean;
   canonicalPath?: string;
-  currentNav?: "articles" | "home";
+  currentNav?: "article" | "articles" | "home" | "try";
   description: string;
   footer?: boolean;
   image?: string;
@@ -24,6 +25,7 @@ const {
   title,
   appleItunesApp,
   bodyClass,
+  playableChords = false,
   canonicalPath = Astro.url.pathname,
   currentNav,
   description,
@@ -49,40 +51,59 @@ const socialImage = new URL(image, Astro.site);
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    {
-      appleItunesApp && (
-        <meta name="apple-itunes-app" content={appleItunesApp} />
-      )
-    }
+    {appleItunesApp && (
+      <meta name="apple-itunes-app" content={appleItunesApp} />
+    )}
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
-    {
-      !noindex && (
-        <>
-          <meta property="og:title" content={socialTitle} />
-          <meta property="og:description" content={socialDescription} />
-          <meta property="og:image" content={socialImage} />
-          <meta property="og:image:type" content="image/jpeg" />
-          <meta property="og:image:width" content="1200" />
-          <meta property="og:image:height" content="630" />
-          <meta property="og:image:alt" content={imageAlt} />
-          <meta property="og:type" content={socialType} />
-          <meta property="og:url" content={canonical} />
-          <meta name="twitter:card" content="summary_large_image" />
-          <meta name="twitter:title" content={socialTitle} />
-          <meta name="twitter:description" content={socialDescription} />
-          <meta name="twitter:image" content={socialImage} />
-          <meta name="twitter:image:alt" content={imageAlt} />
-          <link rel="canonical" href={canonical} />
-        </>
-      )
-    }
+    {!noindex && (
+      <>
+        <meta property="og:title" content={socialTitle} />
+        <meta property="og:description" content={socialDescription} />
+        <meta property="og:image" content={socialImage} />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={imageAlt} />
+        <meta property="og:type" content={socialType} />
+        <meta property="og:url" content={canonical} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={socialTitle} />
+        <meta name="twitter:description" content={socialDescription} />
+        <meta name="twitter:image" content={socialImage} />
+        <meta name="twitter:image:alt" content={imageAlt} />
+        <link rel="canonical" href={canonical} />
+      </>
+    )}
     <link rel="icon" type="image/webp" href="/images/whatchord_logo.webp" />
+    <meta
+      name="theme-color"
+      content="#f3f3fa"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#191c20"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link
+      rel="preload"
+      href="/fonts/Inter.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="/css/style.css" />
-    {styles.map((style) => <link rel="stylesheet" href={style} />)}
+    <script is:inline src="/js/theme.js"></script>
+    {styles.map((style) => (
+      <link rel="stylesheet" href={style} />
+    ))}
   </head>
-  <body class={bodyClass}>
+  <body class={bodyClass} data-playable-chords={playableChords || undefined}>
+    <a class="skip-link" href="#content">
+      Skip to content
+    </a>
     <SiteNav current={currentNav} simple={simpleNav} />
     <slot />
     {footer && <SiteFooter />}

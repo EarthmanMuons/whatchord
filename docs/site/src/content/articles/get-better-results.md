@@ -5,7 +5,7 @@ cardDescription:
 cta:
   action:
     href: "/try"
-    label: "Try it in your browser →"
+    label: "Try it in your browser"
     variant: "primary"
   description:
     "Enter the same notes, then change the key or playing mode and watch the
@@ -37,10 +37,10 @@ title: "Get Better Results from WhatChord"
 
 The key affects two parts of a chord name:
 
-- **Spelling.** The notes <span class="chord">D♭-F-A♭</span> are named
+- **Spelling.** The notes <span class="notes">D♭-F-A♭</span> are named
   <span class="chord">D♭</span> in D♭ major and <span class="chord">C♯</span> in
   E major.
-- **Close calls.** The notes <span class="chord">C-E-G-A</span>, with C in the
+- **Close calls.** The notes <span class="notes">C-E-G-A</span>, with C in the
   bass, are named <span class="chord">C6</span> in C major and
   <span class="chord">Am7/C</span> in G major.
 
@@ -85,15 +85,15 @@ root you are not playing.
 - **Ensemble** assumes a bassist may be covering the root. Use it when you play
   rootless voicings with a band or a backing track.
 
-For example, <span class="chord">E-G-B-D</span> is
+For example, <span class="notes">E-G-B-D</span> is
 <span class="chord">Em7</span> in Solo and a rootless
-<span class="chord">Cmaj9</span> in Ensemble.
+<span class="chord" data-rootless="52 55 59 62">Cmaj9</span> in Ensemble.
 
 <div class="callout">
   <p>
     <strong>Plain triads getting strange names?</strong> Check that Ensemble is
-    not still on. In C major, it reads C-E-G as a rootless
-    <span class="chord">Am7</span>. While Ensemble is on, a small group icon
+    not still on. In C major, it reads <span class="notes">C-E-G</span> as a rootless
+    <span class="chord" data-rootless="48 52 55">Am7</span>. While Ensemble is on, a small group icon
     appears beside the key button. Tap it to change the mode.
   </p>
 </div>

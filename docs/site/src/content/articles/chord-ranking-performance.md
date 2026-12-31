@@ -14,7 +14,7 @@ cta:
     Android, with no subscription and no ads."
   secondary:
     href: "/try"
-    label: "Try identifying chords in your browser →"
+    label: "Try identifying chords in your browser"
     lead: "Prefer not to install?"
   storeBadges: true
   title: "See the speed for yourself."
@@ -47,24 +47,26 @@ title: "Optimizing an Algorithm That’s Quadratic by Design"
 ## What the engine is doing
 
 WhatChord is an app that watches the notes you play on a MIDI keyboard and names
-the chord as you play it. Press C-E-G together and it shows
-<span class="chord">C major</span>. That sounds like a dictionary lookup, and
-for that example it nearly is. The trouble is that real playing is rarely so
-tidy: the same notes can carry several legitimate names depending on the
-surrounding music, players leave notes out and add color tones, and a chord can
-get spread across both hands. So the engine does not look chords up. It treats
-naming as a _ranking_ problem: list every plausible interpretation, score how
-well each one fits, then put them in the order a musician would expect to read.
+the chord as you play it. Press <span class="notes">C-E-G</span> together and it
+shows C major. That sounds like a dictionary lookup, and for that example it
+nearly is. The trouble is that real playing is rarely so tidy: the same notes
+can carry several legitimate names depending on the surrounding music, players
+leave notes out and add color tones, and a chord can get spread across both
+hands. So the engine does not look chords up. It treats naming as a _ranking_
+problem: list every plausible interpretation, score how well each one fits, then
+put them in the order a musician would expect to read.
 
 Two terms worth explaining:
 
 - A **voicing** is the specific set of notes being played, including which one
-  is lowest (the bass). "C-E-G" and "E-G, then C an octave up" are two voicings
-  of the same chord.
-- A **candidate** is one possible name for a voicing. The four notes C-E-G-A can
-  be read as <span class="chord">C6</span> or <span class="chord">Am7</span>,
-  among others, so the engine produces many candidates per voicing and has to
-  choose and order them.
+  is lowest (the bass). "<span class="notes">C-E-G</span>" and
+  "<span class="notes">E-G</span>, then C an octave up" are two voicings of the
+  same chord.
+- A **candidate** is one possible name for a voicing. The four notes
+  <span class="notes">C-E-G-A</span> can be read as
+  <span class="chord">C6</span> or <span class="chord">Am7</span>, among others,
+  so the engine produces many candidates per voicing and has to choose and order
+  them.
 
 This article is about the last step in the process, the ranking. When we built a
 reproducible benchmark and measured where the engine spends its time on a cache
@@ -165,12 +167,12 @@ so the candidate count climbs steeply as you add notes:
       <td class="mono">25</td>
     </tr>
     <tr>
-      <td>Cmaj7</td>
+      <td><span class="chord">Cmaj7</span></td>
       <td class="mono">4</td>
       <td class="mono">43</td>
     </tr>
     <tr>
-      <td>Cm7</td>
+      <td><span class="chord">Cm7</span></td>
       <td class="mono">4</td>
       <td class="mono">46</td>
     </tr>
@@ -180,7 +182,7 @@ so the candidate count climbs steeply as you add notes:
       <td class="mono">48</td>
     </tr>
     <tr>
-      <td>Cmaj9</td>
+      <td><span class="chord">Cmaj9</span></td>
       <td class="mono">5</td>
       <td class="mono">67</td>
     </tr>
@@ -390,12 +392,12 @@ re-rank almost everything:
       <td class="mono">100%</td>
     </tr>
     <tr>
-      <td>Cm7 / C7</td>
+      <td><span class="chord">Cm7</span> / <span class="chord">C7</span></td>
       <td class="mono">46 / 48</td>
       <td class="mono">100% / 100%</td>
     </tr>
     <tr>
-      <td>Cmaj9 / Cm11</td>
+      <td><span class="chord">Cmaj9</span> / <span class="chord">Cm11</span></td>
       <td class="mono">67 / 90</td>
       <td class="mono">99% / 100%</td>
     </tr>

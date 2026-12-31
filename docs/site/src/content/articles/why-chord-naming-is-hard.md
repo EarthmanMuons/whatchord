@@ -7,7 +7,7 @@ cta:
     "Free for iOS and Android. No subscription, no ads, no internet required."
   secondary:
     href: "/try"
-    label: "Try identifying chords in your browser →"
+    label: "Try identifying chords in your browser"
     lead: "Prefer not to install?"
   storeBadges: true
   title: "Try it on your own keyboard."
@@ -41,10 +41,11 @@ title: "Why Chord Naming Is Harder Than It Looks"
 You press four notes on a keyboard. A computer reads four numbers. What chord is
 it?
 
-The instinct is to say: look it up in a table. C major is C-E-G. Done. But that
-instinct breaks down quickly when you sit down with a real piece of music, even
-something straightforward, and start paying attention to what you are actually
-hearing versus what the notes technically spell out.
+The instinct is to say: look it up in a table. C major is
+<span class="notes">C-E-G</span>. Done. But that instinct breaks down quickly
+when you sit down with a real piece of music, even something straightforward,
+and start paying attention to what you are actually hearing versus what the
+notes technically spell out.
 
 Chord naming is musical interpretation, not pattern matching. The same set of
 notes can legitimately be described in several different ways, and musicians
@@ -55,8 +56,8 @@ knowledge.
 
 ## The same notes, different chords
 
-Start with a simple example. Play the notes C-E♭-G♭-A together. What chord is
-that?
+Start with a simple example. Play the notes <span class="notes">C-E♭-G♭-A</span>
+together. What chord is that?
 
 It is a
 [fully diminished 7th chord](https://en.wikipedia.org/wiki/Diminished_seventh_chord).
@@ -66,14 +67,12 @@ apart, stacking perfectly up the octave. But here is the catch: fully diminished
 into four equal parts. That means the same four piano keys can support four
 different diminished-7th readings.
 
-<div class="callout">
-  <p>
-    <strong>Cdim7</strong> = C-E♭-G♭-B♭♭<br />
-    <strong>Adim7/C</strong> = A-C-E♭-G♭<br />
-    <strong>D♯dim7/C</strong> = D♯-F♯-A-C<br />
-    <strong>F♯dim7/C</strong> = F♯-A-C-E♭
-  </p>
-</div>
+<ul class="chord-names">
+  <li><span class="chord">Cdim7</span> <span class="notes">C-E♭-G♭-B𝄫</span></li>
+  <li><span class="chord">Adim7/C</span> <span class="notes">A-C-E♭-G♭</span></li>
+  <li><span class="chord">D♯dim7/C</span> <span class="notes">D♯-F♯-A-C</span></li>
+  <li><span class="chord">F♯dim7/C</span> <span class="notes">F♯-A-C-E♭</span></li>
+</ul>
 
 So which name is "right"? Without tonal context, none of the four spellings is
 automatically more correct than the others. They are enharmonic descriptions of
@@ -111,14 +110,15 @@ notation. Not because root position is "more correct," but because it is the
 more common interpretation and more informative to name explicitly as root
 position first.
 
-This pricing matters for a subtle reason. Consider C-E-G-A played with C in the
-bass. Is that <span class="chord">C6</span> or <span class="chord">Am7/C</span>?
-Both are completely valid readings: <span class="chord">C6</span> is a major
-chord with an added 6th; <span class="chord">Am7/C</span> is an A minor 7th
-chord in first inversion. In real music, both readings show up. The default
-behavior is to show <span class="chord">C6</span> as the primary interpretation:
-the root is in the bass and no inversion notation is required.
-<span class="chord">Am7/C</span> appears below the chord name as an alternative.
+This pricing matters for a subtle reason. Consider
+<span class="notes">C-E-G-A</span> played with C in the bass. Is that
+<span class="chord">C6</span> or <span class="chord">Am7/C</span>? Both are
+completely valid readings: <span class="chord">C6</span> is a major chord with
+an added 6th; <span class="chord">Am7/C</span> is an A minor 7th chord in first
+inversion. In real music, both readings show up. The default behavior is to show
+<span class="chord">C6</span> as the primary interpretation: the root is in the
+bass and no inversion notation is required. <span class="chord">Am7/C</span>
+appears below the chord name as an alternative.
 
 ## Extensions: when does an extra note become part of the chord?
 
@@ -131,7 +131,8 @@ In common chord-symbol practice, extensions are named as part of a stack: 7, 9,
 the major 7th as well. The 9 is an extension of the 7th-family chord, not just a
 note tacked on. By contrast, <span class="chord">Cadd9</span> skips the 7th
 entirely and adds the 9th on top of a basic triad. They are different sounds
-with different names, even though both contain C-E-G-D.
+with different names, even though both contain
+<span class="notes">C-E-G-D</span>.
 
 WhatChord uses a conservative version of this distinction when labeling
 extensions. A 9 needs the 7th below it. An 11 needs both the 7th and the 9th. A
@@ -160,13 +161,14 @@ in a single chord.
 The dominant 7th sharp-nine chord is particularly well-known, nicknamed the
 "[Hendrix chord](https://en.wikipedia.org/wiki/Dominant_seventh_sharp_ninth_chord)"
 for its prominent use in "Purple Haze," where it appears as
-<span class="chord">E7♯9</span>. Building one on G, the notes are G-B-F-A♯. That
-A♯ is the same piano key as B♭, but the chord role is different: it is the
-raised 9th above G. Without musical context, a naive recognizer might call the
-same keys a diminished chord, a minor chord with a strange bass, or something
-else entirely. The analyzer recognizes the dominant shell (major 3rd + flat 7th)
-as the anchor, treats the sharp 9 as an alteration on that dominant function,
-and reports <span class="chord">G7♯9</span> as expected.
+<span class="chord">E7♯9</span>. Building one on G, the notes are
+<span class="notes">G-B-F-A♯</span>. That A♯ is the same piano key as B♭, but
+the chord role is different: it is the raised 9th above G. Without musical
+context, a naive recognizer might call the same keys a diminished chord, a minor
+chord with a strange bass, or something else entirely. The analyzer recognizes
+the dominant shell (major 3rd + flat 7th) as the anchor, treats the sharp 9 as
+an alteration on that dominant function, and reports
+<span class="chord">G7♯9</span> as expected.
 
 This matters because dominant chords with alterations arise constantly in jazz,
 blues, and rock. Getting them wrong breaks trust with any musician who knows
@@ -229,10 +231,10 @@ musician looking at the screen gets the most likely reading immediately, but can
 see at a glance that another name is also in play.
 
 This is the more honest representation of what the notes can support. The four
-notes C-E-F♯-B♭ are a clean example: they cost identically as
-<span class="chord">C7♭5</span> and <span class="chord">F♯7♭5/C</span>, two
-dominant 7th♭5 chords whose roots sit a tritone apart, the same symmetry that
-underlies
+notes <span class="notes">C-E-F♯-B♭</span> are a clean example: they cost
+identically as <span class="chord">C7♭5</span> and
+<span class="chord">F♯7♭5/C</span>, two dominant 7th♭5 chords whose roots sit a
+tritone apart, the same symmetry that underlies
 [tritone substitution](https://en.wikipedia.org/wiki/Tritone_substitution) in
 jazz. The app shows <span class="chord">C7♭5</span> as primary (root in the
 bass), with <span class="chord">F♯7♭5/C</span> listed as an equal-cost
