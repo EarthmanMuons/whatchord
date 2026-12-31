@@ -30,6 +30,14 @@ related:
   - "why-chord-naming-is-hard"
   - "chord-recognition-algorithm"
   - "measuring-how-wrong-we-are"
+snapshot:
+  month: "2026-05"
+  note:
+    'These figures are from May 2026 and have not been rerun. WhatChord has
+    since added a few names. A root and fifth with one of them doubled is now a
+    power chord, and a seventh chord played without its third can be marked that
+    way. <a href="chord-recognition-algorithm.html">Building a Real-Time Chord
+    Recognizer</a> lists the current chord types.'
 socialDescription:
   "A look at how real-world chord annotations help keep WhatChord’s recognition
   roadmap grounded in music people actually write and play."
@@ -56,9 +64,9 @@ when describing real music.
 
 That is where engineering discipline helps. A recognition engine can still be
 shaped by musical taste, but the roadmap should not depend only on intuition. We
-wanted external validation: compare WhatChord's current chord vocabulary with a
-large collection of existing chord annotations, then use the result to decide
-where more work would actually help players.
+wanted external validation: compare WhatChord's chord vocabulary with a large
+collection of existing chord annotations, then use the result to decide where
+more work would actually help players.
 
 ## The data source
 
@@ -121,8 +129,8 @@ snapshot contained 1,097,701 chord observations. Those observations collapsed to
   </tbody>
 </table>
 
-Compared with WhatChord's current templates and extension handling, the result
-was encouraging:
+Compared with the templates and extension handling WhatChord had at the time,
+the result was encouraging:
 
 <table class="article-table">
   <thead>
@@ -149,10 +157,10 @@ was encouraging:
   </tbody>
 </table>
 
-In plain English: most of the chord language in this large mixed corpus is
-already inside WhatChord's recognition vocabulary. The current set of supported
-chord families is broad enough to cover the overwhelming majority of real
-annotated chord material.
+In plain English: most of the chord language in this large mixed corpus was
+already inside WhatChord's recognition vocabulary. The set of supported chord
+families was broad enough to cover the overwhelming majority of real annotated
+chord material.
 
 ## The common chords were the expected ones
 
@@ -262,9 +270,7 @@ This supports an existing WhatChord design choice: dyads are reported as
 intervals rather than promoted into chord templates. WhatChord previously
 supported a power-fifth chord label, but that made ranking worse for a
 piano-focused app. The corpus result did not argue for bringing it back. It
-argued for restraint. We have since added a narrower version: a root and fifth
-with one of them doubled is named as a power chord, while two notes alone are
-still an interval.
+argued for restraint.
 
 The first unsupported labels that looked more like candidate chord qualities
 were minor sharp-five forms. They are real, but much rarer than the common chord

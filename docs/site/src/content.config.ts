@@ -56,6 +56,14 @@ const articles = defineCollection({
         src: z.string(),
       })
       .optional(),
+    // Marks an article that records work from one month instead of following
+    // the current app. The note says what has changed since.
+    snapshot: z
+      .object({
+        month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+        note: z.string(),
+      })
+      .optional(),
     socialDescription: z.string(),
     socialTitle: z.string(),
     tag: z.string(),

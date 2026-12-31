@@ -49,7 +49,9 @@ mise exec -- npx wrangler dev --config docs/site/wrangler.toml
 
 ## Content
 
-- `src/content/articles/` contains article metadata and bodies.
+- `src/content/articles/` contains article metadata and bodies. An article that
+  records past work instead of the current app sets `snapshot`, with its month
+  and a note on what has changed since.
 - `src/layouts/` and `src/components/` contain shared page structure.
 - `src/pages/` defines the public routes.
 - `public/` contains files copied unchanged into the build.

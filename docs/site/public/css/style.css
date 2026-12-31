@@ -903,6 +903,12 @@ button {
   text-decoration: underline;
 }
 
+.article-list time {
+  margin-left: 0.5em;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
 .article-list p {
   max-width: 40em;
   margin-top: 6px;
@@ -1013,6 +1019,11 @@ footer {
   font-size: clamp(2.4rem, 6.4vw, 5.75rem);
   line-height: 1.02;
   letter-spacing: -0.042em;
+}
+
+.article-date {
+  margin-bottom: 16px;
+  color: var(--text-2);
 }
 
 .article-deck {

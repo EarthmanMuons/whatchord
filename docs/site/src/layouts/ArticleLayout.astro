@@ -4,7 +4,7 @@ import { getEntries, type CollectionEntry } from "astro:content";
 import ArticleCta from "../components/ArticleCta.astro";
 import ArticleList from "../components/ArticleList.astro";
 import Piano from "../components/Piano.astro";
-import { articleItem } from "../data/articleItems";
+import { articleItem, formatMonth } from "../data/articleItems";
 import BaseLayout from "./BaseLayout.astro";
 
 interface Props {
@@ -16,6 +16,7 @@ const related = [
   ...(await getEntries(article.data.related)).map(articleItem),
   ...(article.data.relatedExternal ?? []),
 ];
+const { snapshot } = article.data;
 const playable = article.body?.includes('class="chord"') ?? false;
 ---
 
@@ -36,6 +37,12 @@ const playable = article.body?.includes('class="chord"') ?? false;
     <article>
       <header class="article-header">
         <h1>{article.data.title}</h1>
+        {snapshot && (
+          <p class="article-date">
+            A snapshot from{" "}
+            <time datetime={snapshot.month}>{formatMonth(snapshot.month)}</time>
+          </p>
+        )}
         {article.data.decks.map((deck) => (
           <p class="article-deck" set:html={deck} />
         ))}
@@ -46,6 +53,11 @@ const playable = article.body?.includes('class="chord"') ?? false;
         )}
       </header>
       <div class="article-body">
+        {snapshot && (
+          <div class="callout">
+            <p set:html={snapshot.note} />
+          </div>
+        )}
         <slot />
         <ArticleCta cta={article.data.cta} />
         <section class="article-related">

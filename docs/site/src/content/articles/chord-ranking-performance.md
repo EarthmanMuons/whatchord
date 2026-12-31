@@ -35,6 +35,15 @@ related:
   - "chord-recognition-algorithm"
   - "benchmarking-on-hardware-you-dont-control"
   - "million-chord-annotations"
+snapshot:
+  month: "2026-06"
+  note:
+    'This article describes the engine as it was in June 2026, and its numbers
+    are from then. We have since replaced fit scores with explanation costs,
+    where lower is better, and adjusted the rules and thresholds. Ranking still
+    compares every pair of candidates, for the same reasons. <a
+    href="chord-recognition-algorithm.html">Building a Real-Time Chord
+    Recognizer</a> describes the current engine.'
 socialDescription:
   "Ranking a chord’s possible names can’t use an ordinary sort, which makes it
   quadratic by design. The optimizations that worked, the ones that didn’t, and
@@ -69,25 +78,11 @@ Two terms worth explaining:
   them.
 
 This article is about the last step in the process, the ranking. When we built a
-reproducible benchmark and measured where the engine spends its time on a cache
-miss, the answer was lopsided: **ranking is roughly 99% of it; scoring is about
-1%.** An uncached analysis of a common seventh chord takes a few milliseconds,
-and nearly all of that time goes toward putting the already-scored candidates in
-order.
-
-<div class="callout">
-  <p>
-    This article describes the engine as it was in June 2026. In July we
-    replaced fit scores with explanation costs, where lower is better, and
-    several constants below have changed since. The near-tie window is now 0.25,
-    the prune margin is 2.0, and there are 17 hard rules. Ranking still works
-    the same way, and
-    <a href="chord-recognition-algorithm.html"
-      >Building a Real-Time Chord Recognizer</a
-    >
-    describes the current engine.
-  </p>
-</div>
+reproducible benchmark and measured where the engine spent its time on a cache
+miss, the answer was lopsided: **ranking was roughly 99% of it; scoring was
+about 1%.** An uncached analysis of a common seventh chord took a few
+milliseconds, and nearly all of that time went toward putting the already-scored
+candidates in order.
 
 ## Why ranking can't use an ordinary sort
 
@@ -111,8 +106,8 @@ the score:
   rule can promote a lower-scoring reading over a higher-scoring one no matter
   how wide the gap.
 - **Tie-breakers** apply only when two candidates score within a small window of
-  each other (0.20 points, a constant the code calls `nearTieWindow`), capturing
-  musical heuristics that a single number can't.
+  each other (0.20 points at the time, a constant the code calls
+  `nearTieWindow`), capturing musical heuristics that a single number can't.
 
 Because a hard rule ignores the size of the score gap, you can end up with a
 cycle: A beats B, B beats C, and C beats A. No single ordering satisfies all
@@ -164,7 +159,8 @@ unsafe.
 
 The engine builds a candidate for every
 [reasonable pairing of a root note with a chord shape it can find in the voicing](chord-recognition-algorithm.html),
-so the candidate count climbs steeply as you add notes:
+so the candidate count climbs steeply as you add notes. In June 2026 it looked
+like this:
 
 <table class="article-table">
   <thead>
@@ -213,10 +209,10 @@ so the candidate count climbs steeply as you add notes:
   </tbody>
 </table>
 
-Even a plain three-note triad produces 25 candidates. We keep a test set of
+Even a plain three-note triad produced 25 candidates. We keep a test set of
 deliberately adversarial voicings (the "reviewed corpus," because we studied
 each case by hand and recorded why its name is right, or why more than one is
-defensible), and there the count runs a median of about 75 candidates and a
+defensible), and there the count ran to a median of about 75 candidates and a
 maximum of 143. Building the pairwise matrix for 75 candidates means over 5,000
 calls to the comparator, a function the code calls `_decide`. Each call
 historically scanned all 21 hard rules before settling anything. Because the
@@ -233,7 +229,7 @@ show up as a changed count instead of hiding inside noisy timings.
 
 ## Win #1: gate the hard-rule scan
 
-The first observation is that almost none of the 21 hard rules can possibly
+The first observation is that almost none of the 21 hard rules could possibly
 apply to a given pair. Each rule fires only for a specific structural pairing
 (an altered-fifth dominant against a remote spelling, a complete triad against a
 deficient inverted reading, and so on), and crucially that condition is
