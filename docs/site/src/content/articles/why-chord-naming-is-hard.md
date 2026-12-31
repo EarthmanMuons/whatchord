@@ -80,13 +80,11 @@ identical piano keys, and the right answer depends on musical context: what key
 you are in, what chord came before, which note is functioning as the bass, and
 where the progression is heading.
 
-The app resolves this using diatonic context. When you have set a key signature,
-it prefers the diminished 7th reading that best fits the key, specifically the
-one whose root is the diatonic leading tone. In D♭ major, these same piano keys
-naturally point to <span class="chord">Cdim7</span>, the leading-tone diminished
-7th that resolves to D♭. Without a key signature, it falls back to preferring
-root position: the interpretation where the bass note is named as the root,
-which is a clear default when no surrounding harmony is available.
+The app starts from the bass. It shows the reading whose root is the lowest
+note, which needs no slash, and lists the others as alternatives. The key helps
+decide how those alternatives are ordered and spelled. With C in the bass and
+the key set to G minor, the first alternative is
+<span class="chord">F♯dim7/C</span>, because F♯ is the leading tone of that key.
 
 ## Inversions: the bass note changes everything
 
@@ -134,13 +132,11 @@ entirely and adds the 9th on top of a basic triad. They are different sounds
 with different names, even though both contain
 <span class="notes">C-E-G-D</span>.
 
-WhatChord uses a conservative version of this distinction when labeling
-extensions. A 9 needs the 7th below it. An 11 needs both the 7th and the 9th. A
-13 needs the 7th and 9th, but not a sounding 11, matching common chord-symbol
-practice where the 11th is often omitted. Without that support, the same notes
-are labeled as add tones: add9, add11, or add13. The rule is simple to state and
-surprisingly hard to get right in practice, because voicings often omit the 5th
-while keeping the tones that define the chord function.
+WhatChord follows this distinction when labeling extensions. When the 7th is
+sounding, a 9, 11, or 13 is named as an extension even if the ones below it are
+missing, matching common chord-symbol practice where the inner extensions are
+often omitted. Without the 7th, a 9 or 11 is labeled as an add tone, add9 or
+add11, and a 13 usually makes a 6th chord.
 
 ## Altered dominants: a dense naming problem
 
@@ -231,14 +227,11 @@ musician looking at the screen gets the most likely reading immediately, but can
 see at a glance that another name is also in play.
 
 This is the more honest representation of what the notes can support. The four
-notes <span class="notes">C-E-F♯-B♭</span> are a clean example: they cost
-identically as <span class="chord">C7♭5</span> and
-<span class="chord">F♯7♭5/C</span>, two dominant 7th♭5 chords whose roots sit a
-tritone apart, the same symmetry that underlies
-[tritone substitution](https://en.wikipedia.org/wiki/Tritone_substitution) in
-jazz. The app shows <span class="chord">C7♭5</span> as primary (root in the
-bass), with <span class="chord">F♯7♭5/C</span> listed as an equal-cost
-alternative.
+notes <span class="notes">B-D-F-A</span> are another example: they can be
+<span class="chord">Bm7(♭5)</span> or <span class="chord">Dm6/B</span>, and the
+two differ only slightly in cost. The app shows
+<span class="chord">Bm7(♭5)</span> as primary (root in the bass), with
+<span class="chord">Dm6/B</span> listed as an alternative.
 
 ## Where WhatChord fits
 

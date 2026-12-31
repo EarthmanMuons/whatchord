@@ -75,6 +75,20 @@ miss, the answer was lopsided: **ranking is roughly 99% of it; scoring is about
 and nearly all of that time goes toward putting the already-scored candidates in
 order.
 
+<div class="callout">
+  <p>
+    This article describes the engine as it was in June 2026. In July we
+    replaced fit scores with explanation costs, where lower is better, and
+    several constants below have changed since. The near-tie window is now 0.25,
+    the prune margin is 2.0, and there are 17 hard rules. Ranking still works
+    the same way, and
+    <a href="chord-recognition-algorithm.html"
+      >Building a Real-Time Chord Recognizer</a
+    >
+    describes the current engine.
+  </p>
+</div>
+
 ## Why ranking can't use an ordinary sort
 
 To sort a list, you hand the language a _comparator_: a function that takes two

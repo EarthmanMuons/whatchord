@@ -262,7 +262,9 @@ This supports an existing WhatChord design choice: dyads are reported as
 intervals rather than promoted into chord templates. WhatChord previously
 supported a power-fifth chord label, but that made ranking worse for a
 piano-focused app. The corpus result did not argue for bringing it back. It
-argued for restraint.
+argued for restraint. We have since added a narrower version: a root and fifth
+with one of them doubled is named as a power chord, while two notes alone are
+still an interval.
 
 The first unsupported labels that looked more like candidate chord qualities
 were minor sharp-five forms. They are real, but much rarer than the common chord

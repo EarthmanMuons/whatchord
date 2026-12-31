@@ -119,8 +119,8 @@ or the preprocessor in C.
     <code>candidatesRanked</code> fell from 11,983 to 2,120 while
     <code>candidatesProduced</code> held exactly still, corroborating
     that generation did the same amount of work. Golden tests, cases
-    with pinned expected output, proved the results themselves had not
-    changed. The largest performance change we have shipped is
+    with pinned expected output, confirmed that the chosen names had
+    not changed. The largest performance change we have shipped is
     recorded as exact, hardware-independent integers.
   </p>
 </div>
