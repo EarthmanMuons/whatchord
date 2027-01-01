@@ -321,7 +321,7 @@
   // Worker uses for shared links, so it no longer reflects a stale seeded
   // chord once the user starts typing their own notes.
   function syncTitle(result) {
-    if (result && result.ok && isChord(result) && result.candidates.length) {
+    if (result && result.ok && result.candidates.length) {
       document.title =
         result.input.notes.join(" ") +
         " → " +
@@ -385,26 +385,15 @@
       return;
     }
     setStatus((result.warnings || []).join(" "), "warning");
-    if (!isChord(result)) {
-      renderChosen(
-        null,
-        result.input.notes.length > 2
-          ? "Keep going, octaves count as one note"
-          : "Keep going, three notes or more make a chord",
-      );
-      return;
-    }
 
-    renderChosen(result.candidates[0], "No name for these notes");
+    renderChosen(
+      result.reading || result.candidates[0],
+      "No name for these notes",
+    );
     result.candidates.slice(1).forEach(function (candidate) {
       els.candidates.appendChild(renderOther(candidate));
     });
     els.others.hidden = result.candidates.length < 2;
-  }
-
-  // The app shows one or two notes as notes and intervals, not chords.
-  function isChord(result) {
-    return result.input.pitchClasses.length > 2;
   }
 
   function line(className, text) {
@@ -429,8 +418,8 @@
     els.chosen.append(
       symbolLine(candidate.symbol),
       line("try-name", candidate.academicName),
-      tonesLine(candidate),
     );
+    if (candidate.chordTones) els.chosen.append(tonesLine(candidate));
   }
 
   function renderOther(candidate) {
@@ -508,6 +497,18 @@
     );
     var result = JSON.parse(json);
     state.canonicalNotes = result.ok ? linkNotes(result.input) : null;
+    // The note names leave out the octaves, which the piano knows. A link needs
+    // them too when the interval is wider than its note names say.
+    if (result.reading && state.fromPiano && keyboard.get().length === 2) {
+      var played = keyboard.get().sort(function (a, b) {
+        return a - b;
+      });
+      var reading = piano.identify(played, currentKey())[0];
+      if (reading.academicName !== result.reading.academicName) {
+        state.canonicalNotes = played.join(" ");
+      }
+      result.reading = reading;
+    }
     syncUrl();
     syncTitle(result);
     render(result);

@@ -80,9 +80,24 @@ class ChordIdCandidate {
   };
 }
 
-/// Result of an identification request: either parsed candidates, or errors
-/// describing why nothing could be analyzed. [warnings] are non-fatal (e.g.
-/// ignored tokens) and may accompany a successful result.
+/// A single note or an interval, which the app names instead of a chord.
+class ChordIdReading {
+  const ChordIdReading({required this.symbol, required this.academicName});
+
+  final String symbol;
+  final String academicName;
+
+  /// Shares its keys with a candidate, so a page can show either one.
+  Map<String, Object?> toJson() => <String, Object?>{
+    'symbol': symbol,
+    'academicName': academicName,
+  };
+}
+
+/// Result of an identification request: a [reading] of one or two notes, ranked
+/// [candidates] for more, or errors describing why nothing could be analyzed.
+/// [warnings] are non-fatal (e.g. ignored tokens) and may accompany a successful
+/// result.
 class ChordIdResult {
   ChordIdResult({
     required this.ok,
@@ -92,6 +107,7 @@ class ChordIdResult {
     required this.candidates,
     required this.warnings,
     required this.errors,
+    this.reading,
     this.pitchClasses = const [],
     this.midi = const [],
   });
@@ -111,6 +127,7 @@ class ChordIdResult {
   final List<int> midi;
   final String bass;
   final String key;
+  final ChordIdReading? reading;
   final List<ChordIdCandidate> candidates;
   final List<String> warnings;
   final List<String> errors;
@@ -124,6 +141,7 @@ class ChordIdResult {
       'bass': bass,
       'key': key,
     },
+    'reading': reading?.toJson(),
     'candidates': [for (final c in candidates) c.toJson()],
     'warnings': warnings,
     'errors': errors,
@@ -241,6 +259,27 @@ ChordIdResult identifyChord(
         : noteNameForPitchClass(bassPc, tonality: tonality),
   );
 
+  final reading = _readNotes(
+    parsed,
+    noteLabels: noteLabels,
+    registers: registers,
+    tonality: tonality,
+  );
+  if (reading != null) {
+    return ChordIdResult(
+      ok: true,
+      notes: noteLabels,
+      pitchClasses: pitchClasses,
+      midi: registers,
+      bass: bassLabel,
+      key: keyLabel,
+      reading: reading,
+      candidates: const [],
+      warnings: warnings,
+      errors: const [],
+    );
+  }
+
   // Register evidence applies only when actual MIDI numbers were given; bare
   // pitch names carry no octaves, so there is no voicing to reason about.
   final voicing = midi.length >= 2 ? ObservedVoicing.fromMidi(midi) : null;
@@ -312,6 +351,50 @@ ChordIdResult identifyChord(
     candidates: candidates,
     warnings: warnings,
     errors: const [],
+  );
+}
+
+/// Names one or two notes the way the app does, or returns null when there are
+/// enough for a chord. Octaves count as notes, so C-G-C is a chord, but one note
+/// in several octaves is still that note.
+ChordIdReading? _readNotes(
+  NoteParse parsed, {
+  required List<String> noteLabels,
+  required List<int> registers,
+  required Tonality tonality,
+}) {
+  final pcs = parsed.pitchClasses.toSet();
+  final count = noteLabels.length;
+  if (count == 1 || (count > 2 && pcs.length == 1)) {
+    return ChordIdReading(symbol: noteLabels.first, academicName: 'Note');
+  }
+  if (count > 2) return null;
+
+  // Note names have no octaves, so the second is the next one above the first.
+  final lower = registers.isEmpty ? pcs.first : registers.first;
+  final upper = registers.isEmpty
+      ? lower + (pcs.last - pcs.first - 1) % 12 + 1
+      : registers.last;
+  final lowerName = parsed.pcLabels[lower % 12];
+  final upperName = parsed.pcLabels[upper % 12];
+  final spelling = spellInterval(
+    lowerPc: lower % 12,
+    upperPc: upper % 12,
+    tonality: tonality,
+    written: lowerName == null || upperName == null
+        ? null
+        : (
+            lower: normalizeNoteNameToAscii(lowerName),
+            upper: normalizeNoteNameToAscii(upperName),
+          ),
+  );
+  return ChordIdReading(
+    symbol:
+        '${noteDisplayLabel(spelling.lower)}→${noteDisplayLabel(spelling.upper)}',
+    academicName: IntervalFormatter.forMidiNotes(
+      bassMidi: lower,
+      upperMidi: upper,
+    ).long,
   );
 }
 

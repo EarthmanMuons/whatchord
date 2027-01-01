@@ -56,6 +56,53 @@ void main() {
     expect(identifyChord('C D# Eb').pitchClasses, [0, 3]);
   });
 
+  group('identifyChord with one or two notes', () {
+    (String, String)? read(String notes, {String key = 'C:maj'}) {
+      final result = identifyChord(notes, key: key);
+      expect(result.candidates.isEmpty, result.reading != null);
+      final reading = result.reading;
+      return reading == null ? null : (reading.symbol, reading.academicName);
+    }
+
+    test('names a single note', () {
+      expect(read('C'), ('C', 'Note'));
+      expect(read('Eb'), ('E♭', 'Note'));
+      expect(read('61', key: 'F:maj'), ('D♭', 'Note'));
+    });
+
+    test('names an interval up from the lower note', () {
+      expect(read('C E'), ('C→E', 'Major 3rd'));
+      expect(read('E C'), ('E→C', 'Minor 6th'));
+      expect(read('C C'), ('C→C', 'Perfect octave'));
+    });
+
+    test('keeps the octaves of MIDI numbers', () {
+      expect(read('76 60'), ('C→E', 'Major 10th'));
+      expect(read('60 72'), ('C→C', 'Perfect octave'));
+    });
+
+    test('keeps written note names that fit the interval', () {
+      expect(read('Eb Ab'), ('E♭→A♭', 'Perfect 4th'));
+      expect(read('D# G'), ('E♭→G', 'Major 3rd'));
+    });
+
+    test('counts a repeated MIDI number once', () {
+      expect(read('60 60 60'), ('C', 'Note'));
+      expect(read('60 64 60'), ('C→E', 'Major 3rd'));
+    });
+
+    test('names a chord once an octave makes three notes', () {
+      expect(read('C G C'), isNull);
+      expect(identifyChord('C G C').candidates.first.symbol, 'C5');
+      expect(identifyChord('60 67 72').candidates.first.symbol, 'C5');
+    });
+
+    test('names one note in several octaves as that note', () {
+      expect(read('C C C'), ('C', 'Note'));
+      expect(read('48 60 72'), ('C', 'Note'));
+    });
+  });
+
   group('identifyChord input limits', () {
     test('accepts up to 512 characters', () {
       final notes =

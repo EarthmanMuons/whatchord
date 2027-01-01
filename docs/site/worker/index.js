@@ -96,14 +96,13 @@ export default {
 };
 
 // Builds preview copy from an engine result, or null when there is nothing
-// worth previewing (bad input, no candidates, or too few notes).
+// worth previewing (bad input, or too few notes for a chord).
 function buildMeta(result, url, playingMode) {
   if (
     !result ||
     !result.ok ||
     !result.candidates ||
-    !result.candidates.length ||
-    result.input.pitchClasses.length < 3
+    !result.candidates.length
   ) {
     return null;
   }

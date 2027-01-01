@@ -180,7 +180,7 @@
       var notes = keyboard.get();
       var best = piano.identify(notes)[0];
       if (best) show(best.symbol, best.academicName, piano.spell(best, notes));
-      else show("", "Three notes or more make a chord", "");
+      else show("", "Press some keys", "");
     });
   }
 })();

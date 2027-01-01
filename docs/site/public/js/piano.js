@@ -159,26 +159,27 @@
     });
   }
 
-  // A chord takes three different notes. The same note in another octave isn't
-  // a different one.
+  // A chord takes three notes, as in the app. Octaves count, but one note in
+  // several octaves is still that note.
   function isChord(notes) {
     var pitchClasses = notes.map(function (note) {
       return note % 12;
     });
-    return new Set(pitchClasses).size > 2;
+    return new Set(notes).size > 2 && new Set(pitchClasses).size > 1;
   }
 
-  // Names MIDI notes with the app's engine, best name first.
+  // Names MIDI notes with the app's engine, best name first. Fewer notes than a
+  // chord get one name, for the note or the interval.
   function identify(notes, key, mode) {
-    var sorted = notes.slice().sort(function (a, b) {
+    var sorted = Array.from(new Set(notes)).sort(function (a, b) {
       return a - b;
     });
-    if (!isChord(notes) || !window.whatchordIdentify) return [];
+    if (!sorted.length || !window.whatchordIdentify) return [];
     var result = JSON.parse(
       window.whatchordIdentify(
         sorted
           .map(function (note) {
-            return SHARPS[note % 12];
+            return isChord(sorted) ? SHARPS[note % 12] : note;
           })
           .join(" "),
         key || "C:maj",
@@ -186,7 +187,7 @@
         mode || "solo",
       ),
     );
-    return result.candidates || [];
+    return result.reading ? [result.reading] : result.candidates;
   }
 
   // Finds what the engine says about a written chord: its spoken name and its
@@ -208,7 +209,9 @@
   }
 
   // Lists the notes on the piano, lowest first, the way the chord spells them.
+  // A note or an interval already says which notes it has.
   function spell(candidate, notes) {
+    if (!candidate.chordTones) return "";
     var names = {};
     (candidate.chordTones + " " + candidate.alsoPlayedNotes)
       .trim()
@@ -253,16 +256,25 @@
 
   // Matches the app's symbol: heavy root, lighter quality, quiet bass. The text
   // content stays the plain symbol so it copies correctly. A long one shrinks by
-  // its length, and can only break between its parts.
+  // its length, and can only break between its parts. An interval is two notes
+  // with an arrow between them, which takes up the width of two letters.
   function renderSymbol(element, symbol) {
     var parts = /^([A-G][♯♭𝄪𝄫]*)(.*?)(\/[A-G][♯♭𝄪𝄫]*)?$/u.exec(symbol || "");
-    element.style.setProperty("--length", Array.from(symbol || "").length || 1);
+    var length = Array.from((symbol || "").replace("→", "→ ")).length;
+    element.style.setProperty("--length", length || 1);
     element.textContent = parts ? "" : symbol || "";
     if (!parts) return;
-    (parts[2].match(/\(?[^,(]+,?/g) || []).forEach(function (part, i) {
-      if (i || part[0] === "(") element.append(document.createElement("wbr"));
-      element.append(part);
-    });
+    if (parts[2][0] === "→") {
+      var arrow = document.createElement("span");
+      arrow.className = "sym-arrow";
+      arrow.textContent = "→";
+      element.append(arrow, parts[2].slice(1));
+    } else {
+      (parts[2].match(/\(?[^,(]+,?/g) || []).forEach(function (part, i) {
+        if (i || part[0] === "(") element.append(document.createElement("wbr"));
+        element.append(part);
+      });
+    }
     var root = document.createElement("b");
     root.textContent = parts[1];
     element.prepend(root);
