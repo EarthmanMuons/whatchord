@@ -13,7 +13,8 @@
   var pressed = null;
   var engine = null;
   var hiding = null;
-  var keyboard = piano.create(dock.querySelector("[data-piano]"), play);
+  var keys = dock.querySelector("[data-piano]");
+  var keyboard = piano.create(keys, play);
 
   var chords = Array.from(
     document.querySelectorAll(".article-body .chord:not(.not-used)"),
@@ -21,6 +22,12 @@
     return notesOf(chord) && !chord.closest("a, .article-cta");
   });
   if (!chords.length) return;
+
+  var sound = window.WhatChordPianoBar.attachSound(
+    dock.querySelector("[data-sound]"),
+    keys,
+    keyboard,
+  );
 
   chords = chords.map(function (chord) {
     var button = document.createElement("button");
@@ -100,6 +107,7 @@
     var label = button.dataset.rootless ? ", without its root" : "";
     show(symbol.replace(" / ", "/"), "", "");
     keyboard.set(notes, dock.classList.contains("is-open"));
+    sound.playChord(notes);
     loadEngine().then(function () {
       if (pressed !== button || keyboard.get().join() !== notes.join()) return;
       var found = piano.describe(symbol, notes);
@@ -138,8 +146,8 @@
     if (hadFocus && chord) chord.focus();
   }
 
-  var closeButton = dock.querySelector("[data-dock-close]");
-  closeButton.addEventListener("click", close);
+  var firstButton = dock.querySelector("button");
+  dock.querySelector("[data-dock-close]").addEventListener("click", close);
 
   // The panel sits at the end of the page, so Tab goes into it from the chord
   // that opened it, and out again to whatever follows that chord.
@@ -148,8 +156,8 @@
     var from = document.activeElement;
     if (from === pressed && !event.shiftKey) {
       event.preventDefault();
-      closeButton.focus({ preventScroll: true });
-    } else if (from === closeButton && event.shiftKey) {
+      firstButton.focus({ preventScroll: true });
+    } else if (from === firstButton && event.shiftKey) {
       event.preventDefault();
       pressed.focus();
     } else if (!event.shiftKey && from.closest("[data-chord-dock] .piano")) {

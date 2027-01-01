@@ -4,6 +4,7 @@ import { getEntries, type CollectionEntry } from "astro:content";
 import ArticleCta from "../components/ArticleCta.astro";
 import ArticleList from "../components/ArticleList.astro";
 import Piano from "../components/Piano.astro";
+import SoundButton from "../components/SoundButton.astro";
 import { articleItem, formatMonth } from "../data/articleItems";
 import BaseLayout from "./BaseLayout.astro";
 
@@ -81,6 +82,7 @@ const playable = article.body?.includes('class="chord"') ?? false;
           <span class="dock-name" data-dock-name />
           <span class="notes" data-dock-tones />
         </p>
+        <SoundButton />
         <button type="button" data-dock-close>
           Close
         </button>
@@ -92,6 +94,8 @@ const playable = article.body?.includes('class="chord"') ?? false;
     {playable && (
       <>
         <script is:inline src="/js/piano.js" />
+        <script is:inline src="/js/sound.js" />
+        <script is:inline src="/js/piano-bar.js" />
         <script is:inline src="/js/article.js" />
       </>
     )}

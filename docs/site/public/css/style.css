@@ -517,10 +517,11 @@ button {
   align-items: center;
 }
 
-.piano-bar-sound,
+.sound-button,
 .piano-bar-play,
 .piano-bar-midi button {
   display: flex;
+  flex: none;
   gap: 8px;
   align-items: center;
 }
@@ -533,7 +534,8 @@ button {
   outline-offset: -3px;
 }
 
-.piano-bar svg {
+.piano-bar svg,
+.sound-button svg {
   flex: none;
   width: 24px;
   height: 24px;
@@ -545,20 +547,20 @@ button {
 }
 
 /* Wide enough for either label, so its neighbor stays put. */
-.piano-bar-sound {
+.sound-button {
   min-width: 6.8em;
 }
 
-.piano-bar-sound:not([data-state="on"]) .sound-waves,
-.piano-bar-sound[data-state="on"] .sound-slash {
+.sound-button:not([data-state="on"]) .sound-waves,
+.sound-button[data-state="on"] .sound-slash {
   display: none;
 }
 
-.piano-bar-sound[data-state="on"] {
+.sound-button[data-state="on"] {
   color: var(--accent);
 }
 
-.piano-bar-sound:not([data-state="on"]) + .piano-bar-play {
+.sound-button:not([data-state="on"]) + .piano-bar-play {
   display: none;
 }
 
@@ -619,15 +621,15 @@ button {
     display: none;
   }
 
-  .is-low.is-played .piano-bar-sound,
-  .piano-bar-sound[data-state="on"],
+  .is-low.is-played .sound-button,
+  .sound-button[data-state="on"],
   .piano-bar-play {
     justify-content: center;
     min-width: 40px;
   }
 
-  .is-low.is-played .piano-bar-sound span,
-  .piano-bar-sound[data-state="on"] span,
+  .is-low.is-played .sound-button span,
+  .sound-button[data-state="on"] span,
   .piano-bar-play span {
     position: absolute;
     clip-path: inset(50%);
@@ -1488,11 +1490,27 @@ button.chord[aria-pressed="true"] {
   color: var(--text-2);
 }
 
+.chord-dock-bar p {
+  flex: 1;
+}
+
 .chord-dock-bar button {
   min-height: 44px;
   padding: 0 12px;
   margin-right: -12px;
   font-weight: 600;
+}
+
+@media (width <= 820px) {
+  .chord-dock-bar .sound-button {
+    justify-content: center;
+    min-width: 44px;
+  }
+
+  .chord-dock-bar .sound-button:is([data-state="on"], [data-state="off"]) span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
 }
 
 .polychord-example {
