@@ -1,15 +1,9 @@
+---
+import SoundButton from "./SoundButton.astro";
+---
+
 <div class="piano-bar" data-piano-bar>
-  <button class="piano-bar-sound" type="button" data-sound data-state="off">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M11.5 5 7 9H3.5v6H7l4.5 4z"></path>
-      <path
-        class="sound-waves"
-        d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.4a8 8 0 0 1 0 11.2"
-      ></path>
-      <path class="sound-slash" d="m15.5 9.5 5 5m0-5-5 5"></path>
-    </svg>
-    <span data-sound-label>Sound off</span>
-  </button>
+  <SoundButton />
   <button class="piano-bar-play" type="button" data-play>
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M8 5.5v13L18.5 12z"></path>

@@ -88,12 +88,14 @@ scripts with `needs-js`, which hides it when they do not run. Lit keys carry a
 dot because the color alone is too close to an unlit key.
 
 `src/components/PianoBar.astro` holds the sound and MIDI controls above the
-piano on the home and try pages. `public/js/piano-bar.js` runs them, using
-`sound.js` and `midi.js`. Neither may start on its own:
+piano on the home and try pages. Articles have only the sound button.
+`public/js/piano-bar.js` runs them, using `sound.js` and `midi.js`. Neither may
+start on its own:
 
-- Sound is off on every visit, and the recording downloads only when someone
-  turns it on. Clicking a key or a chord makes sound, but examples that light up
-  by themselves stay silent.
+- Every visit begins with the sound off, and the recording downloads only when
+  someone turns it on. It stays on as they follow links around the site, until
+  they reload the page or open a new tab. Clicking a key or a chord makes sound,
+  but examples that light up by themselves stay silent.
 - Only the button may make the browser ask for MIDI access. If access was
   already granted, the page connects without asking. Browsers without Web MIDI,
   such as Safari, get a link to the app instead.

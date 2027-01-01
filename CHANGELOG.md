@@ -17,7 +17,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - Play the website's piano from your own MIDI keyboard, in browsers that support
   it. The home page and the Try page name chords as you play them.
 - The website's piano can play sound, and a Play button sounds the whole chord.
-  Sound is off until you turn it on.
+  Sound is off until you turn it on, then stays on as you move between pages,
+  including articles.
 - Tap a chord name on the website's home page to see it on the piano.
 - Press Enter after typing notes on the Try page to play them.
 - The website names single notes and intervals, as the app does. Octaves now

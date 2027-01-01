@@ -1,6 +1,6 @@
 // The controls above the piano, which turn on its sound and connect a MIDI
-// keyboard. Neither starts on its own: sound is off on every visit, and only
-// the button makes the browser ask about MIDI.
+// keyboard. Neither starts on its own: every visit to the site begins with the
+// sound off, and only the button makes the browser ask about MIDI.
 (function () {
   "use strict";
 
@@ -8,17 +8,14 @@
   // lift together. Waiting this long keeps half-played chords off the screen.
   var CHORD_MS = 30;
   var UNFINISHED_MS = 150;
+  var SOUND_KEY = "whatchord.sound";
 
   function attach(bar, element, keyboard) {
-    var sound = attachSound(bar.querySelector("[data-sound]"));
-
-    element.addEventListener("click", function (event) {
-      var key = event.target.closest("button");
-      if (!key) return;
-      var note = +key.dataset.note;
-      if (keyboard.lit().includes(note)) sound.tap(note);
-      else sound.release(note);
-    });
+    var sound = attachSound(
+      bar.querySelector("[data-sound]"),
+      element,
+      keyboard,
+    );
 
     // Plays the chord that has its name up. CSS hides it while sound is off.
     var playButton = bar.querySelector("[data-play]");
@@ -42,8 +39,11 @@
     return { play: play };
   }
 
-  function attachSound(button) {
-    var sound = window.WhatChordSound.create();
+  // Turns the piano's sound on and off, and plays the keys you press on it.
+  function attachSound(button, element, keyboard) {
+    var sound = window.WhatChordSound.create(function () {
+      if (state === "on") show("blocked", "Click for sound");
+    });
     var label = button.querySelector("[data-sound-label]");
     var state = "off";
 
@@ -53,24 +53,104 @@
       label.textContent = text;
     }
 
+    function turnOn() {
+      return sound.turnOn().catch(function () {
+        remember(false);
+        show("failed", "Couldn’t load sound");
+      });
+    }
+
+    function turnOff() {
+      sound.turnOff();
+      show("off", "Sound off");
+    }
+
+    // The recording is usually saved by now, so don't flash up "Loading".
+    function carryOn() {
+      show("on", "Sound on");
+      turnOn();
+    }
+
     button.addEventListener("click", function () {
-      if (state === "loading") return;
+      if (state === "loading" || state === "blocked") return;
+      remember(state !== "on");
       if (state === "on") {
-        sound.turnOff();
-        show("off", "Sound off");
+        turnOff();
         return;
       }
       show("loading", "Loading");
-      sound.turnOn().then(
-        function () {
-          show("on", "Sound on");
-        },
-        function () {
-          show("off", "Couldn’t load sound");
-        },
-      );
+      turnOn().then(function () {
+        if (state === "loading") show("on", "Sound on");
+      });
     });
+
+    // Any click or key press unblocks the sound, this button's included.
+    ["click", "keydown"].forEach(function (type) {
+      document.addEventListener(type, function () {
+        if (state !== "blocked") return;
+        sound.resume();
+        show("on", "Sound on");
+      });
+    });
+
+    element.addEventListener("click", function (event) {
+      var key = event.target.closest("button");
+      if (!key) return;
+      var note = +key.dataset.note;
+      if (keyboard.lit().includes(note)) sound.tap(note);
+      else sound.release(note);
+    });
+
+    if (!saved("sessionStorage").tab || !followedLink()) remember(false);
+    if (saved("sessionStorage").on) carryOn();
+
+    // Going back can bring up the page as you left it, from before you changed
+    // the sound on another one. Firefox brings back its session storage too, so
+    // look for a later choice from this tab.
+    window.addEventListener("pageshow", function (event) {
+      if (!event.persisted || state === "loading") return;
+      var own = saved("sessionStorage");
+      var latest = saved("localStorage");
+      var on = latest.tab === own.tab ? latest.on : own.on;
+      remember(on);
+      if (on && state !== "on") carryOn();
+      else if (!on && state !== "off") turnOff();
+    });
+
     return sound;
+  }
+
+  // Sound stays on while you follow links around the site. It starts off again
+  // in a new tab, after a reload, or when you arrive from somewhere else.
+  // Reloading keeps the old referrer, so that alone can't tell.
+  function followedLink() {
+    var visit = performance.getEntriesByType("navigation")[0];
+    if (!visit || visit.type === "back_forward") return Boolean(visit);
+    return (
+      visit.type === "navigate" &&
+      document.referrer.startsWith(location.origin + "/")
+    );
+  }
+
+  // Storage can be unavailable in private browsing or restricted contexts.
+  function saved(storage) {
+    try {
+      return JSON.parse(window[storage].getItem(SOUND_KEY)) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function remember(on) {
+    var tab = saved("sessionStorage").tab;
+    var choice = JSON.stringify({ tab: tab || Math.random(), on: on });
+    try {
+      sessionStorage.setItem(SOUND_KEY, choice);
+      // A new tab has no earlier pages that need to know.
+      if (tab) localStorage.setItem(SOUND_KEY, choice);
+    } catch {
+      // The sound still works on this page.
+    }
   }
 
   function attachMidi(area, keyboard, sound) {
@@ -208,5 +288,5 @@
     }
   }
 
-  window.WhatChordPianoBar = { attach: attach };
+  window.WhatChordPianoBar = { attach: attach, attachSound: attachSound };
 })();

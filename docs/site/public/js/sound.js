@@ -17,7 +17,8 @@
   var TAP_SECONDS = 1;
   var CHORD_SECONDS = 1.6;
 
-  function create() {
+  // Calls onBlocked when a note can't sound until someone clicks the page.
+  function create(onBlocked) {
     var context = null;
     var output = null;
     var loading = null;
@@ -25,6 +26,7 @@
     // Where the first note really starts, because decoders pad MP3s differently.
     var firstStart = LEAD_SECONDS;
     var on = false;
+    var wanted = false;
     var voices = new Map();
 
     function open() {
@@ -86,7 +88,16 @@
 
     function play(note, velocity) {
       if (!on) return;
-      if (context.state !== "running") context.resume();
+      if (context.state !== "running") {
+        context.resume();
+        // Notes from a MIDI keyboard don't unblock sound the way a click does.
+        // Left waiting, they would all go off at once.
+        var activation = navigator.userActivation;
+        if (activation && !activation.hasBeenActive) {
+          onBlocked();
+          return;
+        }
+      }
       release(note);
       var nearest =
         FIRST_NOTE + Math.round((note - FIRST_NOTE) / NOTE_STEP) * NOTE_STEP;
@@ -113,21 +124,23 @@
     }
 
     function playFor(note, seconds) {
-      if (!on) return;
       play(note);
-      fade(voices.get(note), context.currentTime + seconds, 0.2);
+      var voice = voices.get(note);
+      if (voice) fade(voice, context.currentTime + seconds, 0.2);
     }
 
     return {
-      // Call this from a click, or the browser keeps the sound blocked.
+      // Until someone clicks the page, the browser may keep the sound blocked.
       turnOn: function () {
+        wanted = true;
         if (!context) open();
         context.resume();
         return load().then(function () {
-          on = true;
+          on = wanted;
         });
       },
       turnOff: function () {
+        wanted = false;
         on = false;
         releaseAll();
         setTimeout(function () {
@@ -142,6 +155,9 @@
         });
       },
       release: release,
+      resume: function () {
+        context.resume();
+      },
       tap: function (note) {
         playFor(note, TAP_SECONDS);
       },
