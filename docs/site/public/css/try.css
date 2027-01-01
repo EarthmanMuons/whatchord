@@ -7,7 +7,8 @@
 }
 
 .try {
-  --piano-height: 190px;
+  --piano-height: clamp(150px, 20svh, 190px);
+  --bar-height: 48px;
 
   display: flex;
   flex-direction: column;
@@ -213,7 +214,7 @@
 
 @media (width <= 820px) {
   .try {
-    --piano-height: 150px;
+    --piano-height: clamp(112px, 17svh, 150px);
   }
 
   .try-columns {
@@ -234,7 +235,8 @@
 
 @media (height <= 500px) {
   .try {
-    --piano-height: 120px;
+    --piano-height: 88px;
+    --bar-height: 44px;
   }
 
   .try-columns {

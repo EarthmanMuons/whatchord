@@ -484,10 +484,153 @@ button {
   outline-color: #111;
 }
 
+/* The controls above the piano. */
+.piano-bar {
+  display: flex;
+  gap: 8px 20px;
+  align-items: center;
+  height: var(--bar-height);
+  padding: 0 var(--gutter);
+  font-size: 1rem;
+  white-space: nowrap;
+  background: var(--bar);
+  border-top: 1px solid var(--rule);
+}
+
+.piano-bar button,
+.piano-bar a {
+  flex: none;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.piano-bar a {
+  display: flex;
+  align-items: center;
+}
+
+.piano-bar-sound,
+.piano-bar-play,
+.piano-bar-midi button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.piano-bar button:hover {
+  text-decoration: underline;
+}
+
+.piano-bar :focus-visible {
+  outline-offset: -3px;
+}
+
+.piano-bar svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Wide enough for either label, so its neighbor stays put. */
+.piano-bar-sound {
+  min-width: 6.8em;
+}
+
+.piano-bar-sound:not([data-state="on"]) .sound-waves,
+.piano-bar-sound[data-state="on"] .sound-slash {
+  display: none;
+}
+
+.piano-bar-sound[data-state="on"] {
+  color: var(--accent);
+}
+
+.piano-bar-sound:not([data-state="on"]) + .piano-bar-play {
+  display: none;
+}
+
+.piano-bar-play:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.piano-bar-midi {
+  display: flex;
+  flex: 1;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+}
+
+.piano-bar-midi p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-2);
+}
+
+.piano-bar-midi .is-connected {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.piano-bar-midi .is-connected::before {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 9px;
+  content: "";
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+@media (width <= 820px) {
+  .piano-bar {
+    gap: 8px 14px;
+    font-size: 0.9375rem;
+  }
+
+  /* Two short lines fit where one long one does not. */
+  .piano-bar a,
+  .piano-bar p:not(.sym) {
+    flex-shrink: 1;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  /* The chord you played needs the room. */
+  .is-low.is-played .piano-bar-midi {
+    display: none;
+  }
+
+  .piano-bar-midi:has([role="status"]:not(:empty)) svg {
+    display: none;
+  }
+
+  .is-low.is-played .piano-bar-sound,
+  .piano-bar-sound[data-state="on"],
+  .piano-bar-play {
+    justify-content: center;
+    min-width: 40px;
+  }
+
+  .is-low.is-played .piano-bar-sound span,
+  .piano-bar-sound[data-state="on"] span,
+  .piano-bar-play span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
 /* ─── Home ────────────────────────────────────────────────────── */
 
 .home {
-  --piano-height: 220px;
+  --piano-height: clamp(150px, 24svh, 220px);
+  --bar-height: 48px;
 }
 
 .home > section {
@@ -520,7 +663,7 @@ button {
 
 /* Leaves exactly enough room for the piano on the first screen. */
 .js .home > .stage {
-  min-height: calc(100svh - 64px - var(--piano-height));
+  min-height: calc(100svh - 64px - var(--piano-height) - var(--bar-height));
 }
 
 .stage-chord {
@@ -551,6 +694,26 @@ button {
 
 .stage-other .sym {
   font-size: 1.3em;
+}
+
+/* Chord names play when clicked. Their boxes end where the words do, so the
+   empty space beside them doesn't. */
+.js .home > section[data-notes] :is(.sym, .chord) {
+  cursor: pointer;
+}
+
+.stage-chord > .sym,
+.example > .sym {
+  width: fit-content;
+  max-width: 100%;
+  height: fit-content;
+}
+
+@media (hover: hover) {
+  .js .home .chord:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .stage h1 {
@@ -756,9 +919,10 @@ button {
 
 /* Sits at the end of the page and sticks to the bottom of the window. The
    wrapper keeps its size and lets clicks through, so nothing moves when the
-   piano shrinks or slides away inside it. The extra height is for the tab. */
+   piano shrinks or slides away inside it. */
 .home-dock {
-  --dock-height: calc(var(--piano-height) + 48px);
+  --dock-height: calc(var(--piano-height) + var(--bar-height));
+  --shown: var(--piano-height);
 
   position: sticky;
   bottom: 0;
@@ -769,61 +933,61 @@ button {
   pointer-events: none;
 }
 
-.home-dock .piano {
+.home-dock > * {
   position: absolute;
   inset: auto 0 0;
   pointer-events: auto;
   transition:
+    bottom 0.3s ease-out,
     height 0.3s ease-out,
     transform 0.3s ease-out;
 }
 
-.home-dock.is-low .piano {
-  height: 124px;
+.home-dock .piano {
+  height: var(--shown);
 }
 
-.home-dock.is-away .piano {
+.home-dock .piano-bar {
+  bottom: var(--shown);
+}
+
+.home-dock.is-low {
+  --shown: 124px;
+}
+
+.home-dock.is-away > * {
   visibility: hidden;
-  transform: translateY(105%);
+  transform: translateY(var(--dock-height));
   transition:
     transform 0.3s ease-in,
     visibility 0s 0.3s;
 }
 
 .dock-tab {
-  position: absolute;
-  right: var(--gutter);
-  bottom: 124px;
-  display: flex;
-  visibility: hidden;
+  display: none;
+  flex: none;
   gap: 16px;
   align-items: center;
-  padding: 0 6px 0 18px;
-  pointer-events: auto;
-  background: var(--bar);
-  border: 1px solid var(--rule);
-  border-bottom: 0;
+  margin-left: auto;
 }
 
-/* Shrinks a long symbol to fit beside the button. */
+/* Shrinks a long symbol to fit between the buttons. */
 .dock-tab .sym {
-  font-size: clamp(1.1rem, (100vw - 13rem) / (var(--length, 1) * 0.46), 2rem);
+  font-size: clamp(1.1rem, (100vw - 15rem) / (var(--length, 1) * 0.46), 2rem);
 }
 
-.dock-tab button {
-  flex: none;
-  min-height: 46px;
-  padding: 0 12px;
-  font-weight: 600;
+.home-dock.is-low.is-played .dock-tab {
+  display: flex;
 }
 
-.home-dock.is-low.is-played:not(.is-away) > .dock-tab {
-  visibility: visible;
+/* Letting go of a MIDI keyboard brings the example back by itself. */
+.is-live [data-show-example] {
+  display: none;
 }
 
 @media (width <= 820px) {
   .home {
-    --piano-height: 160px;
+    --piano-height: clamp(112px, 17svh, 160px);
   }
 
   .home > .stage,
@@ -868,16 +1032,24 @@ button {
     display: inline;
   }
 
-  .home-dock.is-low .piano {
-    height: 104px;
+  .home-dock.is-low {
+    --shown: 104px;
   }
 
   .dock-tab {
-    right: 0;
-    bottom: 104px;
+    flex-shrink: 1;
     gap: 8px;
-    padding-left: 14px;
-    border-right: 0;
+  }
+
+  .is-low.is-played .piano-bar {
+    gap: 6px;
+  }
+
+  .dock-tab button {
+    flex-shrink: 1;
+    line-height: 1.25;
+    text-align: left;
+    white-space: normal;
   }
 
   /* No margin to hang in, so the mark sits above the words. */
@@ -1839,12 +2011,16 @@ button.chord[aria-pressed="true"] {
 
 /* Keeps whatever the keyboard focuses clear of the piano. */
 html:has(.home-dock, .try-dock) {
-  scroll-padding-bottom: 240px;
+  scroll-padding-bottom: 290px;
 }
 
 /* A phone on its side, or a page zoomed far in, has little height to spare. */
 @media (height <= 500px) {
-  .home,
+  .home {
+    --piano-height: 88px;
+    --bar-height: 44px;
+  }
+
   .chord-dock {
     --piano-height: 120px;
   }
@@ -1857,16 +2033,12 @@ html:has(.home-dock, .try-dock) {
     display: none;
   }
 
-  .home-dock.is-low .piano {
-    height: 88px;
-  }
-
-  .dock-tab {
-    bottom: 88px;
+  .home-dock.is-low {
+    --shown: 88px;
   }
 
   html:has(.home-dock, .try-dock) {
-    scroll-padding-bottom: 130px;
+    scroll-padding-bottom: 145px;
   }
 }
 

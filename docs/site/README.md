@@ -87,6 +87,17 @@ it scrolls sideways on narrow screens. Mark anything that is useless without
 scripts with `needs-js`, which hides it when they do not run. Lit keys carry a
 dot because the color alone is too close to an unlit key.
 
+`src/components/PianoBar.astro` holds the sound and MIDI controls above the
+piano on the home and try pages. `public/js/piano-bar.js` runs them, using
+`sound.js` and `midi.js`. Neither may start on its own:
+
+- Sound is off on every visit, and the recording downloads only when someone
+  turns it on. Clicking a key or a chord makes sound, but examples that light up
+  by themselves stay silent.
+- Only the button may make the browser ask for MIDI access. If access was
+  already granted, the page connects without asking. Browsers without Web MIDI,
+  such as Safari, get a link to the app instead.
+
 In articles, `<span class="chord">` marks a chord name and
 `<span class="notes">` marks a list of notes. Names written out as words and
 labels quoted from a dataset stay plain or use code style. Names the piano can
@@ -114,6 +125,17 @@ mise run site:engine:check
 ```
 
 `mise run site:build` runs this verification before building the site.
+
+## Piano Sound
+
+`public/audio/piano.mp3` is a committed generated artifact: one note out of
+every six, played through the app's own synth and SoundFont. `sound.js` bends
+each one to cover the notes around it, so change the layout in both places.
+Regenerating it needs ffmpeg:
+
+```console
+mise run site:piano
+```
 
 ## App Images
 

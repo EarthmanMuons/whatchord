@@ -102,6 +102,8 @@ modified to include only the _Grand Piano_ preset and its associated samples.
 All other presets and instruments from the original SoundFont have been removed.
 No additional samples were added.
 
+The website's `docs/site/public/audio/piano.mp3` is a recording of this subset.
+
 This modified subset is not affiliated with or endorsed by S. Christian Collins.
 
 The original SoundFont is available from:
