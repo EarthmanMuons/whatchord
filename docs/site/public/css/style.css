@@ -1872,8 +1872,30 @@ html:has(.home-dock, .try-dock) {
 
 /* The header has no room for its button here. */
 @media (width < 24em) {
+  .home > .stage {
+    gap: 12px;
+    padding-block: 12px;
+  }
+
+  .stage-chord > .sym {
+    --size: 4rem;
+  }
+
+  .stage-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Below the hint, which should share the first screen with the piano. */
   .stage .store-badges {
     display: flex;
+    order: 1;
+    margin: 18px 0 0;
+  }
+
+  .to-piano:focus {
+    position: static;
+    align-self: flex-start;
   }
 }
 
