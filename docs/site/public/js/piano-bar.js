@@ -172,7 +172,7 @@
     });
 
     var settling = null;
-    // A chord that was just played and has no name on the screen yet.
+    // Notes that were just played and have no name on the screen yet.
     var unnamed = null;
 
     function settle(notes, delay) {
@@ -186,18 +186,25 @@
     function start(pressed, velocity, notes) {
       sound.play(pressed, velocity);
       keyboard.hold(notes);
-      unnamed = piano.isChord(notes) ? notes : null;
-      settle(notes, unnamed ? CHORD_MS : UNFINISHED_MS);
+      unnamed = notes;
+      settle(notes, piano.isChord(notes) ? CHORD_MS : UNFINISHED_MS);
     }
 
-    // The last chord's name stays up after you let go of it.
+    // The last name stays up after you let go. So does a chord's while you are
+    // still letting go of it.
     function stop(ended, notes) {
       ended.forEach(sound.release);
       keyboard.hold(notes);
       clearTimeout(settling);
-      if (unnamed) keyboard.name(unnamed);
-      unnamed = null;
-      if (piano.isChord(notes)) settle(notes, UNFINISHED_MS);
+      if (unnamed && (piano.isChord(unnamed) || !notes.length)) {
+        keyboard.name(unnamed);
+        unnamed = null;
+      }
+      if (!notes.length) return;
+      var held = unnamed || keyboard.get();
+      if (piano.isChord(notes) || !piano.isChord(held)) {
+        settle(notes, UNFINISHED_MS);
+      }
     }
   }
 

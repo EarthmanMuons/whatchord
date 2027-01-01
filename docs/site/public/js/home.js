@@ -58,9 +58,7 @@
         ? "Press some keys"
         : !window.whatchordReady
           ? "Loading chord names…"
-          : notes.length > 2
-            ? "Keep going, octaves count as one note"
-            : "Keep going, three notes or more";
+          : "No name for these notes";
     var otherLine = stage.querySelector("[data-stage-other]");
     otherLine.textContent = other ? "or " : "";
     if (other) {

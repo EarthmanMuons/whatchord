@@ -98,11 +98,13 @@ bool _isDiatonicName(String name, {required Tonality tonality}) {
 ///
 /// The key's own spelling wins when its letters already fit. Otherwise the pair
 /// with the fewest accidentals does, so a major third on Bb in C major is Bb
-/// and D rather than A# and Cx.
+/// and D rather than A# and Cx. Names the player [written] out win over both, as
+/// long as their letters fit.
 ({String lower, String upper}) spellInterval({
   required int lowerPc,
   required int upperPc,
   required Tonality tonality,
+  ({String lower, String upper})? written,
 }) {
   final inKey = (
     lower: noteNameForPitchClass(lowerPc, tonality: tonality),
@@ -116,6 +118,7 @@ bool _isDiatonicName(String name, {required Tonality tonality}) {
   int accidentals(({String lower, String upper}) pair) =>
       pair.lower.length + pair.upper.length;
 
+  if (written != null && fits(written.lower, written.upper)) return written;
   if (fits(inKey.lower, inKey.upper)) return inKey;
 
   final pairs = [

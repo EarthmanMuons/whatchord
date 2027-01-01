@@ -28,6 +28,24 @@ void main() {
       expect(spell(10, 5), ('Bb', 'F'));
     });
 
+    test('keeps written names when their letters fit', () {
+      final fourth = spellInterval(
+        lowerPc: 3,
+        upperPc: 8,
+        tonality: cMajor,
+        written: (lower: 'Eb', upper: 'Ab'),
+      );
+      expect((fourth.lower, fourth.upper), ('Eb', 'Ab'));
+
+      final third = spellInterval(
+        lowerPc: 3,
+        upperPc: 7,
+        tonality: cMajor,
+        written: (lower: 'D#', upper: 'G'),
+      );
+      expect((third.lower, third.upper), ('Eb', 'G'));
+    });
+
     test('letters always span the named interval', () {
       const letters = 'CDEFGAB';
       const steps = {

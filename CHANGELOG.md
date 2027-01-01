@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
   Sound is off until you turn it on.
 - Tap a chord name on the website's home page to see it on the piano.
 - Press Enter after typing notes on the Try page to play them.
+- The website names single notes and intervals, as the app does. Octaves now
+  count toward the three notes of a chord, so C-G-C is C5.
 
 ## [2026.12.30] - 2026-12-30
 
