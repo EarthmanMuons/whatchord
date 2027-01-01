@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import ArticleList from "../components/ArticleList.astro";
 import ChordSymbol from "../components/ChordSymbol.astro";
 import Piano from "../components/Piano.astro";
+import PianoBar from "../components/PianoBar.astro";
 import StoreBadges from "../components/StoreBadges.astro";
 import { articleItem } from "../data/articleItems";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -101,10 +102,15 @@ const structuredData = {
         <p>
           Play <span class="notes">F-A-C-D</span>, with F in the bass. In F
           major, a musician would most likely call it{" "}
-          <span class="chord">F6</span>. In C major,{" "}
-          <span class="chord">Dm7/F</span> fits better. Neither is wrong, so
-          WhatChord uses the key to choose, and shows you the other possible
-          names too.
+          <span class="chord" data-set-key="F:maj">
+            F6
+          </span>
+          . In C major,{" "}
+          <span class="chord" data-set-key="C:maj">
+            Dm7/F
+          </span>{" "}
+          fits better. Neither is wrong, so WhatChord uses the key to choose,
+          and shows you the other possible names too.
         </p>
         <div class="segmented needs-js" role="group" aria-label="Key">
           <button type="button" data-set-key="F:maj" aria-pressed="true">
@@ -190,10 +196,34 @@ const structuredData = {
         <p>
           In the app, you can build any chord and hear it, or open a scale to
           see the chords that belong to it. The seven in C major are{" "}
-          <span class="chord">C</span>, <span class="chord">Dm</span>,{" "}
-          <span class="chord">Em</span>, <span class="chord">F</span>,{" "}
-          <span class="chord">G</span>, <span class="chord">Am</span>, and{" "}
-          <span class="chord">Bdim</span>.
+          <span class="chord" data-chord="C">
+            C
+          </span>
+          ,{" "}
+          <span class="chord" data-chord="Dm">
+            Dm
+          </span>
+          ,{" "}
+          <span class="chord" data-chord="Em">
+            Em
+          </span>
+          ,{" "}
+          <span class="chord" data-chord="F">
+            F
+          </span>
+          ,{" "}
+          <span class="chord" data-chord="G">
+            G
+          </span>
+          ,{" "}
+          <span class="chord" data-chord="Am">
+            Am
+          </span>
+          , and{" "}
+          <span class="chord" data-chord="Bdim">
+            Bdim
+          </span>
+          .
         </p>
         <div
           class="scale-chords needs-js"
@@ -241,7 +271,7 @@ const structuredData = {
       </div>
     </section>
 
-    <section class="get">
+    <section class="get" id="get">
       <div>
         <h2>Get WhatChord</h2>
         <p>
@@ -261,17 +291,22 @@ const structuredData = {
 
     <p class="visually-hidden" data-spoken role="status"></p>
     <div class="home-dock needs-js" data-home-dock>
-      <div class="dock-tab">
-        <p class="sym" data-dock-symbol role="status"></p>
-        <button type="button" data-show-example>
-          Show the example
-        </button>
-      </div>
+      <PianoBar>
+        <div class="dock-tab">
+          <p class="sym" data-dock-symbol role="status"></p>
+          <button type="button" data-show-example>
+            Show the example
+          </button>
+        </div>
+      </PianoBar>
       <Piano />
     </div>
   </main>
   <Fragment slot="scripts">
     <script is:inline src="/js/piano.js"></script>
+    <script is:inline src="/js/sound.js"></script>
+    <script is:inline src="/js/midi.js"></script>
+    <script is:inline src="/js/piano-bar.js"></script>
     <script is:inline src="/js/home.js"></script>
     <script is:inline defer src="/js/chord-id.js"></script>
   </Fragment>

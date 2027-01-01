@@ -1,5 +1,6 @@
 ---
 import Piano from "../components/Piano.astro";
+import PianoBar from "../components/PianoBar.astro";
 import StoreBadges from "../components/StoreBadges.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
@@ -156,7 +157,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </p>
       </section>
 
-      <section class="try-get">
+      <section class="try-get" id="get">
         <h2>Try it on your own piano</h2>
         <p>
           The app names chords live from a MIDI keyboard, follows the key as you
@@ -214,12 +215,16 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </div>
 
     <div class="try-dock needs-js">
+      <PianoBar />
       <Piano />
     </div>
   </main>
   <Fragment slot="scripts">
     <script is:inline src="/js/chord-id.js"></script>
     <script is:inline src="/js/piano.js"></script>
+    <script is:inline src="/js/sound.js"></script>
+    <script is:inline src="/js/midi.js"></script>
+    <script is:inline src="/js/piano-bar.js"></script>
     <script is:inline src="/js/try.js"></script>
   </Fragment>
 </BaseLayout>

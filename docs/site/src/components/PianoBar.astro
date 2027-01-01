@@ -1,0 +1,36 @@
+<div class="piano-bar" data-piano-bar>
+  <button class="piano-bar-sound" type="button" data-sound data-state="off">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M11.5 5 7 9H3.5v6H7l4.5 4z"></path>
+      <path
+        class="sound-waves"
+        d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.4a8 8 0 0 1 0 11.2"
+      ></path>
+      <path class="sound-slash" d="m15.5 9.5 5 5m0-5-5 5"></path>
+    </svg>
+    <span data-sound-label>Sound off</span>
+  </button>
+  <button class="piano-bar-play" type="button" data-play>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M8 5.5v13L18.5 12z"></path>
+    </svg>
+    <span>Play</span>
+  </button>
+  <div class="piano-bar-midi" data-midi>
+    <button type="button" data-midi-connect hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M7.2 12h.01M8.6 8.6h.01M12 7.2h.01M15.4 8.6h.01M16.8 12h.01M10.5 21v-2.5h3V21"></path>
+      </svg>
+      <span data-midi-label>Connect MIDI keyboard</span>
+    </button>
+    <p id="midi-note" data-midi-note hidden>
+      Firefox will ask to install a permission.
+    </p>
+    <p data-midi-status role="status" tabindex="-1"></p>
+    <a href="#get" data-midi-app hidden>
+      Live MIDI works in the app
+    </a>
+  </div>
+  <slot />
+</div>

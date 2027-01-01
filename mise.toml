@@ -41,6 +41,10 @@ run = "tool/build_web_demo.sh --check"
 description = "Render the website's app images from the current app"
 run = "node tool/site/generate_app_images.mjs"
 
+[tasks."site:piano"]
+description = "Render the website's piano sound from the app's SoundFont"
+run = "dart run tool/site/generate_piano_sound.dart"
+
 [tasks.screenshots]
 description = "Take the store and website screenshots and draw the graphics"
 run = "node tool/screenshots/capture.mjs"

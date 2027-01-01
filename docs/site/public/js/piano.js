@@ -37,6 +37,13 @@
     });
   }
 
+  // Moves one note by octaves until it is on the piano.
+  function reach(note) {
+    while (note < LOWEST) note += 12;
+    while (note > HIGHEST) note -= 12;
+    return note;
+  }
+
   // Moves MIDI notes onto the piano: together by octaves if they fit that way,
   // or else only the ones that are out of reach.
   function fit(midi) {
@@ -51,10 +58,7 @@
     while (high + shift > HIGHEST) shift -= 12;
     if (low + shift < LOWEST) shift = 0;
     return notes.map(function (note) {
-      note += shift;
-      while (note < LOWEST) note += 12;
-      while (note > HIGHEST) note -= 12;
-      return note;
+      return reach(note + shift);
     });
   }
 
@@ -155,17 +159,21 @@
     });
   }
 
+  // A chord takes three different notes. The same note in another octave isn't
+  // a different one.
+  function isChord(notes) {
+    var pitchClasses = notes.map(function (note) {
+      return note % 12;
+    });
+    return new Set(pitchClasses).size > 2;
+  }
+
   // Names MIDI notes with the app's engine, best name first.
   function identify(notes, key, mode) {
     var sorted = notes.slice().sort(function (a, b) {
       return a - b;
     });
-    var distinct = new Set(
-      sorted.map(function (note) {
-        return note % 12;
-      }),
-    );
-    if (distinct.size < 3 || !window.whatchordIdentify) return [];
+    if (!isChord(notes) || !window.whatchordIdentify) return [];
     var result = JSON.parse(
       window.whatchordIdentify(
         sorted
@@ -269,6 +277,10 @@
   function create(element, onPlay) {
     var keys = Array.from(element.querySelectorAll("button"));
     var lit = new Set();
+    // The notes to name. They stay after a MIDI keyboard's keys go up.
+    var named = [];
+    // Whether they came from a MIDI keyboard.
+    var live = false;
 
     var stop = element.querySelector('button[tabindex="0"]');
 
@@ -333,14 +345,35 @@
       });
     }
 
+    function setNamed(notes) {
+      named = notes;
+      element.dispatchEvent(new Event("noteschange"));
+    }
+
+    function name(notes) {
+      setNamed(notes);
+      if (onPlay) onPlay(notes.slice());
+    }
+
+    function smoothly() {
+      return !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function outOfSight(key) {
+      var box = element.getBoundingClientRect();
+      var drawn = key.getBoundingClientRect();
+      return drawn.left < box.left - 1 || drawn.right > box.right + 1;
+    }
+
     element.addEventListener("click", function (event) {
       var key = event.target.closest("button");
       if (!key) return;
       var note = +key.dataset.note;
+      live = false;
       if (!lit.delete(note)) lit.add(note);
       setStop(key);
       paint();
-      if (onPlay) onPlay(Array.from(lit));
+      name(Array.from(lit));
     });
 
     element.addEventListener("focusin", function (event) {
@@ -373,17 +406,42 @@
         stop.focus({ preventScroll: true });
       },
       get: function () {
+        return named.slice();
+      },
+      // Lights the keys held down on a MIDI keyboard, without naming them.
+      hold: function (notes) {
+        live = true;
+        lit = new Set(notes.map(reach));
+        paint();
+        if (litKeys().some(outOfSight)) reveal(smoothly());
+        if (!lit.size) element.dispatchEvent(new Event("letgo"));
+      },
+      isLive: function () {
+        return live;
+      },
+      lit: function () {
         return Array.from(lit);
       },
+      name: name,
+      // Notes beyond the piano light up where they fit on it, but keep their own
+      // octaves for naming and playing.
       set: function (notes, smooth) {
-        lit = new Set(notes);
+        live = false;
+        lit = new Set(fit(notes));
+        setNamed(notes.slice());
         paint();
         if (lit.size && !element.contains(document.activeElement)) {
           setStop(litKeys()[0] || stop);
         }
-        reveal(
-          smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches,
-        );
+        reveal(smooth && smoothly());
+      },
+      strike: function () {
+        litKeys().forEach(function (key) {
+          key.animate(
+            [{ filter: "brightness(0.72)" }, { filter: "brightness(1)" }],
+            { duration: 350, easing: "ease-out" },
+          );
+        });
       },
     };
   }
@@ -391,8 +449,8 @@
   window.WhatChordPiano = {
     create: create,
     describe: describe,
-    fit: fit,
     identify: identify,
+    isChord: isChord,
     pitchClass: pitchClass,
     place: place,
     renderSymbol: renderSymbol,

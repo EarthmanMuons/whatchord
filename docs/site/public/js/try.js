@@ -107,23 +107,27 @@
   var FLAT_KEYS = /^([A-G]b|F):maj$|^([A-G]b|[CDFG]):min$/;
   var FLATS = "C Db D Eb E F Gb G Ab A Bb B".split(" ");
   var SHARPS = "C C# D D# E F F# G G# A A# B".split(" ");
-  var keyboard = piano.create(
-    document.querySelector(".try-dock [data-piano]"),
-    function (played) {
-      var names = FLAT_KEYS.test(currentKey()) ? FLATS : SHARPS;
-      els.notes.value = played
-        .sort(function (a, b) {
-          return a - b;
-        })
-        .map(function (note) {
-          return names[note % 12];
-        })
-        .join(" ");
-      state.canonicalNotes = null;
-      state.fromPiano = true;
-      syncClear();
-      run();
-    },
+  var keys = document.querySelector(".try-dock [data-piano]");
+  var keyboard = piano.create(keys, function (played) {
+    var names = FLAT_KEYS.test(currentKey()) ? FLATS : SHARPS;
+    els.notes.value = played
+      .sort(function (a, b) {
+        return a - b;
+      })
+      .map(function (note) {
+        return names[note % 12];
+      })
+      .join(" ");
+    state.canonicalNotes = null;
+    state.fromPiano = true;
+    syncClear();
+    run();
+  });
+
+  var bar = window.WhatChordPianoBar.attach(
+    document.querySelector("[data-piano-bar]"),
+    keys,
+    keyboard,
   );
 
   var state = {
@@ -224,10 +228,14 @@
     syncClear();
     scheduleRun();
   });
+  // Plays the typed notes, and uncovers the piano if a touch keyboard is up.
   els.notes.addEventListener("keydown", function (e) {
     if (e.key !== "Enter") return;
     e.preventDefault();
-    els.notes.blur();
+    if (!hasFinePointer()) els.notes.blur();
+    clearTimeout(timer);
+    run();
+    if (state.canonicalNotes) bar.play();
   });
 
   els.clear.addEventListener("click", function () {
@@ -237,6 +245,10 @@
     els.notes.focus();
     scheduleRun();
   });
+
+  function hasFinePointer() {
+    return window.matchMedia("(pointer: fine)").matches;
+  }
 
   // Shows the clear button only when the input has text.
   function syncClear() {
@@ -374,7 +386,12 @@
     }
     setStatus((result.warnings || []).join(" "), "warning");
     if (!isChord(result)) {
-      renderChosen(null, "Keep going, three notes or more make a chord");
+      renderChosen(
+        null,
+        result.input.notes.length > 2
+          ? "Keep going, octaves count as one note"
+          : "Keep going, three notes or more make a chord",
+      );
       return;
     }
 
@@ -455,7 +472,7 @@
       return piano.pitchClass(toAsciiNote(name).replace("x", "##"));
     });
     keyboard.set(
-      input.midi.length ? piano.fit(input.midi) : piano.place(pitchClasses),
+      input.midi.length ? input.midi : piano.place(pitchClasses),
       true,
     );
   }
@@ -494,7 +511,7 @@
     syncUrl();
     syncTitle(result);
     render(result);
-    if (result.ok) showOnPiano(result.input);
+    showOnPiano(result.ok ? result.input : { notes: [], midi: [] });
     updateOpenAppLink();
   }
 
@@ -521,7 +538,7 @@
     syncClear();
     run();
     // A touch keyboard would cover the piano.
-    if (window.matchMedia("(pointer: fine)").matches) els.notes.focus();
+    if (hasFinePointer()) els.notes.focus();
   }
 
   if (window.whatchordReady) {
