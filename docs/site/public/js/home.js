@@ -7,6 +7,7 @@
   var dock = document.querySelector("[data-home-dock]");
   var dockSymbol = dock.querySelector("[data-dock-symbol]");
   var stage = document.querySelector(".stage");
+  var keyPanel = document.querySelector(".key-panel");
   var sections = Array.from(document.querySelectorAll(".home > section"));
   var spoken = document.querySelector("[data-spoken]");
   var current = null;
@@ -148,6 +149,11 @@
     });
     var section =
       window.scrollY < 80 ? stage : reached[reached.length - 1] || stage;
+    // It names no chord, so the piano keeps the one from the section beside it.
+    if (section === keyPanel) {
+      if (current === keyPanel.nextElementSibling) return;
+      section = keyPanel.previousElementSibling;
+    }
     if (section !== current) enter(section);
   }
 
