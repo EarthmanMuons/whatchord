@@ -28,6 +28,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 - The piano on the website's home page no longer switches to a chord the page
   doesn't name as you scroll past the section about following the key.
+- The website's home page and Try page say more clearly what the app adds, such
+  as following the key as you play.
 
 ## [2026.12.30] - 2026-12-30
 
