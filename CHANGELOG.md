@@ -24,6 +24,11 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - The website names single notes and intervals, as the app does. Octaves now
   count toward the three notes of a chord, so C-G-C is C5.
 
+### Changed
+
+- The piano on the website's home page no longer switches to a chord the page
+  doesn't name as you scroll past the section about following the key.
+
 ## [2026.12.30] - 2026-12-30
 
 ### Added
